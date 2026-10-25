@@ -1,0 +1,4 @@
+b0830b221929a78490dea8a54e44fab3a0e55e354fcc48bf710f106732db3257  install.sh
+9b4b01d8b5dc600fe98d828da969141c4b7889a70190037938c1ad1bdedc2a41  patches/MANIFEST.json
+c61cba83cd495c9cb2f06a234c426106d5bddfb6def0ee20f555fdba90e3673e  patches/2026.10.5/feishu-tool-aggregation.patch
+c61cba83cd495c9cb2f06a234c426106d5bddfb6def0ee20f555fdba90e3673e  patches/2026.10.6/feishu-tool-aggregation.patch
