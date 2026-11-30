@@ -1,10 +1,12 @@
-# Verification — openclaw-feishu-patch 2026.11.1 / 2026.11.2 / 2026.11.3 / 2026.11.5 / 2026.11.6 / 2026.11.7 / 2026.11.9 / 2026.11.10
+# Verification — openclaw-feishu-patch 2026.11.1 / 2026.11.2 / 2026.11.3 / 2026.11.5 / 2026.11.6 / 2026.11.7 / 2026.11.9 / 2026.11.10 / 2026.11.12
 
-Current supported builds: **`@openclaw/feishu@2026.11.10`** (current),
-**`@openclaw/feishu@2026.11.9`**, **`@openclaw/feishu@2026.11.7`**,
-**`@openclaw/feishu@2026.11.6`**, **`@openclaw/feishu@2026.11.5`**,
-**`@openclaw/feishu@2026.11.3`**, **`@openclaw/feishu@2026.11.2`** and
-**`@openclaw/feishu@2026.11.1`**. 2026.11.8 is not vendored.
+Current supported builds: **`@openclaw/feishu@2026.11.12`** (current),
+**`@openclaw/feishu@2026.11.10`**, **`@openclaw/feishu@2026.11.9`**,
+**`@openclaw/feishu@2026.11.7`**, **`@openclaw/feishu@2026.11.6`**,
+**`@openclaw/feishu@2026.11.5`**, **`@openclaw/feishu@2026.11.3`**,
+**`@openclaw/feishu@2026.11.2`** and **`@openclaw/feishu@2026.11.1`**.
+2026.11.8 is not vendored. 2026.11.12 ships the byte-identical monitor bundle to
+2026.11.10, so it carries the same pristine/patched/patch hashes.
 
 2026.11.3 is a mirrored build: its `monitor.account-*.mjs` is byte-identical
 to the 2026.11.2 pristine bundle, so the release adds it without new patch
@@ -42,19 +44,19 @@ still on 10.10 must upgrade the plugin before installing.
 | patched bundle, 2026.11.7 | `343976b23d06fd98b08679cc8a9d3b04ecb4e4904312f0452b01cc33c007b0b1` |
 | pristine bundle, 2026.11.9 | `359a1e8eb4e072a0f6cccd3f0b7cb63a4cec4194d678e87c286737a4bab5b880` |
 | patched bundle, 2026.11.9 | `829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527` |
-| pristine bundle, 2026.11.10 | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` |
-| patched bundle, 2026.11.10 | `1553e9c3af64aece2b0fb39f50793c40b83ea9a9345ca9d2dd3ec11612971772` |
+| pristine bundle, 2026.11.10 | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` |
+| patched bundle, 2026.11.10 | `1553e9c3af64aece2b0fb39f50793c40b83ea9a9345ca9d2dd3ec11612971772` | `1553e9c3af64aece2b0fb39f50793c40b83ea9a9345ca9d2dd3ec11612971772` |
 
 The bundle files are not redistributed in the public release; hashes are
 reference values for the exact supported builds.
 
 ## Patch shape
 
-| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| hunks | 32 | 32 | 31 | 31 | 32 | 32 | 34 |
-| forward apply | `6dbfa74b…` -> `a5664b51…`, 31/31 anchors unique | `44f6d50f…` -> `2472f7a1…`, 31/31 anchors unique | `8d5cfbd6…` -> `9c88ab9b…`, 31/31 anchors unique | `36a2c58e…` -> `a8d6d9fa…`, 31/31 anchors unique | `1bee687d…` -> `343976b2…`, 32/32 anchors unique | `359a1e8e…` -> `829b2491…`, 32/32 anchors unique | `b2920958…` -> `5e133638…`, 32/32 anchors unique |
-| reverse apply | `a5664b51…` -> `6dbfa74b…`, byte-exact | `2472f7a1…` -> `44f6d50f…`, byte-exact | `9c88ab9b…` -> `8d5cfbd6…`, byte-exact | `a8d6d9fa…` -> `36a2c58e…`, byte-exact | `343976b2…` -> `1bee687d…`, byte-exact | `829b2491…` -> `359a1e8e…`, byte-exact | `5e133638…` -> `b2920958…`, byte-exact |
+| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| hunks | 32 | 32 | 31 | 31 | 32 | 32 | 34 | 34 |
+| forward apply | `6dbfa74b…` -> `a5664b51…`, 31/31 anchors unique | `44f6d50f…` -> `2472f7a1…`, 31/31 anchors unique | `8d5cfbd6…` -> `9c88ab9b…`, 31/31 anchors unique | `36a2c58e…` -> `a8d6d9fa…`, 31/31 anchors unique | `1bee687d…` -> `343976b2…`, 32/32 anchors unique | `359a1e8e…` -> `829b2491…`, 32/32 anchors unique | `b2920958…` -> `5e133638…`, 32/32 anchors unique | `b2920958…` -> `5e133638…`, 32/32 anchors unique |
+| reverse apply | `a5664b51…` -> `6dbfa74b…`, byte-exact | `2472f7a1…` -> `44f6d50f…`, byte-exact | `9c88ab9b…` -> `8d5cfbd6…`, byte-exact | `a8d6d9fa…` -> `36a2c58e…`, byte-exact | `343976b2…` -> `1bee687d…`, byte-exact | `829b2491…` -> `359a1e8e…`, byte-exact | `5e133638…` -> `b2920958…`, byte-exact | `5e133638…` -> `b2920958…`, byte-exact |
 
 - `tools/verify_patch.py --all=patches` -> forward and reverse byte-exact for
   the 2026.11.1, 2026.11.2, 2026.11.5, 2026.11.6, 2026.11.7, 2026.11.9 and
@@ -700,3 +702,27 @@ SHA-256 `cb66538bb0bbf720e12989456a1cfe8e130087edcb020d138e84c754d2a035be`,
 223 assertions. Fleet is on `1553e9c3…` (75/79/18/19/43), remote run-all 5/5 with 223
 assertions per host, `sha256sum -c` 12/12, health 200 (75 on its usual second probe),
 `NRestarts=0`; fingerprints `idle_grace=2`, `settlement_dedupe=2`.
+
+### 2026.11.12 rollout (OpenClaw 2026.11.12, build d8f98b6)
+
+`@openclaw/feishu@2026.11.12` ships a `monitor.account-*.mjs` that is
+byte-identical to the 2026.11.10 bundle (`b2920958…`, 246,305 bytes), so the
+11.10 patch bytes carry over unchanged; the core reply-lane flags the patch
+depends on are still present in 2026.11.12
+(`suppressToolProgressMessages`, `suppressDefaultToolProgressMessages`,
+`allowToolLifecycleWhenProgressHidden`, and
+`shouldEmitToolLifecycle = progressAllowed() && (shouldEmitStructuredProgress() || allowToolLifecycleWhenProgressHidden === true)`).
+
+- `patches/2026.11.12/` carries the reviewed bundle pair and the canonical patch
+  (`1553e9c3…`, patch `cb66538b…`, 34 hunks); `tools/finalize.py` lists it as the
+  current build and keeps `install.sh`, `SHA256SUMS` and the docs in sync.
+- `tools/verify_patch.py --all=patches` → forward/reverse byte-exact for every
+  bundle pair (`ALL_VERSIONS_APPLY_REVERSE_PASS: True`); `tools/check_docs.py`
+  passes with 9 supported versions.
+- Verified locally: `5/5 suites passed, 0 failed`, 223 assertions on the
+  2026.11.12 bundle.
+- Fleet rollout (canary 43, then 75/79/18/19, then macOS 90): each host reports
+  `status=patched version=2026.11.12`, bundle
+  `1553e9c3af64aece2b0fb39f50793c40b83ea9a9345ca9d2dd3ec11612971772`, remote
+  run-all `5/5` with 223 assertions, gateway `active` (90: LaunchAgent
+  `running`), health 200 and `NRestarts=0`.

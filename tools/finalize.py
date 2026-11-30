@@ -222,6 +222,21 @@ sum_lines.append(f'{sha_bytes(HISTORY_PATH.read_bytes())}  HISTORY.json')
 sums_path = PATCHES / "SHA256SUMS"
 sums_path.write_text("\n".join(sum_lines) + "\n", encoding="utf-8", newline="\n")
 
+# ---- root SHA256SUMS (installer + metadata + every patch file) -----------
+root_entries = [("install.sh", ROOT / "install.sh")]
+for rel in ("patches/MANIFEST.json", "patches/UPGRADES.json", "patches/HISTORY.json"):
+    candidate = ROOT / rel
+    if candidate.is_file():
+        root_entries.append((rel, candidate))
+for entry in versions:
+    rel = f"patches/{entry['patch']}"
+    root_entries.append((rel, ROOT / rel))
+root_sums_path = ROOT / "SHA256SUMS"
+root_sums_path.write_text(
+    "\n".join(f"{sha_bytes(path.read_bytes())}  {rel}" for rel, path in root_entries) + "\n",
+    encoding="utf-8", newline="\n",
+)
+
 # ---- README hunk count (internal copy; optional) --------------------------
 rd_path = ROOT / "README.md"
 if rd_path.is_file():
