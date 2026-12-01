@@ -120,6 +120,32 @@ export function count(src, needle) {
   return src.split(needle).length - 1;
 }
 
+/**
+ * v5.0 sandbox prelude. The 2026.11.10+ bundles carry the outcome/paging/heartbeat state; the
+ * suites rebuild a synthetic scope around the extracted functions, so they need the same
+ * declarations. Builds without v5.0 get an empty string and the suites stay unchanged.
+ */
+export function v50Prelude(src) {
+  if (!src.includes("ANSWER_PAGE_MAX_BYTES")) return "";
+  return `
+  let toolFailureCount = 0;
+  let turnStartedAt = 0;
+  let selectedModelLabel = "";
+  let toolHeartbeatTimer = null;
+  let answerPageIndex = 1;
+  let answerPageOffset = 0;
+  let answerPagePending = false;
+  const toolCallIndex = new Map();
+  const TOOL_ROW_DURATION_MIN_MS = 500;
+  const TOOL_PANEL_MAX_ROWS = 16;
+  const TOOL_HEARTBEAT_MS = 10e3;
+  const SUBAGENT_TOOL_LABELS = new Set(["sub_agent", "sessions_spawn", "agents_wait", "wait_for_agents", "task_spawn"]);
+  const countSubagentTools = () => typeof toolEvents === "undefined" ? 0 : toolEvents.reduce((total, entry) => total + (SUBAGENT_TOOL_LABELS.has(entry.label) ? entry.count : 0), 0);
+  const startToolHeartbeat = () => {};
+  const stopToolHeartbeat = () => {};
+  `;
+}
+
 export function makeCounter() {
   let pass = 0;
   let fail = 0;

@@ -26,6 +26,7 @@ SUITE_LABELS = [
     ("finalization/reliability", "test-finalization-1111.mjs"),
     ("streaming-session shape", "test-streaming-session-1111.mjs"),
     ("idle-hold behavior", "test-idle-hold-1111.mjs"),
+    ("v5.0 tool outcomes/row chips/paging", "test-v50-1111.mjs"),
 ]
 
 # The build tables in README.md / AGENTS.md / VERIFICATION.md group builds that
@@ -158,7 +159,7 @@ for doc in present_docs:
                 fail(f"{doc.name} suite row for {label} must be {count}")
         if f"| **total** | **{assertion_total}** |" not in text:
             fail(f"{doc.name} total row must be **{assertion_total}**")
-        if f"**5/5 suites, 0 failed, {assertion_total} assertions**" not in text:
+        if f"**{len(suite_counts)}/{len(suite_counts)} suites, 0 failed, {assertion_total} assertions**" not in text:
             fail(f"{doc.name} test summary must state {assertion_total} assertions")
     else:
         if hunk_row_readme not in text:

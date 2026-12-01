@@ -34,10 +34,10 @@ the progress line instead of leaking into the answer.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | plugin | `@openclaw/feishu@2026.11.1` | `@openclaw/feishu@2026.11.2`, `@openclaw/feishu@2026.11.3` | `@openclaw/feishu@2026.11.5` | `@openclaw/feishu@2026.11.6` | `@openclaw/feishu@2026.11.7` | `@openclaw/feishu@2026.11.9` | `@openclaw/feishu@2026.11.10` | `@openclaw/feishu@2026.11.12` | `@openclaw/feishu@2026.11.13` |
 | pristine bundle | `6dbfa74bcad154b68d206f7d54883b8679a3b308332954a29f2d0f91af7bddb7` | `44f6d50f1fe6dbfa9cfb12aef47e954589391929721d985deb2ecf976de4aab6` | `8d5cfbd6d9baf330da775a20850de522e62802d211d43f8af91f5063266d9e07` | `36a2c58e4e0b8887e372cf881321c4c0c876a35e9039f5b6b72326122d29517c` | `1bee687d4849b1628d536ee8490f66b6ae761d2bfc980fd24ffaa53a4259d74e` | `359a1e8eb4e072a0f6cccd3f0b7cb63a4cec4194d678e87c286737a4bab5b880` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327` |
-| patched bundle | `a5664b511b5004199dba5cbe777c12d7c39fc4c7a70e585fd81236646ecf7a84` | `2472f7a1637391eeb07ba133c61d4acd190031ccf4c82a42551534216ded2864` | `9c88ab9bd55e443d38c6c7f6e5bcbe2c47b5847c459f37a768d00a01e1cb2032` | `a8d6d9fab77b8ad8ab9545e14e38e9cc00a8ee5c4cfeb267639ea992c5c16781` | `343976b23d06fd98b08679cc8a9d3b04ecb4e4904312f0452b01cc33c007b0b1` | `829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527` | `1553e9c3af64aece2b0fb39f50793c40b83ea9a9345ca9d2dd3ec11612971772` | `1553e9c3af64aece2b0fb39f50793c40b83ea9a9345ca9d2dd3ec11612971772` | `c24e1f7828e999b5794ef8fe3d5672fbf3217bb9b6573e525fd25a91d20fc9c5` |
-| patch | `485950c853b37ede8fa02da5a53a8be064f119a212ff4e6294a11b9d1006c1dd` | `de564abef3ba8d746f33b39db41b6b22e1b38931f02a0dc6ca9445395a6a9348` | `8164c44d84f965d318285adaec2f95b68284b24dae33c52e3d2a60b74a24570c` | `83f827ed1f24bbb0785c80115a3423299f2a9768de69d070e87235575d2477ce` | `14095f5b37f955632e069385c5e657fb702d4a1fa826c81b08707bf58def5d9e` | `55e3f7ebafcd2f0d680bd278e205c27f54b2852d615dc8b3c1fc1d18040eb590` | `cb66538bb0bbf720e12989456a1cfe8e130087edcb020d138e84c754d2a035be` | `cb66538bb0bbf720e12989456a1cfe8e130087edcb020d138e84c754d2a035be` | `cb66538bb0bbf720e12989456a1cfe8e130087edcb020d138e84c754d2a035be` |
-| patch hunks | 32 | 32 | 31 | 31 | 32 | 32 | 34 | 34 | 34 |
-| test assertions | 223 | 223 | 223 | 223 | 223 | 223 | 223 | 223 | 223 |
+| patched bundle | `a5664b511b5004199dba5cbe777c12d7c39fc4c7a70e585fd81236646ecf7a84` | `2472f7a1637391eeb07ba133c61d4acd190031ccf4c82a42551534216ded2864` | `9c88ab9bd55e443d38c6c7f6e5bcbe2c47b5847c459f37a768d00a01e1cb2032` | `a8d6d9fab77b8ad8ab9545e14e38e9cc00a8ee5c4cfeb267639ea992c5c16781` | `343976b23d06fd98b08679cc8a9d3b04ecb4e4904312f0452b01cc33c007b0b1` | `829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527` | `29b9639d952d7c2fda4cf8a2aa88e28c6bb0d0b14abfc4c6cee61ee13a43af18` | `29b9639d952d7c2fda4cf8a2aa88e28c6bb0d0b14abfc4c6cee61ee13a43af18` | `790684aeede85363552facdbc9cdd032f2e17b0b1055b630b956cae39ebde4d5` |
+| patch | `485950c853b37ede8fa02da5a53a8be064f119a212ff4e6294a11b9d1006c1dd` | `de564abef3ba8d746f33b39db41b6b22e1b38931f02a0dc6ca9445395a6a9348` | `8164c44d84f965d318285adaec2f95b68284b24dae33c52e3d2a60b74a24570c` | `83f827ed1f24bbb0785c80115a3423299f2a9768de69d070e87235575d2477ce` | `14095f5b37f955632e069385c5e657fb702d4a1fa826c81b08707bf58def5d9e` | `55e3f7ebafcd2f0d680bd278e205c27f54b2852d615dc8b3c1fc1d18040eb590` | `c8825424e4e83710ad9d739878a5ad46a614ae26bf5b829e3cd7aa3cfca44abd` | `c8825424e4e83710ad9d739878a5ad46a614ae26bf5b829e3cd7aa3cfca44abd` | `c8825424e4e83710ad9d739878a5ad46a614ae26bf5b829e3cd7aa3cfca44abd` |
+| patch hunks | 32 | 32 | 31 | 31 | 32 | 32 | 33 | 33 | 33 |
+| test assertions | 262 | 262 | 262 | 262 | 262 | 262 | 262 | 262 | 262 |
 
 The installer selects the patch by the target's SHA-256. It accepts a pristine
 2026.11.1/2026.11.2/2026.11.3/2026.11.5/2026.11.6/2026.11.7 bundle, the **current** patched bundle, and any earlier
@@ -236,6 +236,32 @@ and the completion line is grey.
 - Fails open: if the progress element write fails the completion line is folded
   back into the content; if the final panel replace fails the live grouped
   markdown is kept; if the empty-panel delete fails the panel simply stays.
+### v5.0 additions (2026.11.10 / .12 / .13)
+
+- **Tool outcomes.** The structured `item` events (`toolCallId`, `phase`, `status`,
+  `exitCode`) are attached to the row they belong to, so the panel shows `✅` for a
+  finished tool, `⏳` while it runs, `❌ exit 2` when it failed, and the panel title gains
+  `· ❌N` when anything failed. Rows without a structured call id (legacy text-shaped
+  summaries) claim no outcome.
+- **Durations, fan-out and folding.** A row shows its duration once the call took at
+  least 500 ms, `并行 ×N` when the same call is in flight several times, and a panel
+  longer than 16 rows collapses the tail into `… 其余 N 行已折叠`.
+- **Readable, less revealing rows.** The user's home prefix becomes `~`, a deep path
+  keeps its last two segments, `write` / `edit` rows show the file name only, and the
+  command/path truncation and credential redaction of v4.x still apply.
+- **Heartbeat on long tool phases.** While tools run and the answer has not started, the
+  grey line refreshes its elapsed time every 10 s (unref'd timer, no extra message).
+- **Completion metadata.** The green line now carries failed-tool count, subagent count,
+  page count and the model that produced the answer:
+  `✅ 完成 · 8 个工具 · 1 失败 · 1m12s · deepseek-v4.1`.
+- **Second card for a long answer.** An answer that outgrows one card continues in a
+  second card (`📄 第 1 页 · 已续下一页`), instead of deleting the card the reader is on.
+  Two pages (2 × 22 KB) are covered; beyond that the old fallback applies (drop the
+  preview, deliver the answer as messages).
+- **Subagent rollup.** Subagent tools (`sub_agent`, `sessions_spawn`, `agents_wait`,
+  `wait_for_agents`) are summarised in the parent card as `🧩 子代理 N 个任务` and
+  counted in the waiting/completion lines; their details stay in their own session.
+
 - Does not inject new Feishu config keys.
 
 ## Quick install
@@ -271,9 +297,9 @@ node run-all.mjs ../patches/2026.11.2/patched.mjs   # 11.3 has the same bytes
 node run-all.mjs ../patches/2026.11.1/patched.mjs
 ```
 
-Expected: `5/5 suites passed, 0 failed` with 223 assertions on the 2026.11.13 /
-2026.11.12 / 2026.11.10 bundle; the v4.x-gated cases detect their build, so
-older builds run 181.
+Expected: `6/6 suites passed, 0 failed` with 262 assertions on the 2026.11.13 /
+2026.11.12 / 2026.11.10 bundle; the v4.x- and v5.0-gated cases detect their build,
+so older builds run 181.
 
 Mechanical checks:
 

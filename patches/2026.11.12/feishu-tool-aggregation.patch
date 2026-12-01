@@ -55,7 +55,7 @@
  async function getToken(creds) {
  	const key = `${creds.domain ?? "feishu"}|${creds.appId}`;
  	const cached = tokenCache.get(key);
-@@ -1012,22 +1043,299 @@
+@@ -1012,22 +1043,336 @@
  	return clean.length <= max ? clean : sliceUtf16Safe(clean, 0, max - 3) + "...";
  }
  function shouldPushStreamingUpdate(previousText, nextText) {
@@ -94,6 +94,22 @@
 + * and the answer opened a second one; the grace keeps the card open for that late payload.
 + */
 +const BLOCK_IDLE_CLOSE_GRACE_MS = 2500;
++/**
++ * v5.0: one turn may need a second card. Feishu caps a card near 30 KB of JSON, so page 1
++ * streams up to this budget and the overflow continues in a second card; above
++ * `ANSWER_PAGE_MAX_BYTES * ANSWER_PAGE_MAX_COUNT` the turn keeps the old fallback (drop the
++ * preview and deliver the answer as messages).
++ */
++const ANSWER_PAGE_MAX_BYTES = 22e3;
++const ANSWER_PAGE_MAX_COUNT = 2;
++/** v5.0: a tool row shows its duration once the call took at least this long (ms). */
++const TOOL_ROW_DURATION_MIN_MS = 500;
++/** v5.0: rows beyond this count collapse into a single "… 其余 N 行已折叠" line. */
++const TOOL_PANEL_MAX_ROWS = 16;
++/** v5.0: refresh the grey status line while a long tool phase keeps running. */
++const TOOL_HEARTBEAT_MS = 10e3;
++/** v5.0: tool labels that spawn or wait on a subagent (the parent card summarises them). */
++const SUBAGENT_TOOL_LABELS = /* @__PURE__ */ new Set(["sub_agent", "sessions_spawn", "agents_wait", "wait_for_agents", "task_spawn"]);
 +/** Static prewarm lines: a random icon and a random text per turn; still one write, no animation, no timer. */
 +const PREWARM_STATUS_ICONS = [
 +	"\u23F3",
@@ -295,13 +311,34 @@
 +	const redacted = redactSecrets(text).replace(/\s+/g, " ").trim();
 +	return truncateDisplayText(redacted, TOOL_DETAIL_MAX_CHARS);
 +};
++/**
++ * v5.0: panel readability. A user's home prefix becomes `~`, a deep path keeps only its last
++ * two segments, and a write/edit row shows the file name alone — the panel is often read in a
++ * group chat and must not carry absolute host paths or the whole argument blob.
++ */
++const abbreviateUserPath = (text) => {
++	const short = String(text ?? "").replace(/^\/(?:home|Users)\/[^/\s]+\/(?=\S)/u, "~/").replace(/^\/root\/(?=\S)/u, "~/");
++	if (!short.startsWith("~/")) return short;
++	const segments = short.split("/").filter(Boolean);
++	return segments.length > 3 ? `…/${segments.slice(-2).join("/")}` : short;
++};
++const PATH_BASENAME_ONLY_TOOL_LABELS = /* @__PURE__ */ new Set(["write", "edit", "apply_patch"]);
++const summarizeToolDetailValue = (label, value) => {
++	const text = String(value ?? "").trim();
++	if (!text) return "";
++	if (PATH_BASENAME_ONLY_TOOL_LABELS.has(label)) {
++		const segments = abbreviateUserPath(text).split("/").filter(Boolean);
++		return segments.at(-1) ?? text;
++	}
++	return PATH_LIKE_TOOL_LABELS.has(label) ? abbreviateUserPath(text) : text;
++};
 +const toolDetailFromArgs = (label, args) => {
 +	if (!args || typeof args !== "object") return "";
 +	const keys = TOOL_DETAIL_ARG_KEYS.get(label);
 +	if (!keys) return "";
 +	for (const key of keys) {
 +		const value = args[key];
-+		if (typeof value === "string" && value.trim()) return sanitizeToolDetail(value.trim());
++		if (typeof value === "string" && value.trim()) return sanitizeToolDetail(summarizeToolDetailValue(label, value.trim()));
 +		if (typeof value === "number" && Number.isFinite(value)) return String(value);
 +	}
 +	return "";
@@ -358,7 +395,7 @@
  		const auditContext = `feishu.streaming-card.${operation}`;
  		const { response, release } = await fetchWithSsrFGuard({
  			url: `${resolveApiBase(this.creds.domain)}/cardkit/v1/cards${path}`,
-@@ -1056,9 +1364,21 @@
+@@ -1056,9 +1401,21 @@
  			tag: "markdown",
  			content: "",
  			element_id: "content"
@@ -381,7 +418,7 @@
  			elements.push({
  				tag: "markdown",
  				content: `<font color='grey'>${options.note}</font>`,
-@@ -1110,6 +1430,7 @@
+@@ -1110,6 +1467,7 @@
  			msgType: "interactive"
  		}, "Send card failed");
  		if (sendRes.code !== 0) throw new Error(`Send card failed: ${sendRes.msg}`);
@@ -389,7 +426,7 @@
  		const messageId = sendRes.data?.message_id?.trim();
  		this.state = {
  			cardId,
-@@ -1124,41 +1445,149 @@
+@@ -1124,41 +1482,149 @@
  	async putElement(element, operation, action, body, token) {
  		const state = this.state;
  		const put = () => {
@@ -558,7 +595,7 @@
  			return false;
  		}
  	}
-@@ -1185,16 +1614,17 @@
+@@ -1185,16 +1651,17 @@
  			if (!nextText) return;
  			this.pendingText = null;
  			if (nextText === this.state.sentText) return;
@@ -579,7 +616,7 @@
  		const now = Date.now();
  		if (!shouldForceUpdate && now - this.lastUpdateTime < this.updateThrottleMs) {
  			this.schedulePendingFlush();
-@@ -1204,7 +1634,7 @@
+@@ -1204,7 +1671,7 @@
  		await this.flushPendingUpdate();
  	}
  	async updateNoteContent(note) {
@@ -588,7 +625,7 @@
  		const token = await getToken(this.creds);
  		await this.putElement("note/content", "note-update", "Update card note", (sequence) => ({
  			content: `<font color='grey'>${note}</font>`,
-@@ -1212,38 +1642,90 @@
+@@ -1212,38 +1679,90 @@
  			uuid: `n_${this.state.cardId}_${sequence}`
  		}), token).catch((e) => this.log?.(`Note update failed: ${String(e)}`));
  	}
@@ -691,7 +728,7 @@
  		const finalState = this.state;
  		this.state = null;
  		this.pendingText = null;
-@@ -1273,6 +1755,7 @@
+@@ -1273,6 +1792,7 @@
  		try {
  			const response = await this.client.im.message.delete({ path: { message_id: messageId } });
  			if (response.code !== void 0 && response.code !== 0) throw new Error(`Delete streaming card message failed: ${response.msg ?? response.code}`);
@@ -699,7 +736,7 @@
  			this.state = null;
  			this.pendingText = null;
  			this.log?.(`Discarded streaming card: cardId=${cardId}`);
-@@ -1437,6 +1920,11 @@
+@@ -1437,6 +1957,11 @@
  		accountId
  	});
  	let typingState = null;
@@ -711,7 +748,7 @@
  	const { typingCallbacks, responsePrefix, responsePrefixContextProvider, onModelSelected } = createChannelMessageReplyPipeline({
  		cfg,
  		agentId,
-@@ -1449,6 +1937,7 @@
+@@ -1449,6 +1974,7 @@
  				const messageCreateTimeMs = normalizeEpochMs(params.messageCreateTimeMs);
  				if (messageCreateTimeMs !== void 0 && Date.now() - messageCreateTimeMs > TYPING_INDICATOR_MAX_AGE_MS) return;
  				if (typingState?.reactionId) return;
@@ -719,7 +756,7 @@
  				typingState = await addTypingIndicator({
  					cfg,
  					messageId: typingTargetMessageId,
-@@ -1458,6 +1947,7 @@
+@@ -1458,6 +1984,7 @@
  			},
  			stop: async () => {
  				if (!typingState) return;
@@ -727,7 +764,7 @@
  				await removeTypingIndicator({
  					cfg,
  					state: typingState,
-@@ -1500,6 +1990,22 @@
+@@ -1500,6 +2027,31 @@
  	let previewBlockOffset = 0;
  	let reasoningText = "";
  	let statusLine = "";
@@ -743,6 +780,15 @@
 +	let toolPhaseCompleted = false;
 +	let toolEvents = [];
 +	let cardStartedAt = 0;
++	// v5.0: per-turn outcome, paging, heartbeat and model-label state.
++	let turnStartedAt = 0;
++	let toolFailureCount = 0;
++	const toolCallIndex = /* @__PURE__ */ new Map();
++	let selectedModelLabel = "";
++	let toolHeartbeatTimer = null;
++	let answerPageIndex = 1;
++	let answerPageOffset = 0;
++	let answerPagePending = false;
 +	let idleHoldTimer = null;
 +	let idleHoldRenewals = 0;
 +	let idleHeldClose = false;
@@ -750,7 +796,7 @@
  	let modelWaitLine = "";
  	let snapshotBaseText = "";
  	let hasStreamingFinalText = false;
-@@ -1516,15 +2022,230 @@
+@@ -1516,30 +2068,452 @@
  	let activeIdleSideEffectsPromise = null;
  	let idleRequestedForReply = false;
  	let replyLifecycleStateInitialized = false;
@@ -781,6 +827,9 @@
 +	const buildWaitingLine = (total) => {
 +		const elapsed = toolPhaseStartedAt > 0 ? formatElapsedDuration(Date.now() - toolPhaseStartedAt) : "";
 +		const parts = [`\u{1F527} ${total} 个工具`];
++		if (toolFailureCount > 0) parts.push(`失败 ${toolFailureCount}`);
++		const subagentTools = countSubagentTools();
++		if (subagentTools > 0) parts.push(`子代理 ${subagentTools}`);
 +		if (elapsed) parts.push(elapsed);
 +		return parts.join(" \u00B7 ");
 +	};
@@ -790,7 +839,14 @@
 +	const buildFinalStatusLine = () => {
 +		const parts = ["\u2705 完成"];
 +		if (aggregatedToolTotal > 0) parts.push(`${aggregatedToolTotal} 个工具`);
-+		if (cardStartedAt > 0) parts.push(formatElapsedDuration(Date.now() - cardStartedAt));
++		if (toolFailureCount > 0) parts.push(`${toolFailureCount} 失败`);
++		const subagentTools = countSubagentTools();
++		if (subagentTools > 0) parts.push(`${subagentTools} 子代理`);
++		// v5.0: a paged answer restarts the card, so the elapsed time is measured from the turn.
++		const elapsedFrom = turnStartedAt > 0 ? turnStartedAt : cardStartedAt;
++		if (elapsedFrom > 0) parts.push(formatElapsedDuration(Date.now() - elapsedFrom));
++		if (answerPageIndex > 1) parts.push(`共 ${answerPageIndex} 页`);
++		if (selectedModelLabel) parts.push(selectedModelLabel);
 +		return parts.join(" \u00B7 ");
 +	};
 +	const TOOL_GROUP_ORDER = ["命令", "文件", "网络", "会话", "其他"];
@@ -823,31 +879,63 @@
 +		return [...groups.entries()].sort((left, right) => TOOL_GROUP_ORDER.indexOf(left[0]) - TOOL_GROUP_ORDER.indexOf(right[0]) || firstSeen.get(left[0]) - firstSeen.get(right[0]));
 +	};
 +	const escapeCodeSpan = (text) => String(text ?? "").replace(/`/g, "\u02CB");
++	/**
++	 * v5.0: one chip list per row — outcome (`✅` / `⏳` / `❌ exit N`), parallel fan-out
++	 * (`并行×N`) and duration (`1.4s`). Rows without a structured `toolCallId` (legacy
++	 * text-shaped summaries) carry no outcome chip, so nothing is claimed that was not seen.
++	 */
++	const buildToolRowChips = (entry) => {
++		const chips = [];
++		const failed = entry.failed ?? 0;
++		const running = entry.running ?? 0;
++		const callIdCount = entry.callIds?.length ?? 0;
++		if (failed > 0) chips.push(entry.exitCode !== void 0 ? `\u274C exit ${entry.exitCode}` : "\u274C 失败");
++		else if (callIdCount > 0) chips.push(running > 0 ? "\u23F3" : "\u2705");
++		if (running > 1) chips.push(`并行\u00D7${running}`);
++		if ((entry.durationMs ?? 0) >= TOOL_ROW_DURATION_MIN_MS) chips.push(formatElapsedDuration(entry.durationMs));
++		return chips.join(" \u00B7 ");
++	};
 +	const formatDetailRow = (entry, singleTool) => {
 +		const detail = formatToolDetailForLine(entry.label, entry.detail);
 +		const prefix = singleTool ? "" : `${entry.icon} `;
 +		const count = entry.count > 1 ? ` \u00D7${entry.count}` : "";
++		const chips = buildToolRowChips(entry);
++		const suffix = chips ? ` \u00B7 ${chips}` : "";
 +		const body = detail ? `\`${escapeCodeSpan(detail)}\`` : escapeCardMarkdown(formatToolDisplayName(entry.label));
-+		return `- ${prefix}${body}${count}`;
++		return `- ${prefix}${body}${count}${suffix}`;
 +	};
 +	const buildDetailsContent = (liveDetail = "") => {
 +		if (toolEvents.length === 0) return "";
 +		const lines = [];
 +		const lastEvent = toolEvents[toolEvents.length - 1];
 +		if (!toolPhaseCompleted && liveDetail) lines.push(liveDetail === (lastEvent?.detail ?? "") ? "**\u{1F527} 执行中**" : `**\u{1F527} 执行中** \u00B7 \`${escapeCodeSpan(liveDetail)}\``);
++		let renderedRows = 0;
++		let hiddenRows = 0;
 +		for (const [group, entries] of groupToolEvents()) {
 +			const singleTool = entries.every((entry) => entry.label === entries[0].label);
 +			lines.push(singleTool ? `**${group} \u00B7 ${formatToolDisplayName(entries[0].label)}**` : `**${group}**`);
-+			for (const entry of entries) lines.push(formatDetailRow(entry, singleTool));
++			for (const entry of entries) {
++				// v5.0: a 200-tool turn must not build a 200-row panel; keep the first rows and
++				// summarise the rest so the panel always fits one markdown element.
++				if (renderedRows >= TOOL_PANEL_MAX_ROWS) {
++					hiddenRows += 1;
++					continue;
++				}
++				lines.push(formatDetailRow(entry, singleTool));
++				renderedRows += 1;
++			}
 +		}
++		if (hiddenRows > 0) lines.push(`_\u2026 其余 ${hiddenRows} 行已折叠_`);
 +		if (toolEventsDropped > 0) lines.push(`_\u2026 另有 ${toolEventsDropped} 次较早调用_`);
++		const subagentTools = countSubagentTools();
++		if (subagentTools > 0) lines.push(`_\u{1F9E9} 子代理 ${subagentTools} 个任务（细节见各自会话）_`);
 +		return lines.join("\n");
 +	};
 +	const buildDetailsElement = (liveDetail = "") => ({
 +		tag: "collapsible_panel",
 +		element_id: "detailspanel",
 +		expanded: false,
-+		header: { title: { tag: "plain_text", content: `\u{1F9FE} 过程记录 \u00B7 ${aggregatedToolTotal}` } },
++		header: { title: { tag: "plain_text", content: `\u{1F9FE} 过程记录 \u00B7 ${aggregatedToolTotal}${toolFailureCount > 0 ? ` \u00B7 \u274C${toolFailureCount}` : ""}` } },
 +		elements: [{
 +			tag: "markdown",
 +			element_id: "detailspanel_body",
@@ -892,6 +980,62 @@
 +		if (!idleHoldTimer) return;
 +		scheduleIdleHold(true);
 +	};
++	/**
++	 * v5.0: core emits per-tool `item` events carrying `toolCallId` plus `phase`/`status`/
++	 * `exitCode`. They used to be dropped while the structured rows were aggregated, so a
++	 * failed tool looked exactly like a successful one and no row carried a duration.
++	 */
++	const applyToolItemOutcome = (item) => {
++		const callId = typeof item?.toolCallId === "string" ? item.toolCallId : "";
++		if (!callId) return false;
++		const row = toolCallIndex.get(callId);
++		if (!row) return false;
++		const statusText = typeof item.status === "string" ? item.status.toLowerCase() : "";
++		const finished = item.phase === "end" || /^(completed|failed|error|aborted|cancelled|canceled|timeout|timed_out)$/u.test(statusText);
++		if (!finished) return false;
++		const exitCode = typeof item.exitCode === "number" ? item.exitCode : void 0;
++		const failed = exitCode !== void 0 ? exitCode !== 0 : /^(failed|error|aborted|cancelled|canceled|timeout|timed_out)$/u.test(statusText);
++		if (failed) {
++			row.failed += 1;
++			if (exitCode !== void 0) row.exitCode = exitCode;
++			toolFailureCount += 1;
++		}
++		row.running = Math.max(0, row.running - 1);
++		row.endedAt = Date.now();
++		const elapsed = row.startedAt > 0 ? row.endedAt - row.startedAt : 0;
++		if (elapsed > row.durationMs) row.durationMs = elapsed;
++		return true;
++	};
++	const countSubagentTools = () => toolEvents.reduce((total, entry) => total + (SUBAGENT_TOOL_LABELS.has(entry.label) ? entry.count : 0), 0);
++	const formatSelectedModelLabel = (selection) => {
++		const model = typeof selection?.model === "string" ? selection.model.trim() : "";
++		if (!model) return "";
++		const short = model.includes("/") ? model.slice(model.lastIndexOf("/") + 1) : model;
++		return truncateDisplayText(short, 32);
++	};
++	/**
++	 * v5.0: a long tool phase used to freeze the grey line at its last write. The heartbeat
++	 * only refreshes the elapsed time while tools are still running and the answer has not
++	 * started, and it is unref'd so it can never hold the process open.
++	 */
++	const startToolHeartbeat = () => {
++		if (toolHeartbeatTimer) return;
++		toolHeartbeatTimer = setInterval(() => {
++			if (!streaming?.isActive() || answerPagePending) return;
++			if (aggregatedToolTotal === 0 || toolPhaseCompleted || streamText.trim()) return;
++			statusLine = buildWaitingLine(aggregatedToolTotal);
++			streaming.updateProgress(formatProgressLine(statusLine)).catch((error) => {
++				params.runtime.error?.(`feishu[${account.accountId}] tool heartbeat failed: ${String(error)}`);
++				return false;
++			});
++		}, TOOL_HEARTBEAT_MS);
++		toolHeartbeatTimer.unref?.();
++	};
++	const stopToolHeartbeat = () => {
++		if (!toolHeartbeatTimer) return;
++		clearInterval(toolHeartbeatTimer);
++		toolHeartbeatTimer = null;
++	};
 +	const recordToolEvent = async (entry) => {
 +		refreshIdleHold();
 +		startStreaming();
@@ -899,24 +1043,44 @@
 +		// v4.6: rows are accumulated even when no card is open. The turn's next card renders
 +		// them (`syncBufferedToolStateToCard`), so a tool event never needs a bubble of its own.
 +		const cardActive = Boolean(streaming?.isActive());
++		const now = Date.now();
++		startToolHeartbeat();
 +		aggregatedToolTotal += 1;
 +		lastToolLabel = entry.label;
 +		lastToolDetail = entry.detail ?? "";
 +		const event = toolEvents.find((item) => item.key === entry.key);
-+		if (event) event.count += 1;
-+		else {
-+			toolEvents.push({
++		let row = event;
++		if (row) {
++			row.count += 1;
++			row.running += 1;
++			if (!row.startedAt) row.startedAt = now;
++		} else {
++			row = {
 +				key: entry.key,
 +				icon: entry.icon || "\u{1F527}",
 +				label: entry.label,
 +				detail: entry.detail ?? "",
-+				count: 1
-+			});
++				count: 1,
++				startedAt: now,
++				endedAt: 0,
++				durationMs: 0,
++				running: 1,
++				failed: 0,
++				callIds: []
++			};
++			toolEvents.push(row);
 +			if (toolEvents.length > 20) {
 +				const dropped = toolEvents.shift();
 +				toolEventsDropped += dropped.count;
 +			}
 +		}
++		// v5.0: remember which structured call fed which row, so the later `item` event can
++		// attach its outcome (and its duration) without a second row.
++		if (entry.callId && !row.callIds.includes(entry.callId)) {
++			row.callIds.push(entry.callId);
++			toolCallIndex.set(entry.callId, row);
++		}
++		if (!turnStartedAt) turnStartedAt = now;
 +		if (aggregatedToolTotal === 1) toolPhaseStartedAt = Date.now();
 +		if (!cardStartedAt) cardStartedAt = Date.now();
 +		toolPhaseCompleted = false;
@@ -941,13 +1105,15 @@
 +		const name = typeof payload?.name === "string" ? normalizeToolLabel(payload.name) : "";
 +		if (!name) return false;
 +		const detail = toolDetailFromArgs(name, payload.args);
++		const callId = typeof payload?.toolCallId === "string" ? payload.toolCallId : "";
 +		structuredToolTotal += 1;
 +		try {
 +			const recorded = await recordToolEvent({
 +				key: `${resolveToolIcon(name)}\u0000${name}\u0000${detail.toLowerCase()}`,
 +				icon: resolveToolIcon(name),
 +				label: name,
-+				detail
++				detail,
++				...(callId ? { callId } : {})
 +			});
 +			if (!recorded) structuredToolTotal -= 1;
 +			return recorded;
@@ -968,8 +1134,86 @@
 +			return false;
 +		});
 +		return true;
++	};
++	/**
++	 * v5.0 answer paging. Page 1 streams up to `ANSWER_PAGE_MAX_BYTES`; when the answer grows
++	 * past it, the current card is closed (status line names the page) and a second card
++	 * continues the same turn with the same note and tool panel. The visible card is never
++	 * deleted, which is what the old fallback did (`discardStreamingPreview`).
++	 */
++	const answerPageText = (fullText) => {
++		const text = String(fullText ?? "");
++		if (answerPageOffset <= 0) return text;
++		return text.length > answerPageOffset ? text.slice(answerPageOffset) : "";
++	};
++	const answerPageBytes = (text) => Buffer.byteLength(String(text ?? ""), "utf8");
++	const fitAnswerPageCut = (text, maxBytes) => {
++		let bytes = 0;
++		let cut = 0;
++		for (const char of String(text ?? "")) {
++			bytes += Buffer.byteLength(char, "utf8");
++			if (bytes > maxBytes) break;
++			cut += char.length;
++		}
++		if (cut <= 0) return 0;
++		const newline = String(text).lastIndexOf("\n", cut);
++		return newline > cut / 2 ? newline + 1 : cut;
++	};
++	const breakAnswerPage = async (fullText) => {
++		const session = streaming;
++		if (!session?.isActive() || answerPagePending || answerPageIndex >= ANSWER_PAGE_MAX_COUNT) return false;
++		const rest = answerPageText(fullText);
++		if (answerPageBytes(rest) <= ANSWER_PAGE_MAX_BYTES) return false;
++		const cut = fitAnswerPageCut(rest, ANSWER_PAGE_MAX_BYTES);
++		if (cut <= 0) return false;
++		answerPagePending = true;
++		try {
++			const pageText = rest.slice(0, cut);
++			await session.closeWithResult(pageText, {
++				note: resolveCardNote(agentId, identity, responsePrefixContextProvider()),
++				statusLine: formatProgressLine(`\u{1F4C4} 第 ${answerPageIndex} 页 · 已续下一页`),
++				detailsElement: toolEvents.length === 0 ? String(reasoningText ?? "").trim() ? buildThinkingDetailsElement() : "empty" : buildDetailsElement(),
++				detailsFallback: buildDetailsContent()
++			}).catch((error) => {
++				params.runtime.error?.(`feishu[${account.accountId}] answer page close failed: ${String(error)}`);
++				return false;
++			});
++			answerPageOffset += cut;
++			answerPageIndex += 1;
++			streaming = null;
++			streamingStartPromise = null;
++			partialUpdateQueue = Promise.resolve();
++			startStreaming();
++			if (streamingStartPromise) await streamingStartPromise;
++			const remainder = answerPageText(fullText);
++			if (remainder && streaming?.isActive()) await streaming.update(remainder).catch((error) => {
++				params.runtime.error?.(`feishu[${account.accountId}] answer page update failed: ${String(error)}`);
++				return false;
++			});
++			params.runtime.log?.(`feishu[${account.accountId}] answer continued in card page ${answerPageIndex}`);
++			return true;
++		} finally {
++			answerPagePending = false;
++		}
++	};
++	const ensureAnswerPaging = async (fullText) => {
++		if (!streamingEnabled || renderMode === "raw") return false;
++		if (answerPageBytes(fullText) <= ANSWER_PAGE_MAX_BYTES) return false;
++		let broke = false;
++		while (answerPageIndex < ANSWER_PAGE_MAX_COUNT && answerPageBytes(answerPageText(fullText)) > ANSWER_PAGE_MAX_BYTES) {
++			if (!await breakAnswerPage(fullText)) break;
++			broke = true;
++		}
++		return broke;
  	};
  	const flushStreamingCardUpdate = (combined) => {
+-		partialUpdateQueue = queueFeishuStreamingUpdate({
+-			queue: partialUpdateQueue,
+-			session: streaming,
+-			startPromise: streamingStartPromise,
+-			text: combined,
+-			accountId: account.accountId,
+-			runtime: params.runtime
 +		if (prewarmStatusLine && statusLine !== prewarmStatusLine) prewarmStatusLine = "";
 +		if (prewarmStatusLine && String(combined ?? "").trim()) {
 +			statusLine = "";
@@ -978,15 +1222,21 @@
 +		if (streaming?.isActive()) streaming.updateProgress(statusLine ? formatProgressLine(statusLine) : "\u200B").catch((error) => {
 +			params.runtime.error?.(`feishu[${account.accountId}] progress line update failed: ${String(error)}`);
 +			return false;
-+		});
- 		partialUpdateQueue = queueFeishuStreamingUpdate({
- 			queue: partialUpdateQueue,
- 			session: streaming,
-@@ -1534,12 +2255,25 @@
- 			runtime: params.runtime
  		});
- 	};
+-	};
 -	const queueStreamingUpdate = (nextText, mode) => {
++		partialUpdateQueue = partialUpdateQueue.then(async () => {
++			if (streamingStartPromise) await streamingStartPromise;
++			try {
++				await ensureAnswerPaging(combined);
++			} catch (error) {
++				params.runtime.error?.(`feishu[${account.accountId}] answer paging failed: ${String(error)}`);
++			}
++			const session = streaming;
++			if (!session?.isActive()) return;
++			await session.update(answerPageText(combined)).catch((error) => params.runtime.error?.(`feishu[${account.accountId}] streaming update failed: ${String(error)}`));
++		});
++	};
 +	const applyPrewarmStatus = () => {
 +		if (streamText.trim() || reasoningText.trim() || aggregatedToolTotal > 0) return false;
 +		if (!streaming?.isActive()) return false;
@@ -1011,7 +1261,7 @@
  			if (previewText.startsWith(nextText, offset)) {
  				previewBlockOffset = offset + nextText.length;
  				return;
-@@ -1549,8 +2283,7 @@
+@@ -1549,8 +2523,7 @@
  			previewText = nextText;
  			streamText = `${snapshotBaseText}${nextText}`;
  		}
@@ -1021,7 +1271,7 @@
  	};
  	const startStreaming = () => {
  		if (!streamingEnabled || streamingStartPromise || streaming || isStreamingStartBackedOff(account.accountId)) return;
-@@ -1562,7 +2295,7 @@
+@@ -1562,7 +2535,7 @@
  				httpTimeoutMs: resolveConfiguredHttpTimeoutMs(account)
  			} : null;
  			if (!creds) return;
@@ -1030,7 +1280,7 @@
  			streaming = session;
  			try {
  				const cardHeader = resolveCardHeader(agentId, identity);
-@@ -1576,6 +2309,10 @@
+@@ -1576,6 +2549,10 @@
  					note: cardNote
  				});
  				streamingStartBackoffUntilByAccount.delete(account.accountId);
@@ -1041,7 +1291,7 @@
  			} catch (error) {
  				streamingStartBackoffUntilByAccount.set(account.accountId, performance.now() + STREAMING_START_FAILURE_BACKOFF_MS);
  				params.runtime.error(`feishu[${account.accountId}]: streaming start failed; using non-streaming card fallback for ${STREAMING_START_FAILURE_BACKOFF_MS / 1e3}s: ${String(error)}`);
-@@ -1587,6 +2324,7 @@
+@@ -1587,6 +2564,7 @@
  		})();
  	};
  	const resetStreamingState = () => {
@@ -1049,7 +1299,7 @@
  		streaming = null;
  		streamingStartPromise = null;
  		partialUpdateQueue = Promise.resolve();
-@@ -1594,6 +2332,21 @@
+@@ -1594,9 +2572,34 @@
  		lastPartial = "";
  		reasoningText = "";
  		statusLine = "";
@@ -1071,7 +1321,20 @@
  		modelWaitLine = "";
  		snapshotBaseText = "";
  		hasStreamingFinalText = false;
-@@ -1608,6 +2361,10 @@
++		// v5.0: paging/outcome/heartbeat state always belongs to one turn, even when the held
++		// close kept the tool rows for the next card.
++		stopToolHeartbeat();
++		toolCallIndex.clear();
++		answerPageIndex = 1;
++		answerPageOffset = 0;
++		answerPagePending = false;
++		selectedModelLabel = "";
++		turnStartedAt = 0;
++		if (!heldClose) toolFailureCount = 0;
+ 	};
+ 	const performStreamingClose = async (disposition) => {
+ 		const streamingToClose = streaming;
+@@ -1608,6 +2611,10 @@
  		const updateQueueToClose = partialUpdateQueue;
  		const finalizedAnswerText = streamText;
  		const finalizedReasoningText = reasoningText;
@@ -1082,13 +1345,13 @@
  		const outcome = {
  			disposition,
  			content: finalizedAnswerText
-@@ -1619,14 +2376,18 @@
+@@ -1619,14 +2626,18 @@
  			let result = noVisibleFeishuReplyDelivery;
  			let finalizationError;
  			if (streamingToClose?.isActive()) {
 -				statusLine = "";
 -				const text = buildCombinedStreamText(finalizedReasoningText, finalizedAnswerText);
-+				const text = buildContentText(finalizedReasoningText, finalizedAnswerText);
++				const text = buildContentText(finalizedReasoningText, answerPageText(finalizedAnswerText));
  				let closed;
  				try {
  					if (disposition === "discarded") closed = await streamingToClose.discard();
@@ -1104,7 +1367,7 @@
  					}
  				} catch (error) {
  					if (!isChannelPartialDeliveryError(error)) throw error;
-@@ -1684,8 +2445,17 @@
+@@ -1684,8 +2695,17 @@
  		statusLine = nextStatusLine;
  		if (!Boolean(streaming?.isActive() || streamingStartPromise) && (!startIfNeeded || renderMode !== "card")) return false;
  		startStreaming();
@@ -1123,7 +1386,7 @@
  	};
  	const sendChunkedTextReply = async (paramsLocal) => {
  		const header = paramsLocal.useCard ? resolveCardHeader(agentId, identity) : void 0;
-@@ -1715,6 +2485,7 @@
+@@ -1715,6 +2735,7 @@
  					text: chunk,
  					...mentions.length > 0 ? { mentions } : {}
  				};
@@ -1131,7 +1394,7 @@
  				const result = paramsLocal.useCard ? await sendStructuredCardFeishu({
  					...sendParams,
  					header,
-@@ -1956,9 +2727,31 @@
+@@ -1956,9 +2977,31 @@
  			if (previewStreamingEnabled && renderMode === "card") startStreaming();
  			await typingCallbacks?.onReplyStart?.();
  		},
@@ -1164,7 +1427,7 @@
  		}
  	};
  	const handleDeliveryError = async (error, info) => {
-@@ -1984,6 +2777,20 @@
+@@ -1984,6 +3027,20 @@
  				};
  			},
  			deliver: async (inputPayload, info) => {
@@ -1185,7 +1448,7 @@
  				const prepared = await renderFeishuReplyPayload(inputPayload, {
  					to: sendTarget,
  					identity,
-@@ -1991,6 +2798,23 @@
+@@ -1991,6 +3048,23 @@
  				});
  				const rendered = consumeFeishuPresentationFallbackMarker(prepared.payload);
  				const payload = rendered.payload;
@@ -1209,7 +1472,7 @@
  				const presentationCard = prepared.card;
  				const hasPresentationFallback = rendered.presentationFallback?.hasVisibleContent === true;
  				const hasIndependentPresentation = presentationCard !== void 0 || hasPresentationFallback;
-@@ -2003,6 +2827,10 @@
+@@ -2003,6 +3077,10 @@
  				const text = info?.kind === "final" && !hasIndependentPresentation ? mergeStreamingFinalText(streamText, payload.isError ? reply.text : `${snapshotBaseText}${reply.text}`, payload.isError === true && hasStreamingFinalText) : reply.text;
  				const hasText = reply.hasText;
  				const hasMedia = reply.hasMedia;
@@ -1220,14 +1483,17 @@
  				const ttsSupplement = getReplyPayloadTtsSupplement(payload);
  				const ttsTextAlreadyVisible = ttsSupplement?.visibleTextAlreadyDelivered === true;
  				const hasVoiceMedia = hasMedia && reply.mediaUrls.some((mediaUrl) => shouldSuppressFeishuTextForVoiceMedia({
-@@ -2010,11 +2838,14 @@
+@@ -2010,11 +3088,17 @@
  					...payload.audioAsVoice === true ? { audioAsVoice: true } : {},
  					ttsSupplement
  				}));
 -				const finalTextExceedsStreamingLimit = info?.kind === "final" && hasText && text.length > textChunkLimit;
 +				// v4.8: card capacity, not the text chunk limit, decides whether the answer can
 +				// stay in the card; keeping it in the card avoids the recall of the visible card.
-+				const finalTextExceedsStreamingLimit = info?.kind === "final" && hasText && Buffer.byteLength(text, "utf8") > CARD_ANSWER_MAX_BYTES;
++				// v5.0: a turn that fits two pages keeps streaming (and keeps the visible card);
++				// only an answer beyond both pages falls back to dropping the preview.
++				const pagedAnswerEligible = streamingEnabled && renderMode !== "raw" && Buffer.byteLength(text, "utf8") <= ANSWER_PAGE_MAX_BYTES * ANSWER_PAGE_MAX_COUNT;
++				const finalTextExceedsStreamingLimit = info?.kind === "final" && hasText && Buffer.byteLength(text, "utf8") > CARD_ANSWER_MAX_BYTES && !pagedAnswerEligible;
  				const cardRenderingRequested = renderMode === "card" || info?.kind === "block" && coreBlockStreamingEnabled && renderMode !== "raw" || renderMode === "auto" && shouldUseFeishuCard(text);
  				const useStaticCard = hasText && cardRenderingRequested && withinCardTableLimit(text);
  				const useStreamingCard = hasText && streamingEnabled && !finalTextExceedsStreamingLimit && (info?.kind === "final" || cardRenderingRequested);
@@ -1237,7 +1503,7 @@
  				const shouldDeliverText = hasText && (!hasVoiceMedia || hasPresentationFallback) && !skipTextForDuplicateFinal;
  				const shouldDiscardStreamingPreview = info?.kind === "final" && !(hasIndependentPresentation && payload.isError === true && hasStreamingFinalText) && (hasIndependentPresentation || finalTextExceedsStreamingLimit || hasMedia && (hasVoiceMedia && !shouldDeliverText && !ttsTextAlreadyVisible || skipTextForDuplicateFinal));
  				const priorClosedStreamingSettlement = info?.kind === "final" && hasText && skipTextForDuplicateFinal && lastStreamingSettlement?.content === text ? lastStreamingSettlement : void 0;
-@@ -2074,7 +2905,7 @@
+@@ -2074,7 +3158,7 @@
  							if (info?.kind === "final") {
  								streamText = text;
  								hasStreamingFinalText = true;
@@ -1246,10 +1512,17 @@
  							}
  						}
  						if (hasMedia) try {
-@@ -2108,6 +2939,13 @@
+@@ -2107,7 +3191,19 @@
+ 			onError: handleDeliveryError
  		},
  		replyOptions: {
- 			onModelSelected,
+-			onModelSelected,
++			// v5.0: the completion line names the model that produced the answer.
++			onModelSelected: (selection) => {
++				const label = formatSelectedModelLabel(selection);
++				if (label) selectedModelLabel = label;
++				return onModelSelected?.(selection);
++			},
 +			// v4.6: the card already carries every tool row, so core must not also post its own
 +			// tool-progress message for each event (renderMode=card turned each one into a bubble).
 +			suppressToolProgressMessages: previewStreamingEnabled ? true : void 0,
@@ -1260,7 +1533,7 @@
  			disableBlockStreaming: !coreBlockStreamingEnabled,
  			preserveProgressCallbackStartOrder: previewStreamingEnabled ? true : void 0,
  			onPartialReply: previewStreamingEnabled ? (payload) => {
-@@ -2117,30 +2955,61 @@
+@@ -2117,30 +3213,74 @@
  					trim: "both"
  				});
  				if (!cleaned) return false;
@@ -1321,11 +1594,24 @@
  					return updateStreamingStatusLine(statusLine, payload.phase !== "end");
  				}
  				const { kind: itemKind, ...item } = payload;
++				// v5.0: the tool item carries the outcome; attach it to the row it belongs to.
++				if (itemKind === "tool" && applyToolItemOutcome(payload)) {
++					refreshIdleHold();
++					startStreaming();
++					if (streaming?.isActive()) {
++						flushStreamingCardUpdate(buildContentText(reasoningText, streamText));
++						streaming.updateDetails(buildDetailsContent(lastToolDetail)).catch((error) => {
++							params.runtime.error?.(`feishu[${account.accountId}] details panel update failed: ${String(error)}`);
++							return false;
++						});
++					}
++					return false;
++				}
 +				if (aggregatedToolTotal > 0 && ["tool", "command", "patch", "search", "api"].includes(itemKind)) return false;
  				const statusLineLocal = formatChannelProgressDraftLineForEntry(account.config, {
  					event: "item",
  					itemKind,
-@@ -2154,11 +3023,33 @@
+@@ -2154,11 +3294,33 @@
  				lastPartial = "";
  				previewText = "";
  				previewBlockOffset = 0;
