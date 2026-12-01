@@ -136,6 +136,8 @@ export function v50Prelude(src) {
   let answerPageOffset = 0;
   let answerPagePending = false;
   const toolCallIndex = new Map();
+  const callStartTimes = new Map();
+  const evictToolRow = () => {};
   const TOOL_ROW_DURATION_MIN_MS = 500;
   const TOOL_PANEL_MAX_ROWS = 16;
   const TOOL_HEARTBEAT_MS = 10e3;
