@@ -233,9 +233,11 @@ ok("v5.0 long tool phases refresh the status line",
   && src.includes("if (aggregatedToolTotal === 0 || toolPhaseCompleted || streamText.trim()) return;"));
 ok("v5.0 the heartbeat stops with the turn", src.includes("const stopToolHeartbeat = () => {") && src.includes("stopToolHeartbeat();"));
 
-// ------------------------------------------------------ model label + wiring (F)
-ok("v5.0 the model label is captured from the reply pipeline",
-  src.includes("onModelSelected: (selection) => {") && src.includes("if (label) selectedModelLabel = label;"));
-ok("v5.0 the completion line carries the model", src.includes("if (selectedModelLabel) parts.push(selectedModelLabel);"));
+// ------------------------------------------------- completion line metadata (F)
+// The completion line reports failures, subagents and pages only: the model label was
+// reviewed out (a group-chat card should not carry the model id), and tokens are not
+// exposed to channel plugins, so nothing model-shaped is printed.
+ok("v5.0 the completion line carries no model label",
+  !src.includes("selectedModelLabel") && src.includes("if (answerPageIndex > 1) parts.push(`共 ${answerPageIndex} 页`);"));
 
 finish("v5.0 tool outcomes/paging");

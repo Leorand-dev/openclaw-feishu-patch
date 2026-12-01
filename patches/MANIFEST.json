@@ -75,8 +75,8 @@
     {
       "version": "2026.11.10",
       "original_sha256": "b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc",
-      "patched_sha256": "29b9639d952d7c2fda4cf8a2aa88e28c6bb0d0b14abfc4c6cee61ee13a43af18",
-      "patch_sha256": "c8825424e4e83710ad9d739878a5ad46a614ae26bf5b829e3cd7aa3cfca44abd",
+      "patched_sha256": "90e95e4925da0ecbfe0b226ba805ca307515c67f17f0a95acdddfdb6d81af81a",
+      "patch_sha256": "7375fd071df552861209c56338050812fc6f8e10eaa011ffdae0ac4e2465cb0e",
       "patch": "2026.11.10/feishu-tool-aggregation.patch",
       "tests": "tests/run-all.mjs",
       "adapter": "anchor-rebase-v1",
@@ -85,8 +85,8 @@
     {
       "version": "2026.11.12",
       "original_sha256": "b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc",
-      "patched_sha256": "29b9639d952d7c2fda4cf8a2aa88e28c6bb0d0b14abfc4c6cee61ee13a43af18",
-      "patch_sha256": "c8825424e4e83710ad9d739878a5ad46a614ae26bf5b829e3cd7aa3cfca44abd",
+      "patched_sha256": "90e95e4925da0ecbfe0b226ba805ca307515c67f17f0a95acdddfdb6d81af81a",
+      "patch_sha256": "7375fd071df552861209c56338050812fc6f8e10eaa011ffdae0ac4e2465cb0e",
       "patch": "2026.11.12/feishu-tool-aggregation.patch",
       "tests": "tests/run-all.mjs",
       "adapter": "anchor-rebase-v1",
@@ -95,8 +95,8 @@
     {
       "version": "2026.11.13",
       "original_sha256": "fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327",
-      "patched_sha256": "790684aeede85363552facdbc9cdd032f2e17b0b1055b630b956cae39ebde4d5",
-      "patch_sha256": "c8825424e4e83710ad9d739878a5ad46a614ae26bf5b829e3cd7aa3cfca44abd",
+      "patched_sha256": "1d88b2a39b6d7de875e28038b33686fb76815e02b21317ad5fa087431b6676c1",
+      "patch_sha256": "7375fd071df552861209c56338050812fc6f8e10eaa011ffdae0ac4e2465cb0e",
       "patch": "2026.11.13/feishu-tool-aggregation.patch",
       "tests": "tests/run-all.mjs",
       "adapter": "anchor-rebase-v1",

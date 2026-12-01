@@ -2,14 +2,6 @@
   "schema": 1,
   "patched": [
     {
-      "version": "2026.11.3",
-      "sha256": "2472f7a1637391eeb07ba133c61d4acd190031ccf4c82a42551534216ded2864"
-    },
-    {
-      "version": "2026.11.5",
-      "sha256": "9c88ab9bd55e443d38c6c7f6e5bcbe2c47b5847c459f37a768d00a01e1cb2032"
-    },
-    {
       "version": "2026.11.6",
       "sha256": "a8d6d9fab77b8ad8ab9545e14e38e9cc00a8ee5c4cfeb267639ea992c5c16781"
     },
@@ -74,12 +66,20 @@
       "sha256": "29b9639d952d7c2fda4cf8a2aa88e28c6bb0d0b14abfc4c6cee61ee13a43af18"
     },
     {
+      "version": "2026.11.12",
+      "sha256": "90e95e4925da0ecbfe0b226ba805ca307515c67f17f0a95acdddfdb6d81af81a"
+    },
+    {
       "version": "2026.11.13",
       "sha256": "c24e1f7828e999b5794ef8fe3d5672fbf3217bb9b6573e525fd25a91d20fc9c5"
     },
     {
       "version": "2026.11.13",
       "sha256": "790684aeede85363552facdbc9cdd032f2e17b0b1055b630b956cae39ebde4d5"
+    },
+    {
+      "version": "2026.11.13",
+      "sha256": "1d88b2a39b6d7de875e28038b33686fb76815e02b21317ad5fa087431b6676c1"
     }
   ]
 }
