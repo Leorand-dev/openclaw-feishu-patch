@@ -117,18 +117,22 @@ ok("v5.0 a paged turn names the page count", done.final.includes("共 2 页"));
 const outcome = extractArrow(src, "applyToolItemOutcome");
 const outcomeBox = new Function(`
   const toolCallIndex = new Map();
+  const settledToolCalls = new Set();
   let toolFailureCount = 0;
   ${outcome}
   const row = { key: "a", label: "exec", startedAt: Date.now() - 2000, running: 2, failed: 0, durationMs: 0, callIds: [] };
   toolCallIndex.set("t1", row);
+  toolCallIndex.set("t2", row);
+  toolCallIndex.set("t3", row);
   return { row, apply: applyToolItemOutcome, failures: () => toolFailureCount };
 `)();
 
 ok("v5.0 an end event marks the row complete", outcomeBox.apply({ kind: "tool", phase: "end", status: "completed", toolCallId: "t1", exitCode: 0 }) === true
   && outcomeBox.row.running === 1 && outcomeBox.row.failed === 0 && outcomeBox.row.durationMs >= 2000);
-ok("v5.0 a non-zero exit marks the row failed", outcomeBox.apply({ kind: "tool", phase: "end", status: "completed", toolCallId: "t1", exitCode: 2 }) === true
+ok("v5.0 a non-zero exit marks the row failed", outcomeBox.apply({ kind: "tool", phase: "end", status: "completed", toolCallId: "t2", exitCode: 2 }) === true
   && outcomeBox.row.failed === 1 && outcomeBox.row.exitCode === 2 && outcomeBox.failures() === 1);
-ok("v5.0 a failed status marks the row failed", outcomeBox.apply({ kind: "tool", phase: "end", status: "failed", toolCallId: "t1" }) === true
+ok("v5.0 a failed status marks a second call of the same row",
+  outcomeBox.apply({ kind: "tool", phase: "end", status: "failed", toolCallId: "t3" }) === true
   && outcomeBox.row.failed === 2 && outcomeBox.failures() === 2);
 ok("v5.0 unknown call ids and running events are ignored",
   outcomeBox.apply({ kind: "tool", phase: "end", toolCallId: "nope" }) === false
@@ -158,7 +162,8 @@ ok("v5.0 paging is wired into the card write path",
   src.includes("const ANSWER_PAGE_MAX_BYTES = 22e3;")
   && src.includes("const ANSWER_PAGE_MAX_COUNT = 2;")
   && src.includes("await ensureAnswerPaging(combined);")
-  && src.includes("await session.update(answerPageText(combined))"));
+  && src.includes("const pageText = answerPageText(combined);")
+  && src.includes("await session.update(pageText)"));
 ok("v5.0 the first page says the answer continues",
   src.includes("第 ${answerPageIndex} 页 · 已续下一页"));
 ok("v5.0 a two-page answer keeps the streaming card",
@@ -181,6 +186,7 @@ const pagingBox = new Function(`
   let answerPageIndex = 1;
   let answerPageOffset = 0;
   let answerPagePending = false;
+  let turnClosing = false;
   const ANSWER_PAGE_MAX_BYTES = 22e3;
   const ANSWER_PAGE_MAX_COUNT = 2;
   const agentId = "a1";
@@ -239,5 +245,86 @@ ok("v5.0 the heartbeat stops with the turn", src.includes("const stopToolHeartbe
 // exposed to channel plugins, so nothing model-shaped is printed.
 ok("v5.0 the completion line carries no model label",
   !src.includes("selectedModelLabel") && src.includes("if (answerPageIndex > 1) parts.push(`共 ${answerPageIndex} 页`);"));
+
+// ------------------------------------- v5.0.1 review fixes (regressions) --------
+// P0: the turn close captured its session before the queue drained and reset the page offset
+// first, so a paged answer was written into one card at full size and a page opened during the
+// drain was never closed. The close now freezes the offset and forbids paging while it runs.
+const closeStart = src.indexOf("const performStreamingClose = async (");
+const closeBody = src.slice(closeStart, src.indexOf("\n\tconst closeStreaming = ", closeStart));
+ok("v5.0.1 the close freezes the page offset before the state reset",
+  closeBody.includes("const pageOffsetToClose = answerPageOffset;")
+  && closeBody.indexOf("const pageOffsetToClose") < closeBody.indexOf("resetStreamingState();"));
+ok("v5.0.1 the close writes the page slice, not the whole answer",
+  closeBody.includes('String(finalizedAnswerText ?? "").slice(pageOffsetToClose)')
+  && !closeBody.includes("answerPageText(finalizedAnswerText)"));
+ok("v5.0.1 the closing flag is cleared on every exit",
+  closeBody.includes("} finally {\n\t\t\tturnClosing = false;\n\t\t}"));
+
+const ensureSrc = extractAsyncArrow(src, "ensureAnswerPaging");
+ok("v5.0.1 paging is refused while the turn closes",
+  ensureSrc.includes("if (turnClosing || !streamingEnabled"));
+ok("v5.0.1 text render mode never pages",
+  ensureSrc.includes('renderMode === "text"'));
+ok("v5.0.1 an over-budget last page is not written oversize",
+  ensureSrc.includes("if (answerPageIndex >= ANSWER_PAGE_MAX_COUNT && answerPageBytes(answerPageText(fullText)) > ANSWER_PAGE_MAX_BYTES) return false;")
+  && src.includes("if (answerPageIndex >= ANSWER_PAGE_MAX_COUNT && answerPageBytes(pageText) > ANSWER_PAGE_MAX_BYTES) return;"));
+
+// P1: the same toolCallId can deliver more than one end event.
+const outcomeOnce = new Function(`
+  const toolCallIndex = new Map();
+  const settledToolCalls = new Set();
+  let toolFailureCount = 0;
+  ${extractArrow(src, "applyToolItemOutcome")}
+  const row = { key: "a", label: "exec", startedAt: Date.now() - 1000, running: 3, failed: 0, durationMs: 0, callIds: [] };
+  toolCallIndex.set("t1", row);
+  applyToolItemOutcome({ kind: "tool", phase: "end", status: "completed", toolCallId: "t1", exitCode: 2 });
+  applyToolItemOutcome({ kind: "tool", phase: "end", status: "failed", toolCallId: "t1" });
+  return { row, failures: () => toolFailureCount };
+`)();
+ok("v5.0.1 a repeated end event settles the tool once",
+  outcomeOnce.row.failed === 1 && outcomeOnce.failures() === 1 && outcomeOnce.row.running === 2);
+
+const exitOne = new Function(`
+  const toolCallIndex = new Map();
+  const settledToolCalls = new Set();
+  let toolFailureCount = 0;
+  ${extractArrow(src, "applyToolItemOutcome")}
+  const row = { key: "a", label: "grep", startedAt: Date.now() - 1000, running: 1, failed: 0, durationMs: 0, callIds: [] };
+  toolCallIndex.set("t2", row);
+  applyToolItemOutcome({ kind: "tool", phase: "end", status: "completed", toolCallId: "t2", exitCode: 1 });
+  return { row, failures: () => toolFailureCount };
+`)();
+ok("v5.0.1 exit 1 (grep/diff: no match) is not a failure", exitOne.row.failed === 0 && exitOne.failures() === 0);
+
+// P1: a tool that never emits its end event must not stay on the running chip in a closed card.
+const closedPanel = new Function(`
+  let aggregatedToolTotal = 1;
+  let toolEventsDropped = 0;
+  let toolPhaseCompleted = true;
+  let toolFailureCount = 0;
+  let toolEvents = [{ key: "a", icon: "💻", label: "exec", detail: "ls", count: 1, startedAt: Date.now() - 5000, endedAt: 0, durationMs: 0, running: 1, failed: 0, callIds: ["t1"] }];
+  const SUBAGENT_TOOL_LABELS = new Set(["sub_agent"]);
+  const TOOL_PANEL_MAX_ROWS = 16;
+  const TOOL_ROW_DURATION_MIN_MS = 500;
+  const countSubagentTools = () => 0;
+  const formatElapsedDuration = (ms) => Math.round(ms / 1000) + "s";
+  const escapeCardHtml = (t) => String(t ?? "");
+  const escapeCardMarkdown = (t) => String(t ?? "");
+  const formatToolDisplayName = (label) => label;
+  const normalizeToolLabel = (l) => l;
+  const groupToolEvents = () => [["命令", toolEvents]];
+  const TOOL_GROUP_ORDER = ["命令"];
+  const escapeCodeSpan = (t) => t;
+  const formatToolDetailForLine = (l, d) => d;
+  ${src.slice(src.indexOf("const buildToolRowChips"), src.indexOf("const buildHeldStatusLine"))}
+  return { body: buildDetailsContent("") };
+`)();
+ok("v5.0.1 an unfinished row drops its running chip once the turn closes",
+  !closedPanel.body.includes("⏳") && closedPanel.body.includes("`ls`"));
+
+// P2: the heartbeat owns only the 🔧 waiting line.
+ok("v5.0.1 the heartbeat leaves a commentary/model-wait line alone",
+  extractArrow(src, "startToolHeartbeat").includes('startsWith("\\u{1F527}")'));
 
 finish("v5.0 tool outcomes/paging");
