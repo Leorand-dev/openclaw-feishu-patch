@@ -1,12 +1,16 @@
-# Verification — openclaw-feishu-patch 2026.11.1 / 2026.11.2 / 2026.11.3 / 2026.11.5 / 2026.11.6 / 2026.11.7 / 2026.11.9 / 2026.11.10 / 2026.11.12
+# Verification — openclaw-feishu-patch 2026.11.1 / 2026.11.2 / 2026.11.3 / 2026.11.5 / 2026.11.6 / 2026.11.7 / 2026.11.9 / 2026.11.10 / 2026.11.12 / 2026.11.13
 
-Current supported builds: **`@openclaw/feishu@2026.11.12`** (current),
+Current supported builds: **`@openclaw/feishu@2026.11.13`** (current),
+**`@openclaw/feishu@2026.11.12`**,
 **`@openclaw/feishu@2026.11.10`**, **`@openclaw/feishu@2026.11.9`**,
 **`@openclaw/feishu@2026.11.7`**, **`@openclaw/feishu@2026.11.6`**,
 **`@openclaw/feishu@2026.11.5`**, **`@openclaw/feishu@2026.11.3`**,
 **`@openclaw/feishu@2026.11.2`** and **`@openclaw/feishu@2026.11.1`**.
 2026.11.8 is not vendored. 2026.11.12 ships the byte-identical monitor bundle to
-2026.11.10, so it carries the same pristine/patched/patch hashes.
+2026.10.10, so it carries the same pristine/patched/patch hashes. 2026.11.13 ships
+a new pristine bundle (`fc492c8c…`, same 246,305 bytes) whose only differences are
+dependency chunk filenames in the import header, outside every hunk, so it reuses
+the 11.12 patch bytes unchanged and lands on `c24e1f78…`.
 
 2026.11.3 is a mirrored build: its `monitor.account-*.mjs` is byte-identical
 to the 2026.11.2 pristine bundle, so the release adds it without new patch
@@ -31,6 +35,8 @@ still on 10.10 must upgrade the plugin before installing.
 | `patches/2026.11.7/feishu-tool-aggregation.patch` | `14095f5b37f955632e069385c5e657fb702d4a1fa826c81b08707bf58def5d9e` |
 | `patches/2026.11.9/feishu-tool-aggregation.patch` | `55e3f7ebafcd2f0d680bd278e205c27f54b2852d615dc8b3c1fc1d18040eb590` |
 | `patches/2026.11.10/feishu-tool-aggregation.patch` | `cb66538bb0bbf720e12989456a1cfe8e130087edcb020d138e84c754d2a035be` |
+| `patches/2026.11.12/feishu-tool-aggregation.patch` | `cb66538bb0bbf720e12989456a1cfe8e130087edcb020d138e84c754d2a035be` |
+| `patches/2026.11.13/feishu-tool-aggregation.patch` | `cb66538bb0bbf720e12989456a1cfe8e130087edcb020d138e84c754d2a035be` |
 | pristine bundle, 2026.11.1 | `6dbfa74bcad154b68d206f7d54883b8679a3b308332954a29f2d0f91af7bddb7` |
 | patched bundle, 2026.11.1 | `a5664b511b5004199dba5cbe777c12d7c39fc4c7a70e585fd81236646ecf7a84` |
 | `patches/HISTORY.json` (previous patched builds) | up to 20 entries; installer `KNOWN_PATCHED` block |
@@ -44,19 +50,21 @@ still on 10.10 must upgrade the plugin before installing.
 | patched bundle, 2026.11.7 | `343976b23d06fd98b08679cc8a9d3b04ecb4e4904312f0452b01cc33c007b0b1` |
 | pristine bundle, 2026.11.9 | `359a1e8eb4e072a0f6cccd3f0b7cb63a4cec4194d678e87c286737a4bab5b880` |
 | patched bundle, 2026.11.9 | `829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527` |
-| pristine bundle, 2026.11.10 | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` |
-| patched bundle, 2026.11.10 | `1553e9c3af64aece2b0fb39f50793c40b83ea9a9345ca9d2dd3ec11612971772` | `1553e9c3af64aece2b0fb39f50793c40b83ea9a9345ca9d2dd3ec11612971772` |
+| pristine bundle, 2026.11.10 | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` |
+| pristine bundle, 2026.11.13 | `fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327` |
+| patched bundle, 2026.11.10 | `1553e9c3af64aece2b0fb39f50793c40b83ea9a9345ca9d2dd3ec11612971772` |
+| patched bundle, 2026.11.13 | `c24e1f7828e999b5794ef8fe3d5672fbf3217bb9b6573e525fd25a91d20fc9c5` |
 
 The bundle files are not redistributed in the public release; hashes are
 reference values for the exact supported builds.
 
 ## Patch shape
 
-| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 |
+| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| hunks | 32 | 32 | 31 | 31 | 32 | 32 | 34 | 34 |
+| hunks | 32 | 32 | 31 | 31 | 32 | 32 | 34 | 34 | 34 |
 | forward apply | `6dbfa74b…` -> `a5664b51…`, 31/31 anchors unique | `44f6d50f…` -> `2472f7a1…`, 31/31 anchors unique | `8d5cfbd6…` -> `9c88ab9b…`, 31/31 anchors unique | `36a2c58e…` -> `a8d6d9fa…`, 31/31 anchors unique | `1bee687d…` -> `343976b2…`, 32/32 anchors unique | `359a1e8e…` -> `829b2491…`, 32/32 anchors unique | `b2920958…` -> `5e133638…`, 32/32 anchors unique | `b2920958…` -> `5e133638…`, 32/32 anchors unique |
-| reverse apply | `a5664b51…` -> `6dbfa74b…`, byte-exact | `2472f7a1…` -> `44f6d50f…`, byte-exact | `9c88ab9b…` -> `8d5cfbd6…`, byte-exact | `a8d6d9fa…` -> `36a2c58e…`, byte-exact | `343976b2…` -> `1bee687d…`, byte-exact | `829b2491…` -> `359a1e8e…`, byte-exact | `5e133638…` -> `b2920958…`, byte-exact | `5e133638…` -> `b2920958…`, byte-exact |
+| reverse apply | `a5664b51…` -> `6dbfa74b…`, byte-exact | `2472f7a1…` -> `44f6d50f…`, byte-exact | `9c88ab9b…` -> `8d5cfbd6…`, byte-exact | `a8d6d9fa…` -> `36a2c58e…`, byte-exact | `343976b2…` -> `1bee687d…`, byte-exact | `829b2491…` -> `359a1e8e…`, byte-exact | `5e133638…` -> `b2920958…`, byte-exact | `5e133638…` -> `b2920958…`, byte-exact | `c24e1f78…` -> `fc492c8c…`, byte-exact |
 
 - `tools/verify_patch.py --all=patches` -> forward and reverse byte-exact for
   the 2026.11.1, 2026.11.2, 2026.11.5, 2026.11.6, 2026.11.7, 2026.11.9 and
@@ -726,3 +734,34 @@ depends on are still present in 2026.11.12
   `1553e9c3af64aece2b0fb39f50793c40b83ea9a9345ca9d2dd3ec11612971772`, remote
   run-all `5/5` with 223 assertions, gateway `active` (90: LaunchAgent
   `running`), health 200 and `NRestarts=0`.
+
+### 2026.11.13 rollout (OpenClaw 2026.11.13, build 4325eea)
+
+`@openclaw/feishu@2026.11.13` ships its own `monitor.account-*.mjs`
+(`fc492c8c…`, 246,305 bytes). `cmp` against the 2026.11.12 bundle shows 31
+differing bytes and nothing else: the import header's dependency chunk names
+(`channel-…`, `reply-delivery-result-…`, `chat-…`, `monitor-…`) were rehashed for
+the new build. Every hunk of the reviewed patch sits far below that header, so
+the patch text is unchanged (`cb66538b…`, 34 hunks) and the patched bundle is
+`c24e1f78…`. The core reply-lane flags are still present in 2026.11.13
+(`suppressToolProgressMessages`, `suppressDefaultToolProgressMessages`,
+`allowToolLifecycleWhenProgressHidden`, and
+`shouldEmitToolLifecycle = progressAllowed() && (shouldEmitStructuredProgress() || allowToolLifecycleWhenProgressHidden === true)`),
+so no review block needed rewriting.
+
+- `patches/2026.11.13/` carries the pristine/patched pair and the canonical patch;
+  `tools/finalize.py` lists it as the current build (10 supported versions) and
+  keeps `install.sh`, both `SHA256SUMS` files and the docs in sync.
+- `tools/verify_patch.py --all=patches` → forward/reverse byte-exact for every
+  bundle pair (`ALL_VERSIONS_APPLY_REVERSE_PASS: True`); `tools/check_docs.py`
+  passes with 10 supported versions; `patch -p1` applies with zero fuzz/offset
+  lines and reproduces `c24e1f78…` from `fc492c8c…`.
+- Verified locally: `5/5 suites passed, 0 failed`, 223 assertions on the
+  2026.11.13 bundle.
+- Fleet rollout (canary 18, then 75/79/19/43): each host reports
+  `status=patched version=2026.11.13`, bundle
+  `c24e1f7828e999b5794ef8fe3d5672fbf3217bb9b6573e525fd25a91d20fc9c5`, remote
+  run-all `5/5` with 223 assertions per host, repo `sha256sum -c` 14/14, gateway
+  `active`, health 200 (75 on its usual second probe) and `NRestarts=0`.
+  Hosts 19/43/75 keep their previous 2026.11.12 generation directory untouched;
+  the installer targets the generation whose `package.json` reports 2026.11.13.
