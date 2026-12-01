@@ -118,6 +118,7 @@ const outcome = extractArrow(src, "applyToolItemOutcome");
 const outcomeBox = new Function(`
   const toolCallIndex = new Map();
   const settledToolCalls = new Set();
+  const callStartTimes = new Map();
   let toolFailureCount = 0;
   ${outcome}
   const row = { key: "a", label: "exec", startedAt: Date.now() - 2000, running: 2, failed: 0, durationMs: 0, callIds: [] };
@@ -274,6 +275,7 @@ ok("v5.0.1 an over-budget last page is not written oversize",
 const outcomeOnce = new Function(`
   const toolCallIndex = new Map();
   const settledToolCalls = new Set();
+  const callStartTimes = new Map();
   let toolFailureCount = 0;
   ${extractArrow(src, "applyToolItemOutcome")}
   const row = { key: "a", label: "exec", startedAt: Date.now() - 1000, running: 3, failed: 0, durationMs: 0, callIds: [] };
@@ -288,6 +290,7 @@ ok("v5.0.1 a repeated end event settles the tool once",
 const exitOne = new Function(`
   const toolCallIndex = new Map();
   const settledToolCalls = new Set();
+  const callStartTimes = new Map();
   let toolFailureCount = 0;
   ${extractArrow(src, "applyToolItemOutcome")}
   const row = { key: "a", label: "grep", startedAt: Date.now() - 1000, running: 1, failed: 0, durationMs: 0, callIds: [] };
@@ -326,5 +329,84 @@ ok("v5.0.1 an unfinished row drops its running chip once the turn closes",
 // P2: the heartbeat owns only the 🔧 waiting line.
 ok("v5.0.1 the heartbeat leaves a commentary/model-wait line alone",
   extractArrow(src, "startToolHeartbeat").includes('startsWith("\\u{1F527}")'));
+
+// ------------------------------------- v5.0.2 review leftovers -----------------
+ok("v5.0.2 the superseded streaming-update helper is gone", !src.includes("queueFeishuStreamingUpdate"));
+
+// Folding must not print a group header whose rows are all beyond the cap.
+const foldSandbox = new Function(`
+  let aggregatedToolTotal = 22;
+  let toolEventsDropped = 0;
+  let toolPhaseCompleted = true;
+  let toolFailureCount = 0;
+  const many = (n, label, offset) => Array.from({ length: n }, (_, i) => ({ key: label + i, icon: "x", label, detail: "c" + (offset + i), count: 1, startedAt: 0, endedAt: 0, durationMs: 0, running: 0, failed: 0, callIds: [] }));
+  let toolEvents = [...many(20, "exec", 0), ...many(2, "web_fetch", 100)];
+  const SUBAGENT_TOOL_LABELS = new Set(["sub_agent"]);
+  const TOOL_PANEL_MAX_ROWS = 16;
+  const TOOL_ROW_DURATION_MIN_MS = 500;
+  const countSubagentTools = () => 0;
+  const formatElapsedDuration = () => "1s";
+  const escapeCardHtml = (t) => String(t ?? "");
+  const escapeCardMarkdown = (t) => String(t ?? "");
+  const formatToolDisplayName = (label) => label;
+  const normalizeToolLabel = (l) => l;
+  const TOOL_GROUP_ORDER = ["命令", "网络"];
+  const TOOL_GROUP_MEMBERS = new Map([["命令", ["exec"]], ["网络", ["web_fetch"]]]);
+  const resolveToolGroup = (label) => label === "exec" ? "命令" : "网络";
+  const formatToolDetailForLine = (l, d) => d;
+  ${src.slice(src.indexOf("const groupToolEvents"), src.indexOf("const buildHeldStatusLine"))}
+  return { body: buildDetailsContent("") };
+`)();
+ok("v5.0.2 a folded-away group prints no empty header",
+  !foldSandbox.body.includes("**网络**") && foldSandbox.body.includes("其余 6 行已折叠") && foldSandbox.body.includes("**命令 · exec**"));
+
+// A merged row reports the sum of its own call durations, not the first-to-last span.
+const durationBox = new Function(`
+  const toolCallIndex = new Map();
+  const settledToolCalls = new Set();
+  const callStartTimes = new Map();
+  let toolFailureCount = 0;
+  const NOW = 10000;
+  const RealDate = Date;
+  class FakeDate extends RealDate {
+    static now() { return NOW; }
+  }
+  const Date_ = FakeDate;
+  ${extractArrow(src, "applyToolItemOutcome").replace(/Date\.now\(\)/g, "NOW")}
+  const row = { key: "a", label: "exec", startedAt: 1000, running: 2, failed: 0, durationMs: 0, callIds: [] };
+  toolCallIndex.set("c1", row);
+  toolCallIndex.set("c2", row);
+  callStartTimes.set("c1", 1000);
+  callStartTimes.set("c2", 8000);
+  applyToolItemOutcome({ kind: "tool", phase: "end", status: "completed", toolCallId: "c1" });
+  applyToolItemOutcome({ kind: "tool", phase: "end", status: "completed", toolCallId: "c2" });
+  return { row };
+`)();
+ok("v5.0.2 a merged row sums its calls' durations",
+  durationBox.row.durationMs === 11000);
+
+// A row pushed out by the 20-row cap stops contributing failures it cannot show.
+const evictBox = new Function(`
+  const toolCallIndex = new Map();
+  const settledToolCalls = new Set();
+  const callStartTimes = new Map();
+  let toolFailureCount = 2;
+  ${extractArrow(src, "evictToolRow")}
+  const row = { key: "a", failed: 2, callIds: ["x1", "x2"], count: 2 };
+  toolCallIndex.set("x1", row);
+  toolCallIndex.set("x2", row);
+  settledToolCalls.add("x1");
+  callStartTimes.set("x1", 1);
+  callStartTimes.set("x2", 2);
+  evictToolRow(row);
+  return {
+    failures: () => toolFailureCount,
+    indexed: () => toolCallIndex.size,
+    settled: () => settledToolCalls.size,
+    started: () => callStartTimes.size
+  };
+`)();
+ok("v5.0.2 an evicted row leaves the outcome index and the failure total",
+  evictBox.failures() === 0 && evictBox.indexed() === 0 && evictBox.settled() === 0 && evictBox.started() === 0);
 
 finish("v5.0 tool outcomes/paging");

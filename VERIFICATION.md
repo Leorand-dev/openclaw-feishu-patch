@@ -34,9 +34,9 @@ still on 10.10 must upgrade the plugin before installing.
 | `patches/2026.11.6/feishu-tool-aggregation.patch` | `83f827ed1f24bbb0785c80115a3423299f2a9768de69d070e87235575d2477ce` |
 | `patches/2026.11.7/feishu-tool-aggregation.patch` | `14095f5b37f955632e069385c5e657fb702d4a1fa826c81b08707bf58def5d9e` |
 | `patches/2026.11.9/feishu-tool-aggregation.patch` | `55e3f7ebafcd2f0d680bd278e205c27f54b2852d615dc8b3c1fc1d18040eb590` |
-| `patches/2026.11.10/feishu-tool-aggregation.patch` | `30b8fdd48dc3da777b61f3b7665d5c1283e75c992ed0a64753043a354cac4683` |
-| `patches/2026.11.12/feishu-tool-aggregation.patch` | `30b8fdd48dc3da777b61f3b7665d5c1283e75c992ed0a64753043a354cac4683` |
-| `patches/2026.11.13/feishu-tool-aggregation.patch` | `30b8fdd48dc3da777b61f3b7665d5c1283e75c992ed0a64753043a354cac4683` |
+| `patches/2026.11.10/feishu-tool-aggregation.patch` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` |
+| `patches/2026.11.12/feishu-tool-aggregation.patch` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` |
+| `patches/2026.11.13/feishu-tool-aggregation.patch` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` |
 | pristine bundle, 2026.11.1 | `6dbfa74bcad154b68d206f7d54883b8679a3b308332954a29f2d0f91af7bddb7` |
 | patched bundle, 2026.11.1 | `a5664b511b5004199dba5cbe777c12d7c39fc4c7a70e585fd81236646ecf7a84` |
 | `patches/HISTORY.json` (previous patched builds) | up to 20 entries; installer `KNOWN_PATCHED` block |
@@ -52,8 +52,8 @@ still on 10.10 must upgrade the plugin before installing.
 | patched bundle, 2026.11.9 | `829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527` |
 | pristine bundle, 2026.11.10 | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` |
 | pristine bundle, 2026.11.13 | `fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327` |
-| patched bundle, 2026.11.10 | `de622dc85af4bda699de4c8d5d31964388da541c5d61971a365308fcd3b378c6` |
-| patched bundle, 2026.11.13 | `80525353d118148eca1cdd2677ae518f41e8221480866c0a9c7ecbe8eddc720f` |
+| patched bundle, 2026.11.10 | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` |
+| patched bundle, 2026.11.13 | `3d4515bae3c3164061f6cab069939a75afc9ffc3ee40a33b2e462b793b91a475` |
 
 The bundle files are not redistributed in the public release; hashes are
 reference values for the exact supported builds.
@@ -62,7 +62,7 @@ reference values for the exact supported builds.
 
 | item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| hunks | 32 | 32 | 31 | 31 | 32 | 32 | 34 | 34 | 34 |
+| hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 35 |
 | forward apply | `6dbfa74b…` -> `a5664b51…`, 31/31 anchors unique | `44f6d50f…` -> `2472f7a1…`, 31/31 anchors unique | `8d5cfbd6…` -> `9c88ab9b…`, 31/31 anchors unique | `36a2c58e…` -> `a8d6d9fa…`, 31/31 anchors unique | `1bee687d…` -> `343976b2…`, 32/32 anchors unique | `359a1e8e…` -> `829b2491…`, 32/32 anchors unique | `b2920958…` -> `5e133638…`, 32/32 anchors unique | `b2920958…` -> `5e133638…`, 32/32 anchors unique |
 | reverse apply | `a5664b51…` -> `6dbfa74b…`, byte-exact | `2472f7a1…` -> `44f6d50f…`, byte-exact | `9c88ab9b…` -> `8d5cfbd6…`, byte-exact | `a8d6d9fa…` -> `36a2c58e…`, byte-exact | `343976b2…` -> `1bee687d…`, byte-exact | `829b2491…` -> `359a1e8e…`, byte-exact | `5e133638…` -> `b2920958…`, byte-exact | `5e133638…` -> `b2920958…`, byte-exact | `c24e1f78…` -> `fc492c8c…`, byte-exact |
 
@@ -340,7 +340,7 @@ reply.
 
 ## Test results
 
-`tests/run-all.mjs` -> **6/6 suites, 0 failed, 271 assertions** against the
+`tests/run-all.mjs` -> **6/6 suites, 0 failed, 275 assertions** against the
 2026.11.10 bundle; the v4.1- and v5.0-gated cases detect their build, so the older
 patched bundles (2026.11.1, 2026.11.2, 2026.11.5, 2026.11.6, 2026.11.7,
 2026.11.9) run 181 assertions each (the 2026.11.3 build carries the same bytes
@@ -353,8 +353,8 @@ as 11.2, so the 11.2 result covers it):
 | finalization/reliability (incl. api counter, answer-only content, payload lanes, reopen policy, tool-row drop) | 57 |
 | streaming-session shape (incl. window expiry/reopen, live shrink, write breaker) | 67 |
 | idle-hold behavior | 6 |
-| v5.0 tool outcomes/row chips/paging | 48 |
-| **total** | **271** |
+| v5.0 tool outcomes/row chips/paging | 52 |
+| **total** | **275** |
 
 The two version-sensitive suites are branch-aware: `hasReopen` detects the 11.7
 `putElement()` layer, so 11.7 asserts the reopen/retry policy while the older
@@ -524,7 +524,7 @@ SHA-256 `dd53eab8fdfc71859634ffb3c1b13daf1668039e40013baed975da3296c1447d`.
 
 - `tools/verify_patch.py --all=patches` -> forward/reverse byte-exact (8 builds).
 - `tools/check_docs.py` -> release checks OK (216 assertions, 3 docs).
-- `tests/run-all.mjs` -> **6/6 suites, 0 failed, 271 assertions** against the
+- `tests/run-all.mjs` -> **6/6 suites, 0 failed, 275 assertions** against the
   v4.2 bundle (v4.x-gated cases detect their build; older bundles run 181).
 - Fleet rollout 23:0x-23:1x local: 79/75/18/19/43 each upgraded in place from
   `983a3cc5…` to `5e133638…` (`--check` reports `status=patched`,
@@ -792,8 +792,8 @@ bundles and are not re-derived.
   (`ANSWER_PAGE_MAX_COUNT = 2`).
 - Fleet rollout (canary 75, then 79/18/19/43, all in-place upgrades from `c24e1f78…`):
   each host reports `status=patched version=2026.11.13`, bundle
-  `80525353d118148eca1cdd2677ae518f41e8221480866c0a9c7ecbe8eddc720f`, remote run-all
-  `6/6` (271 assertions), gateway `active`, health 200, `NRestarts=0`, and the gateway
+  `3d4515bae3c3164061f6cab069939a75afc9ffc3ee40a33b2e462b793b91a475`, remote run-all
+  `6/6` (275 assertions), gateway `active`, health 200, `NRestarts=0`, and the gateway
   log shows `plugins.gateway-load.plugin.feishu loadFailedCount=0.0` plus
   `WebSocket client started` with zero `answer paging failed` / `tool heartbeat failed`
   lines.
@@ -821,10 +821,12 @@ paging/outcome state machines) found one P0 and two P1 defects; all are fixed fo
   an over-budget last page is not written (the final fallback takes over); the heartbeat
   only refreshes its own `🔧` line and leaves a commentary/model-wait line alone.
 
-The review also lists accepted-but-unfixed nits for a later batch: dead
-`queueFeishuStreamingUpdate`, empty group headers when the panel folds, merged-row
-durations measuring the first-to-last call span, and `toolCallIndex` entries surviving the
-20-row panel cap.
+The review nits were closed in v5.0.2 (2026.11.10 / .12 / .13): the dead
+`queueFeishuStreamingUpdate` helper is gone, a folded-away group no longer prints an empty
+header, a merged row reports the sum of its own call durations instead of the
+first-to-last span, and a row pushed out by the 20-row cap leaves the outcome index and
+gives back its counted failures (`evictToolRow`), so `❌N` never names a row the panel
+cannot show.
 
 - The completion line shows no model and no token count. The model label was reviewed
   out (the card may be read in a group chat); token usage stays in core's session
