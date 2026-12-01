@@ -34,9 +34,9 @@ still on 10.10 must upgrade the plugin before installing.
 | `patches/2026.11.6/feishu-tool-aggregation.patch` | `83f827ed1f24bbb0785c80115a3423299f2a9768de69d070e87235575d2477ce` |
 | `patches/2026.11.7/feishu-tool-aggregation.patch` | `14095f5b37f955632e069385c5e657fb702d4a1fa826c81b08707bf58def5d9e` |
 | `patches/2026.11.9/feishu-tool-aggregation.patch` | `55e3f7ebafcd2f0d680bd278e205c27f54b2852d615dc8b3c1fc1d18040eb590` |
-| `patches/2026.11.10/feishu-tool-aggregation.patch` | `c8825424e4e83710ad9d739878a5ad46a614ae26bf5b829e3cd7aa3cfca44abd` |
-| `patches/2026.11.12/feishu-tool-aggregation.patch` | `c8825424e4e83710ad9d739878a5ad46a614ae26bf5b829e3cd7aa3cfca44abd` |
-| `patches/2026.11.13/feishu-tool-aggregation.patch` | `c8825424e4e83710ad9d739878a5ad46a614ae26bf5b829e3cd7aa3cfca44abd` |
+| `patches/2026.11.10/feishu-tool-aggregation.patch` | `7375fd071df552861209c56338050812fc6f8e10eaa011ffdae0ac4e2465cb0e` |
+| `patches/2026.11.12/feishu-tool-aggregation.patch` | `7375fd071df552861209c56338050812fc6f8e10eaa011ffdae0ac4e2465cb0e` |
+| `patches/2026.11.13/feishu-tool-aggregation.patch` | `7375fd071df552861209c56338050812fc6f8e10eaa011ffdae0ac4e2465cb0e` |
 | pristine bundle, 2026.11.1 | `6dbfa74bcad154b68d206f7d54883b8679a3b308332954a29f2d0f91af7bddb7` |
 | patched bundle, 2026.11.1 | `a5664b511b5004199dba5cbe777c12d7c39fc4c7a70e585fd81236646ecf7a84` |
 | `patches/HISTORY.json` (previous patched builds) | up to 20 entries; installer `KNOWN_PATCHED` block |
@@ -52,8 +52,8 @@ still on 10.10 must upgrade the plugin before installing.
 | patched bundle, 2026.11.9 | `829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527` |
 | pristine bundle, 2026.11.10 | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` |
 | pristine bundle, 2026.11.13 | `fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327` |
-| patched bundle, 2026.11.10 | `29b9639d952d7c2fda4cf8a2aa88e28c6bb0d0b14abfc4c6cee61ee13a43af18` |
-| patched bundle, 2026.11.13 | `790684aeede85363552facdbc9cdd032f2e17b0b1055b630b956cae39ebde4d5` |
+| patched bundle, 2026.11.10 | `90e95e4925da0ecbfe0b226ba805ca307515c67f17f0a95acdddfdb6d81af81a` |
+| patched bundle, 2026.11.13 | `1d88b2a39b6d7de875e28038b33686fb76815e02b21317ad5fa087431b6676c1` |
 
 The bundle files are not redistributed in the public release; hashes are
 reference values for the exact supported builds.
@@ -340,7 +340,7 @@ reply.
 
 ## Test results
 
-`tests/run-all.mjs` -> **6/6 suites, 0 failed, 262 assertions** against the
+`tests/run-all.mjs` -> **6/6 suites, 0 failed, 261 assertions** against the
 2026.11.10 bundle; the v4.1- and v5.0-gated cases detect their build, so the older
 patched bundles (2026.11.1, 2026.11.2, 2026.11.5, 2026.11.6, 2026.11.7,
 2026.11.9) run 181 assertions each (the 2026.11.3 build carries the same bytes
@@ -353,8 +353,8 @@ as 11.2, so the 11.2 result covers it):
 | finalization/reliability (incl. api counter, answer-only content, payload lanes, reopen policy, tool-row drop) | 57 |
 | streaming-session shape (incl. window expiry/reopen, live shrink, write breaker) | 67 |
 | idle-hold behavior | 6 |
-| v5.0 tool outcomes/row chips/paging | 39 |
-| **total** | **262** |
+| v5.0 tool outcomes/row chips/paging | 38 |
+| **total** | **261** |
 
 The two version-sensitive suites are branch-aware: `hasReopen` detects the 11.7
 `putElement()` layer, so 11.7 asserts the reopen/retry policy while the older
@@ -524,7 +524,7 @@ SHA-256 `dd53eab8fdfc71859634ffb3c1b13daf1668039e40013baed975da3296c1447d`.
 
 - `tools/verify_patch.py --all=patches` -> forward/reverse byte-exact (8 builds).
 - `tools/check_docs.py` -> release checks OK (216 assertions, 3 docs).
-- `tests/run-all.mjs` -> **6/6 suites, 0 failed, 262 assertions** against the
+- `tests/run-all.mjs` -> **6/6 suites, 0 failed, 261 assertions** against the
   v4.2 bundle (v4.x-gated cases detect their build; older bundles run 181).
 - Fleet rollout 23:0x-23:1x local: 79/75/18/19/43 each upgraded in place from
   `983a3cc5…` to `5e133638…` (`--check` reports `status=patched`,
@@ -778,11 +778,12 @@ bundles and are not re-derived.
   `item` events, row chips (duration / fan-out / failure), panel folding at 16 rows,
   home-path abbreviation and file-name-only write/edit rows, a 10 s status-line
   heartbeat, subagent rollup, completion-line metadata (failures, subagents, pages,
-  model) and second-card answer paging at 22 KB per page.
+  duration) and second-card answer paging at 22 KB per page. The completion line carries
+  no model label by review decision.
 - Every edit is anchored on a unique literal, so a future bundle that changes those
   regions fails loudly instead of silently drifting.
 - Local verification: `tools/check_docs.py` passes with 10 supported versions,
-  33 hunks on the v5.0 builds and 262 assertions; `tools/verify_patch.py --all=patches`
+  33 hunks on the v5.0 builds and 261 assertions; `tools/verify_patch.py --all=patches`
   returns `ALL_VERSIONS_APPLY_REVERSE_PASS: True`; `tests/run-all.mjs` reports
   `6/6 suites, 0 failed` on 11.10/11.12/11.13 and `6/6` with 181 assertions on the
   older builds (the v5.0 suite self-skips there).
@@ -791,11 +792,12 @@ bundles and are not re-derived.
   (`ANSWER_PAGE_MAX_COUNT = 2`).
 - Fleet rollout (canary 75, then 79/18/19/43, all in-place upgrades from `c24e1f78…`):
   each host reports `status=patched version=2026.11.13`, bundle
-  `790684aeede85363552facdbc9cdd032f2e17b0b1055b630b956cae39ebde4d5`, remote run-all
-  `6/6` (262 assertions), gateway `active`, health 200, `NRestarts=0`, and the gateway
+  `1d88b2a39b6d7de875e28038b33686fb76815e02b21317ad5fa087431b6676c1`, remote run-all
+  `6/6` (261 assertions), gateway `active`, health 200, `NRestarts=0`, and the gateway
   log shows `plugins.gateway-load.plugin.feishu loadFailedCount=0.0` plus
   `WebSocket client started` with zero `answer paging failed` / `tool heartbeat failed`
   lines.
-- Token usage is **not** shown in the completion line: core keeps usage in the session
-  metadata (`agentMeta.usage`) and does not expose it to channel reply hooks, so the
-  line prints the model label instead of a fabricated token count.
+- The completion line shows no model and no token count. The model label was reviewed
+  out (the card may be read in a group chat); token usage stays in core's session
+  metadata (`agentMeta.usage`) and is not exposed to channel reply hooks, so printing a
+  number would be fabrication.

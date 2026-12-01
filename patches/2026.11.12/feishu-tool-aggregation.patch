@@ -764,7 +764,7 @@
  				await removeTypingIndicator({
  					cfg,
  					state: typingState,
-@@ -1500,6 +2027,31 @@
+@@ -1500,6 +2027,30 @@
  	let previewBlockOffset = 0;
  	let reasoningText = "";
  	let statusLine = "";
@@ -780,11 +780,10 @@
 +	let toolPhaseCompleted = false;
 +	let toolEvents = [];
 +	let cardStartedAt = 0;
-+	// v5.0: per-turn outcome, paging, heartbeat and model-label state.
++	// v5.0: per-turn outcome, paging and heartbeat state.
 +	let turnStartedAt = 0;
 +	let toolFailureCount = 0;
 +	const toolCallIndex = /* @__PURE__ */ new Map();
-+	let selectedModelLabel = "";
 +	let toolHeartbeatTimer = null;
 +	let answerPageIndex = 1;
 +	let answerPageOffset = 0;
@@ -796,7 +795,7 @@
  	let modelWaitLine = "";
  	let snapshotBaseText = "";
  	let hasStreamingFinalText = false;
-@@ -1516,30 +2068,452 @@
+@@ -1516,30 +2067,445 @@
  	let activeIdleSideEffectsPromise = null;
  	let idleRequestedForReply = false;
  	let replyLifecycleStateInitialized = false;
@@ -846,7 +845,6 @@
 +		const elapsedFrom = turnStartedAt > 0 ? turnStartedAt : cardStartedAt;
 +		if (elapsedFrom > 0) parts.push(formatElapsedDuration(Date.now() - elapsedFrom));
 +		if (answerPageIndex > 1) parts.push(`共 ${answerPageIndex} 页`);
-+		if (selectedModelLabel) parts.push(selectedModelLabel);
 +		return parts.join(" \u00B7 ");
 +	};
 +	const TOOL_GROUP_ORDER = ["命令", "文件", "网络", "会话", "其他"];
@@ -1007,12 +1005,6 @@
 +		return true;
 +	};
 +	const countSubagentTools = () => toolEvents.reduce((total, entry) => total + (SUBAGENT_TOOL_LABELS.has(entry.label) ? entry.count : 0), 0);
-+	const formatSelectedModelLabel = (selection) => {
-+		const model = typeof selection?.model === "string" ? selection.model.trim() : "";
-+		if (!model) return "";
-+		const short = model.includes("/") ? model.slice(model.lastIndexOf("/") + 1) : model;
-+		return truncateDisplayText(short, 32);
-+	};
 +	/**
 +	 * v5.0: a long tool phase used to freeze the grey line at its last write. The heartbeat
 +	 * only refreshes the elapsed time while tools are still running and the answer has not
@@ -1261,7 +1253,7 @@
  			if (previewText.startsWith(nextText, offset)) {
  				previewBlockOffset = offset + nextText.length;
  				return;
-@@ -1549,8 +2523,7 @@
+@@ -1549,8 +2515,7 @@
  			previewText = nextText;
  			streamText = `${snapshotBaseText}${nextText}`;
  		}
@@ -1271,7 +1263,7 @@
  	};
  	const startStreaming = () => {
  		if (!streamingEnabled || streamingStartPromise || streaming || isStreamingStartBackedOff(account.accountId)) return;
-@@ -1562,7 +2535,7 @@
+@@ -1562,7 +2527,7 @@
  				httpTimeoutMs: resolveConfiguredHttpTimeoutMs(account)
  			} : null;
  			if (!creds) return;
@@ -1280,7 +1272,7 @@
  			streaming = session;
  			try {
  				const cardHeader = resolveCardHeader(agentId, identity);
-@@ -1576,6 +2549,10 @@
+@@ -1576,6 +2541,10 @@
  					note: cardNote
  				});
  				streamingStartBackoffUntilByAccount.delete(account.accountId);
@@ -1291,7 +1283,7 @@
  			} catch (error) {
  				streamingStartBackoffUntilByAccount.set(account.accountId, performance.now() + STREAMING_START_FAILURE_BACKOFF_MS);
  				params.runtime.error(`feishu[${account.accountId}]: streaming start failed; using non-streaming card fallback for ${STREAMING_START_FAILURE_BACKOFF_MS / 1e3}s: ${String(error)}`);
-@@ -1587,6 +2564,7 @@
+@@ -1587,6 +2556,7 @@
  		})();
  	};
  	const resetStreamingState = () => {
@@ -1299,7 +1291,7 @@
  		streaming = null;
  		streamingStartPromise = null;
  		partialUpdateQueue = Promise.resolve();
-@@ -1594,9 +2572,34 @@
+@@ -1594,9 +2564,33 @@
  		lastPartial = "";
  		reasoningText = "";
  		statusLine = "";
@@ -1328,13 +1320,12 @@
 +		answerPageIndex = 1;
 +		answerPageOffset = 0;
 +		answerPagePending = false;
-+		selectedModelLabel = "";
 +		turnStartedAt = 0;
 +		if (!heldClose) toolFailureCount = 0;
  	};
  	const performStreamingClose = async (disposition) => {
  		const streamingToClose = streaming;
-@@ -1608,6 +2611,10 @@
+@@ -1608,6 +2602,10 @@
  		const updateQueueToClose = partialUpdateQueue;
  		const finalizedAnswerText = streamText;
  		const finalizedReasoningText = reasoningText;
@@ -1345,7 +1336,7 @@
  		const outcome = {
  			disposition,
  			content: finalizedAnswerText
-@@ -1619,14 +2626,18 @@
+@@ -1619,14 +2617,18 @@
  			let result = noVisibleFeishuReplyDelivery;
  			let finalizationError;
  			if (streamingToClose?.isActive()) {
@@ -1367,7 +1358,7 @@
  					}
  				} catch (error) {
  					if (!isChannelPartialDeliveryError(error)) throw error;
-@@ -1684,8 +2695,17 @@
+@@ -1684,8 +2686,17 @@
  		statusLine = nextStatusLine;
  		if (!Boolean(streaming?.isActive() || streamingStartPromise) && (!startIfNeeded || renderMode !== "card")) return false;
  		startStreaming();
@@ -1386,7 +1377,7 @@
  	};
  	const sendChunkedTextReply = async (paramsLocal) => {
  		const header = paramsLocal.useCard ? resolveCardHeader(agentId, identity) : void 0;
-@@ -1715,6 +2735,7 @@
+@@ -1715,6 +2726,7 @@
  					text: chunk,
  					...mentions.length > 0 ? { mentions } : {}
  				};
@@ -1394,7 +1385,7 @@
  				const result = paramsLocal.useCard ? await sendStructuredCardFeishu({
  					...sendParams,
  					header,
-@@ -1956,9 +2977,31 @@
+@@ -1956,9 +2968,31 @@
  			if (previewStreamingEnabled && renderMode === "card") startStreaming();
  			await typingCallbacks?.onReplyStart?.();
  		},
@@ -1427,7 +1418,7 @@
  		}
  	};
  	const handleDeliveryError = async (error, info) => {
-@@ -1984,6 +3027,20 @@
+@@ -1984,6 +3018,20 @@
  				};
  			},
  			deliver: async (inputPayload, info) => {
@@ -1448,7 +1439,7 @@
  				const prepared = await renderFeishuReplyPayload(inputPayload, {
  					to: sendTarget,
  					identity,
-@@ -1991,6 +3048,23 @@
+@@ -1991,6 +3039,23 @@
  				});
  				const rendered = consumeFeishuPresentationFallbackMarker(prepared.payload);
  				const payload = rendered.payload;
@@ -1472,7 +1463,7 @@
  				const presentationCard = prepared.card;
  				const hasPresentationFallback = rendered.presentationFallback?.hasVisibleContent === true;
  				const hasIndependentPresentation = presentationCard !== void 0 || hasPresentationFallback;
-@@ -2003,6 +3077,10 @@
+@@ -2003,6 +3068,10 @@
  				const text = info?.kind === "final" && !hasIndependentPresentation ? mergeStreamingFinalText(streamText, payload.isError ? reply.text : `${snapshotBaseText}${reply.text}`, payload.isError === true && hasStreamingFinalText) : reply.text;
  				const hasText = reply.hasText;
  				const hasMedia = reply.hasMedia;
@@ -1483,7 +1474,7 @@
  				const ttsSupplement = getReplyPayloadTtsSupplement(payload);
  				const ttsTextAlreadyVisible = ttsSupplement?.visibleTextAlreadyDelivered === true;
  				const hasVoiceMedia = hasMedia && reply.mediaUrls.some((mediaUrl) => shouldSuppressFeishuTextForVoiceMedia({
-@@ -2010,11 +3088,17 @@
+@@ -2010,11 +3079,17 @@
  					...payload.audioAsVoice === true ? { audioAsVoice: true } : {},
  					ttsSupplement
  				}));
@@ -1503,7 +1494,7 @@
  				const shouldDeliverText = hasText && (!hasVoiceMedia || hasPresentationFallback) && !skipTextForDuplicateFinal;
  				const shouldDiscardStreamingPreview = info?.kind === "final" && !(hasIndependentPresentation && payload.isError === true && hasStreamingFinalText) && (hasIndependentPresentation || finalTextExceedsStreamingLimit || hasMedia && (hasVoiceMedia && !shouldDeliverText && !ttsTextAlreadyVisible || skipTextForDuplicateFinal));
  				const priorClosedStreamingSettlement = info?.kind === "final" && hasText && skipTextForDuplicateFinal && lastStreamingSettlement?.content === text ? lastStreamingSettlement : void 0;
-@@ -2074,7 +3158,7 @@
+@@ -2074,7 +3149,7 @@
  							if (info?.kind === "final") {
  								streamText = text;
  								hasStreamingFinalText = true;
@@ -1512,17 +1503,10 @@
  							}
  						}
  						if (hasMedia) try {
-@@ -2107,7 +3191,19 @@
- 			onError: handleDeliveryError
+@@ -2108,6 +3183,13 @@
  		},
  		replyOptions: {
--			onModelSelected,
-+			// v5.0: the completion line names the model that produced the answer.
-+			onModelSelected: (selection) => {
-+				const label = formatSelectedModelLabel(selection);
-+				if (label) selectedModelLabel = label;
-+				return onModelSelected?.(selection);
-+			},
+ 			onModelSelected,
 +			// v4.6: the card already carries every tool row, so core must not also post its own
 +			// tool-progress message for each event (renderMode=card turned each one into a bubble).
 +			suppressToolProgressMessages: previewStreamingEnabled ? true : void 0,
@@ -1533,7 +1517,7 @@
  			disableBlockStreaming: !coreBlockStreamingEnabled,
  			preserveProgressCallbackStartOrder: previewStreamingEnabled ? true : void 0,
  			onPartialReply: previewStreamingEnabled ? (payload) => {
-@@ -2117,30 +3213,74 @@
+@@ -2117,30 +3199,74 @@
  					trim: "both"
  				});
  				if (!cleaned) return false;
@@ -1611,7 +1595,7 @@
  				const statusLineLocal = formatChannelProgressDraftLineForEntry(account.config, {
  					event: "item",
  					itemKind,
-@@ -2154,11 +3294,33 @@
+@@ -2154,11 +3280,33 @@
  				lastPartial = "";
  				previewText = "";
  				previewBlockOffset = 0;
