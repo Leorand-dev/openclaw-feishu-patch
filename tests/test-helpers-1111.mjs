@@ -1,9 +1,10 @@
 // 2026.11.1 batch7 — parser, structured tool details, compact layout and content-only card checks.
-import { loadBundle, makeCounter, extractArrow, extractConstLine } from "./_harness.mjs";
+import { loadBundle, makeCounter, extractArrow, extractConstLine, v50Prelude } from "./_harness.mjs";
 
 const src = loadBundle();
 const hasV4 = src.includes("const LAYOUT_V4 = true;");
 const hasV41 = src.includes("lastContentWriteFailureAt");
+const hasV50 = src.includes("ANSWER_PAGE_MAX_BYTES");
 const { ok, finish } = makeCounter();
 
 /** Module-level `const name = (...) => { ... };` (zero-indent closing brace). */
@@ -104,6 +105,7 @@ const sandbox = new Function(`
   ${extractTopArrow("formatToolDetailForLine")}
   const hasV4 = ${hasV4};
   let toolPhaseCompleted = false;
+  ${v50Prelude(src)}
   const buildToolDoneLine = (total) => hasV4 ? "\u270D\uFE0F 生成回复中 · " + total + " 个工具" : ["\u2705 ", total, " 个工具 · 生成回复中…"].join("");
   ${waiting}
   ${final}
@@ -134,6 +136,7 @@ const droppedSandbox = new Function(`
   let toolEventsDropped = 5;
   let toolPhaseCompleted = false;
   let toolEvents = [{ key: "a", icon: "💻", label: "exec", detail: "", count: 20 }];
+  ${v50Prelude(src)}
   const TOOL_DETAIL_COMMAND_MAX_CHARS = 60;
   const TOOL_DETAIL_PATH_MAX_CHARS = 40;
   const PATH_LIKE_TOOL_LABELS = new Set(["read"]);
@@ -231,6 +234,7 @@ if (hasV41) {
       { key: "e", icon: "\u{1F4BB}", label: "exec", detail: "ls", count: 1 },
       { key: "s", icon: "\u{1F916}", label: "sessions_spawn", detail: "fix", count: 1 }
     ];
+    ${v50Prelude(src)}
     const TOOL_DETAIL_PROGRESS_MAX_CHARS = 32;
     const TOOL_DETAIL_COMMAND_MAX_CHARS = 60;
     const TOOL_DETAIL_PATH_MAX_CHARS = 40;

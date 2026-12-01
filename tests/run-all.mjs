@@ -11,6 +11,7 @@ const suites = [
   "test-finalization-1111.mjs",
   "test-streaming-session-1111.mjs",
   "test-idle-hold-1111.mjs",
+  "test-v50-1111.mjs",
 ];
 const bundle = process.argv[2] || path.join(dir, "../patches/2026.11.1/patched.mjs");
 

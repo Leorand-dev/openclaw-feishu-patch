@@ -1,9 +1,10 @@
 // 2026.11.1 batch6 — final status line, progress element, details finalization, retries.
-import { loadBundle, makeCounter, extractArrow, extractConstLine } from "./_harness.mjs";
+import { loadBundle, makeCounter, extractArrow, extractConstLine, v50Prelude } from "./_harness.mjs";
 
 const src = loadBundle();
 const hasV4 = src.includes("const LAYOUT_V4 = true;");
 const hasV41 = src.includes("lastContentWriteFailureAt");
+const hasV50 = src.includes("ANSWER_PAGE_MAX_BYTES");
 const { ok, finish } = makeCounter();
 
 const finalLine = extractArrow(src, "buildFinalStatusLine");
@@ -13,6 +14,7 @@ const finalSandbox = new Function(`
   let aggregatedToolTotal = 2;
   let cardStartedAt = Date.now() - 62000;
   let statusLine = "";
+  ${v50Prelude(src)}
   const formatReasoningPrefix = () => "";
   const formatElapsedDuration = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return s < 60 ? s + "s" : Math.floor(s / 60) + "m" + String(s % 60).padStart(2, "0") + "s"; };
   ${finalLine}
@@ -46,8 +48,10 @@ ok("long thinking never survives into answer content", !reasoningSandbox.buildCo
 ok("no-answer turns keep the thinking text visible", hasV4
   ? reasoningSandbox.buildThinkingPanelBody("先看一下这个文件").includes("先看一下这个文件")
   : reasoningSandbox.buildContentText("先看一下这个文件", "   ").includes("💭 **Thinking**"));
-ok("every live preview write uses the same builder", (src.match(/flushStreamingCardUpdate\(buildContentText\(reasoningText, streamText\)\);/g) || []).length === (src.includes("syncBufferedToolStateToCard") ? 11 : hasV4 ? 10 : 9));
-ok("close writes the answer-only content", src.includes("const text = buildContentText(finalizedReasoningText, finalizedAnswerText);"));
+ok("every live preview write uses the same builder", (src.match(/flushStreamingCardUpdate\(buildContentText\(reasoningText, streamText\)\);/g) || []).length === (src.includes("ANSWER_PAGE_MAX_BYTES") ? 12 : src.includes("syncBufferedToolStateToCard") ? 11 : hasV4 ? 10 : 9));
+ok("close writes the answer-only content", hasV50
+  ? src.includes("const text = buildContentText(finalizedReasoningText, answerPageText(finalizedAnswerText));")
+  : src.includes("const text = buildContentText(finalizedReasoningText, finalizedAnswerText);"));
 ok("non-extending snapshots use the element replace endpoint", src.includes("const replace = !isStreamingContentExtension(this.state.sentText, nextText);"));
 ok("a shrinking content snapshot bypasses the throttle", src.includes("!isStreamingContentExtension(this.state.sentText, text) || shouldPushStreamingUpdate(this.state.sentText, text)"));
 

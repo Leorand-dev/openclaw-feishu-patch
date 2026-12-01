@@ -1,10 +1,11 @@
 // 2026.11.1 batch7 — aggregation state, structured tool starts, compact details, prewarm.
-import { loadBundle, makeCounter, extractArrow, extractAsyncArrow } from "./_harness.mjs";
+import { loadBundle, makeCounter, extractArrow, extractAsyncArrow, v50Prelude } from "./_harness.mjs";
 
 const src = loadBundle();
 const hasV4 = src.includes("const LAYOUT_V4 = true;");
 const hasV41 = src.includes("lastContentWriteFailureAt");
 const hasV46 = src.includes("syncBufferedToolStateToCard");
+const hasV50 = src.includes("ANSWER_PAGE_MAX_BYTES");
 const { ok, finish } = makeCounter();
 
 const waiting = extractArrow(src, "buildWaitingLine");
@@ -28,6 +29,7 @@ const code = [
   "let toolPhaseCompleted = false;",
   "let toolEvents = [];",
   `const hasV4 = ${hasV4};`,
+  v50Prelude(src),
   "let cardStartedAt = 0;",
   "const reasoningText = '';",
   "const streamText = '';",
