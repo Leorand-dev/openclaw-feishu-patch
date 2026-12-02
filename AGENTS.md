@@ -77,7 +77,7 @@ You can inspect state without changing files:
 ./install.sh --dry-run "$TARGET"
 ```
 
-Expected: `6/6 suites passed` with 275 assertions on the 2026.11.10/2026.11.12/
+Expected: `7/7 suites passed` with 283 assertions on the 2026.11.10/2026.11.12/
 2026.11.13 bundle; the v4.x- and v5.0-gated cases detect their build, so older builds
 run 181. On
 a pristine 11.1/11.2/11.3/11.5/11.6/11.7/11.9/11.10/11.12 target, `--check`
@@ -168,6 +168,15 @@ python3 tools/check_docs.py
   (core keeps usage in `agentMeta.usage` and does not expose it to channel hooks), so the
   line never fabricates either.
 
+## Outbound sends (v5.1)
+
+Agent-initiated outbound text (yield acknowledgments, cron/announce notices, the
+`message` tool) goes through the channel bundle's `sendOutboundText()`, not through the
+reply dispatcher. Since v5.1 that path uses the content heuristic instead of
+`renderMode` alone: fenced code / markdown table keeps the card, everything else is a
+rich-text post, and `renderMode: "raw"` still never renders a card. The streaming card
+for the turn answer is unaffected.
+
 ## Guardrails
 
 - **Do not** apply this patch to a different plugin build. The installer will
@@ -222,6 +231,6 @@ systemctl --user restart openclaw-gateway.service
 | patched SHA-256 | `a5664b511b5004199dba5cbe777c12d7c39fc4c7a70e585fd81236646ecf7a84` | `2472f7a1637391eeb07ba133c61d4acd190031ccf4c82a42551534216ded2864` | `9c88ab9bd55e443d38c6c7f6e5bcbe2c47b5847c459f37a768d00a01e1cb2032` | `a8d6d9fab77b8ad8ab9545e14e38e9cc00a8ee5c4cfeb267639ea992c5c16781` | `343976b23d06fd98b08679cc8a9d3b04ecb4e4904312f0452b01cc33c007b0b1` | `829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527` | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` | `3d4515bae3c3164061f6cab069939a75afc9ffc3ee40a33b2e462b793b91a475` | `38414a346e21e5668f59f460acf0dfe635a12f10a184832fd32f7f41e4a28c54` |
 | patch SHA-256 | `485950c853b37ede8fa02da5a53a8be064f119a212ff4e6294a11b9d1006c1dd` | `de564abef3ba8d746f33b39db41b6b22e1b38931f02a0dc6ca9445395a6a9348` | `8164c44d84f965d318285adaec2f95b68284b24dae33c52e3d2a60b74a24570c` | `83f827ed1f24bbb0785c80115a3423299f2a9768de69d070e87235575d2477ce` | `14095f5b37f955632e069385c5e657fb702d4a1fa826c81b08707bf58def5d9e` | `55e3f7ebafcd2f0d680bd278e205c27f54b2852d615dc8b3c1fc1d18040eb590` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `9357f00585b3d0380963006b72e2951966e774287dc9999fd47a2915e8e807f1` |
 | patch hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 35 | 35 |
-| test assertions | 275 | 275 | 275 | 275 | 275 | 275 | 275 | 275 | 275 | 275 |
+| test assertions | 283 | 283 | 283 | 283 | 283 | 283 | 283 | 283 | 283 | 283 |
 
 See `README.md` for behavior and limitations.
