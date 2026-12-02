@@ -37,10 +37,10 @@ the progress line instead of leaking into the answer.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | plugin | `@openclaw/feishu@2026.11.1` | `@openclaw/feishu@2026.11.2`, `@openclaw/feishu@2026.11.3` | `@openclaw/feishu@2026.11.5` | `@openclaw/feishu@2026.11.6` | `@openclaw/feishu@2026.11.7` | `@openclaw/feishu@2026.11.9` | `@openclaw/feishu@2026.11.10` | `@openclaw/feishu@2026.11.12` | `@openclaw/feishu@2026.11.13` | `@openclaw/feishu@2026.12.1` |
 | pristine bundle | `6dbfa74bcad154b68d206f7d54883b8679a3b308332954a29f2d0f91af7bddb7` | `44f6d50f1fe6dbfa9cfb12aef47e954589391929721d985deb2ecf976de4aab6` | `8d5cfbd6d9baf330da775a20850de522e62802d211d43f8af91f5063266d9e07` | `36a2c58e4e0b8887e372cf881321c4c0c876a35e9039f5b6b72326122d29517c` | `1bee687d4849b1628d536ee8490f66b6ae761d2bfc980fd24ffaa53a4259d74e` | `359a1e8eb4e072a0f6cccd3f0b7cb63a4cec4194d678e87c286737a4bab5b880` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327` | `edf7751f083494d54130cb2f0a8c53859e85bd0e28fa3348841cf599dbca2abf` |
-| patched bundle | `a5664b511b5004199dba5cbe777c12d7c39fc4c7a70e585fd81236646ecf7a84` | `2472f7a1637391eeb07ba133c61d4acd190031ccf4c82a42551534216ded2864` | `9c88ab9bd55e443d38c6c7f6e5bcbe2c47b5847c459f37a768d00a01e1cb2032` | `a8d6d9fab77b8ad8ab9545e14e38e9cc00a8ee5c4cfeb267639ea992c5c16781` | `343976b23d06fd98b08679cc8a9d3b04ecb4e4904312f0452b01cc33c007b0b1` | `829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527` | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` | `3d4515bae3c3164061f6cab069939a75afc9ffc3ee40a33b2e462b793b91a475` | `38414a346e21e5668f59f460acf0dfe635a12f10a184832fd32f7f41e4a28c54` |
-| patch | `485950c853b37ede8fa02da5a53a8be064f119a212ff4e6294a11b9d1006c1dd` | `de564abef3ba8d746f33b39db41b6b22e1b38931f02a0dc6ca9445395a6a9348` | `8164c44d84f965d318285adaec2f95b68284b24dae33c52e3d2a60b74a24570c` | `83f827ed1f24bbb0785c80115a3423299f2a9768de69d070e87235575d2477ce` | `14095f5b37f955632e069385c5e657fb702d4a1fa826c81b08707bf58def5d9e` | `55e3f7ebafcd2f0d680bd278e205c27f54b2852d615dc8b3c1fc1d18040eb590` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `9357f00585b3d0380963006b72e2951966e774287dc9999fd47a2915e8e807f1` |
+| patched bundle | `a5664b511b5004199dba5cbe777c12d7c39fc4c7a70e585fd81236646ecf7a84` | `2472f7a1637391eeb07ba133c61d4acd190031ccf4c82a42551534216ded2864` | `9c88ab9bd55e443d38c6c7f6e5bcbe2c47b5847c459f37a768d00a01e1cb2032` | `a8d6d9fab77b8ad8ab9545e14e38e9cc00a8ee5c4cfeb267639ea992c5c16781` | `343976b23d06fd98b08679cc8a9d3b04ecb4e4904312f0452b01cc33c007b0b1` | `829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527` | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` | `500a8f12033d62e8d57ec5b8a3460e7153366bb658dd5417917b851c34bf69c6` | `8a45cae5d27aeaf3d5861083d1953329f8b60e40d643d78959bb659af4d52fb8` |
+| patch | `485950c853b37ede8fa02da5a53a8be064f119a212ff4e6294a11b9d1006c1dd` | `de564abef3ba8d746f33b39db41b6b22e1b38931f02a0dc6ca9445395a6a9348` | `8164c44d84f965d318285adaec2f95b68284b24dae33c52e3d2a60b74a24570c` | `83f827ed1f24bbb0785c80115a3423299f2a9768de69d070e87235575d2477ce` | `14095f5b37f955632e069385c5e657fb702d4a1fa826c81b08707bf58def5d9e` | `55e3f7ebafcd2f0d680bd278e205c27f54b2852d615dc8b3c1fc1d18040eb590` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `71c2157cedd5dcef6abf8630590989a5ad552e5a5ebf467dbe47792daae1b6e4` | `eec8303d8e8cd1d95a1fde78d9722ea298239afe165d48a5f899a06ae2afd262` |
 | patch hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 35 | 35 |
-| test assertions | 283 | 283 | 283 | 283 | 283 | 283 | 283 | 283 | 283 | 283 |
+| test assertions | 289 | 289 | 289 | 289 | 289 | 289 | 289 | 289 | 289 | 289 |
 
 The installer selects the patch by the target's SHA-256. It accepts a pristine
 2026.11.1/2026.11.2/2026.11.3/2026.11.5/2026.11.6/2026.11.7 bundle, the **current** patched bundle, and any earlier
@@ -302,7 +302,7 @@ node run-all.mjs ../patches/2026.11.2/patched.mjs   # 11.3 has the same bytes
 node run-all.mjs ../patches/2026.11.1/patched.mjs
 ```
 
-Expected: `7/7 suites passed, 0 failed` with 283 assertions on the 2026.12.1 /
+Expected: `7/7 suites passed, 0 failed` with 289 assertions on the 2026.12.1 /
 2026.11.13 /
 2026.11.12 / 2026.11.10 bundle; the v4.x- and v5.0-gated cases detect their build,
 so older builds run 181.
@@ -403,6 +403,15 @@ is frozen, the remaining progress/details writes stop, and the close reports
 `finalTextAccepted:false` so the reply is delivered as a normal message instead
 of showing a half-written card. Both doors log once
 (`Card content replace disabled…` / `Card content writes disabled…`).
+
+- **Unified outbound gate (v5.2).** Every non-answer text the channel sends — a
+  `sessions_yield` acknowledgment, follow-up tool progress, a memory "Learned" notice,
+  cron/announce output, a `message`-tool send — now goes through one gate instead of
+  becoming its own message: it is written into the turn's card as a grey `💬`
+  line, and if that card was already closed the card is reopened for the line. Only
+  media, exec approvals, ask-user cards, cross-chat sends and texts over 800 characters
+  still leave as messages. The gate is registered by the monitor bundle on `globalThis`
+  and consumed by the channel bundle, so it spans both patched files.
 
 - **Outbound card policy (v5.1).** The outbound adapter used to render every text it
   sent as a card while `renderMode` was `card` — a `sessions_yield` acknowledgment, a

@@ -38,8 +38,8 @@ VERSIONS=(
   "2026.11.9 359a1e8eb4e072a0f6cccd3f0b7cb63a4cec4194d678e87c286737a4bab5b880 829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527 55e3f7ebafcd2f0d680bd278e205c27f54b2852d615dc8b3c1fc1d18040eb590 $HERE/patches/2026.11.9/feishu-tool-aggregation.patch - - - -"
   "2026.11.10 b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68 27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40 $HERE/patches/2026.11.10/feishu-tool-aggregation.patch - - - -"
   "2026.11.12 b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68 27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40 $HERE/patches/2026.11.12/feishu-tool-aggregation.patch - - - -"
-  "2026.11.13 fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327 3d4515bae3c3164061f6cab069939a75afc9ffc3ee40a33b2e462b793b91a475 27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40 $HERE/patches/2026.11.13/feishu-tool-aggregation.patch cb2e5061d1215ce632b12136ae678966e490f4fed6847fc542ac133787728527 e1bbaba0d5a5fb3c05968e0553f3bd421064a7d462474caf831fa5db6b6db204 552c1b5010c5d104403787fc1a21e6858655c76d7ea71d79e961d825d9c56eac $HERE/patches/2026.11.13/channel.patch"
-  "2026.12.1 edf7751f083494d54130cb2f0a8c53859e85bd0e28fa3348841cf599dbca2abf 38414a346e21e5668f59f460acf0dfe635a12f10a184832fd32f7f41e4a28c54 9357f00585b3d0380963006b72e2951966e774287dc9999fd47a2915e8e807f1 $HERE/patches/2026.12.1/feishu-tool-aggregation.patch 553a51b9493f22510ffa7d05ff187ce69c86878bd1a3c9aee620d44745395d78 65722611154b7940004e315b57d3aa49380cc2c7e92b5c85191308a3930d1e61 552c1b5010c5d104403787fc1a21e6858655c76d7ea71d79e961d825d9c56eac $HERE/patches/2026.12.1/channel.patch"
+  "2026.11.13 fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327 500a8f12033d62e8d57ec5b8a3460e7153366bb658dd5417917b851c34bf69c6 71c2157cedd5dcef6abf8630590989a5ad552e5a5ebf467dbe47792daae1b6e4 $HERE/patches/2026.11.13/feishu-tool-aggregation.patch cb2e5061d1215ce632b12136ae678966e490f4fed6847fc542ac133787728527 c8ca508eae3cfd0a93e73014d9039362b43a5db9e5fd6a52e1585fa61b71ac74 b72f8a71a5078a2a230b12b74deab4b51a7b59512d86faa10432485ba26b9bf4 $HERE/patches/2026.11.13/channel.patch"
+  "2026.12.1 edf7751f083494d54130cb2f0a8c53859e85bd0e28fa3348841cf599dbca2abf 8a45cae5d27aeaf3d5861083d1953329f8b60e40d643d78959bb659af4d52fb8 eec8303d8e8cd1d95a1fde78d9722ea298239afe165d48a5f899a06ae2afd262 $HERE/patches/2026.12.1/feishu-tool-aggregation.patch 553a51b9493f22510ffa7d05ff187ce69c86878bd1a3c9aee620d44745395d78 43c110cd819fef007f13f73ff0964d62d45762849f937b1ced6050b5a6f7c382 b72f8a71a5078a2a230b12b74deab4b51a7b59512d86faa10432485ba26b9bf4 $HERE/patches/2026.12.1/channel.patch"
 )
 # END GENERATED VERSIONS
 # BEGIN GENERATED UPGRADES
@@ -50,8 +50,6 @@ UPGRADES=(
 # BEGIN GENERATED KNOWN_PATCHED
 # previous patched_sha -> "version"; lets the installer restore pristine from .monitor.backup-*.mjs
 KNOWN_PATCHED=(
-  "983a3cc503614fa2da2e44625950d20cf5b35b3dba9c83a8dfe039be31dc589a 2026.11.10"
-  "5e1336388d1d1440d7cabe1ae8b56f116b8993e77fa1ee10d134f6b1ff14cc43 2026.11.10"
   "cf45c52209dd66abc4994eedef2d8b816702063b500a4af689fd9c96a326379f 2026.11.10"
   "3ba2f9c275eadd87cdafcf83f88f806bb61e14ece0ff8797395304a06d24ed2a 2026.11.10"
   "c7d2f94b6e964f474bd8aac9bcda26af1daa39d74abccefa0c88c4b7e603184a 2026.11.10"
@@ -67,8 +65,17 @@ KNOWN_PATCHED=(
   "790684aeede85363552facdbc9cdd032f2e17b0b1055b630b956cae39ebde4d5 2026.11.13"
   "1d88b2a39b6d7de875e28038b33686fb76815e02b21317ad5fa087431b6676c1 2026.11.13"
   "80525353d118148eca1cdd2677ae518f41e8221480866c0a9c7ecbe8eddc720f 2026.11.13"
+  "3d4515bae3c3164061f6cab069939a75afc9ffc3ee40a33b2e462b793b91a475 2026.11.13"
+  "38414a346e21e5668f59f460acf0dfe635a12f10a184832fd32f7f41e4a28c54 2026.12.1"
 )
 # END GENERATED KNOWN_PATCHED
+# BEGIN GENERATED KNOWN_CHANNEL_PATCHED
+# previous patched channel_*.mjs sha -> "version"; lets the installer rebuild it from .channel.backup-*.mjs
+KNOWN_CHANNEL_PATCHED=(
+  "e1bbaba0d5a5fb3c05968e0553f3bd421064a7d462474caf831fa5db6b6db204 2026.11.13"
+  "65722611154b7940004e315b57d3aa49380cc2c7e92b5c85191308a3930d1e61 2026.12.1"
+)
+# END GENERATED KNOWN_CHANNEL_PATCHED
 
 usage() {
   echo "usage: $0 [--check|--dry-run] <path-to-monitor.account-*.mjs>" >&2
@@ -146,6 +153,26 @@ channel_row() {
   return 1
 }
 
+# known_channel_patched <sha> <version> -> 0 when sha is a previous patch of that build
+known_channel_patched() {
+  local want="$1" ver="$2" sha ver2
+  if [ ${#KNOWN_CHANNEL_PATCHED[@]} -eq 0 ]; then return 1; fi
+  for k in "${KNOWN_CHANNEL_PATCHED[@]}"; do
+    read -r sha ver2 <<<"$k"
+    if [ "$sha" = "$want" ] && [ "$ver2" = "$ver" ]; then return 0; fi
+  done
+  return 1
+}
+
+# channel_pristine_backup <dir> <pristine_sha> -> newest matching .channel.backup-*.mjs
+channel_pristine_backup() {
+  local dir="$1" want="$2" b
+  for b in $(ls -1t "$dir"/.channel.backup-*.mjs 2>/dev/null || true); do
+    if [ "$(sum "$b")" = "$want" ]; then echo "$b"; return 0; fi
+  done
+  return 1
+}
+
 channel_phase() {
   local ver="$1" row c_pristine c_patched c_patch_sha c_patch file state s dir ctmp cbak cnew b
   [ -n "$ver" ] || return 0
@@ -160,10 +187,32 @@ channel_phase() {
     echo "channel=missing version=$ver (no channel-*.mjs next to the target)"
     return 0
   fi
+  dir="$(dirname "$file")"
   s="$(sum "$file")"
   if [ "$s" = "$c_patched" ]; then
     echo "channel=patched version=$ver target=$file"
     return 0
+  fi
+  if [ "$s" != "$c_pristine" ] && known_channel_patched "$s" "$ver"; then
+    src="$(channel_pristine_backup "$dir" "$c_pristine" || true)"
+    if [ -z "$src" ]; then
+      echo "channel=patched version=$ver outdated=true pristine_backup=missing target=$file"
+      if [ "$MODE" = "check" ] || [ "$MODE" = "dryrun" ]; then return 0; fi
+      echo "error: $file carries an older channel patch and no pristine copy is left in $dir." >&2
+      echo "  reinstall @openclaw/feishu $ver (it restores dist/ as pristine), then re-run this installer." >&2
+      return 1
+    fi
+    if [ "$MODE" = "check" ]; then
+      echo "channel=patched version=$ver outdated=true pristine_backup=$src target=$file"
+      return 0
+    fi
+    if [ "$MODE" = "dryrun" ]; then
+      echo "would upgrade channel (rebase) version=$ver from=$src patch=$c_patch"
+      return 0
+    fi
+    echo "restoring pristine channel $ver from $(basename "$src")"
+    cp -p "$src" "$file" || return 1
+    s="$(sum "$file")"
   fi
   if [ "$s" != "$c_pristine" ]; then
     echo "channel=unknown version=$ver sha256=$s expected_pristine=$c_pristine" >&2
@@ -184,7 +233,6 @@ channel_phase() {
     echo "error: channel patch hash mismatch (expected $c_patch_sha)" >&2
     return 1
   fi
-  dir="$(dirname "$file")"
   cbak="$dir/.channel.backup-$(date -u +%Y%m%dT%H%M%SZ).mjs"
   cp -p "$file" "$cbak" || return 1
   echo "channel backup: $cbak"

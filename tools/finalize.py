@@ -160,11 +160,26 @@ for entry in versions:
     by_sha[entry["patched_sha256"]] = {"version": entry["version"], "sha256": entry["patched_sha256"]}
 history["schema"] = 1
 history["patched"] = sorted(by_sha.values(), key=lambda e: version_key(e["version"]))[-20:]
+channel_seen = {}
+for entry in history.get("channel", []) or []:
+    if entry.get("sha256") and entry.get("version"):
+        channel_seen[entry["sha256"]] = {"version": entry["version"], "sha256": entry["sha256"]}
+for entry in versions:
+    channel = entry.get("channel")
+    if channel:
+        channel_seen[channel["patched_sha256"]] = {"version": entry["version"], "sha256": channel["patched_sha256"]}
+history["channel"] = sorted(channel_seen.values(), key=lambda e: version_key(e["version"]))[-20:]
 HISTORY_PATH.write_text(
     json.dumps(history, ensure_ascii=False, indent=2) + "\n",
     encoding="utf-8", newline="\n",
 )
 known_patched = [e for e in history["patched"] if e["sha256"] not in current_patched]
+current_channel_patched = {
+    entry["channel"]["patched_sha256"] for entry in versions if entry.get("channel")
+}
+known_channel_patched = [
+    e for e in history.get("channel", []) if e["sha256"] not in current_channel_patched
+]
 print(f"history: {len(known_patched)} previous patched build(s) for in-place upgrade")
 
 manifest["versions"] = [
@@ -232,9 +247,23 @@ block = "\n".join([
     ],
     ")",
     "# END GENERATED KNOWN_PATCHED",
+    "# BEGIN GENERATED KNOWN_CHANNEL_PATCHED",
+    "# previous patched channel_*.mjs sha -> \"version\"; lets the installer rebuild it from .channel.backup-*.mjs",
+    "KNOWN_CHANNEL_PATCHED=(",
+    *[
+        f'  "{e["sha256"]} {e["version"]}"'
+        for e in known_channel_patched
+    ],
+    ")",
+    "# END GENERATED KNOWN_CHANNEL_PATCHED",
 ])
+block_end = (
+    "# END GENERATED KNOWN_CHANNEL_PATCHED"
+    if "# END GENERATED KNOWN_CHANNEL_PATCHED" in inst
+    else "# END GENERATED KNOWN_PATCHED"
+)
 inst, count = re.subn(
-    r"# BEGIN GENERATED VERSIONS.*?# END GENERATED KNOWN_PATCHED",
+    r"# BEGIN GENERATED VERSIONS.*?" + re.escape(block_end),
     block, inst, flags=re.S,
 )
 assert count == 1, count
