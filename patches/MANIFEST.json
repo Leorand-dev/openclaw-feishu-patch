@@ -95,35 +95,35 @@
     {
       "version": "2026.11.13",
       "original_sha256": "fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327",
-      "patched_sha256": "3d4515bae3c3164061f6cab069939a75afc9ffc3ee40a33b2e462b793b91a475",
-      "patch_sha256": "27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40",
+      "patched_sha256": "500a8f12033d62e8d57ec5b8a3460e7153366bb658dd5417917b851c34bf69c6",
+      "patch_sha256": "71c2157cedd5dcef6abf8630590989a5ad552e5a5ebf467dbe47792daae1b6e4",
       "patch": "2026.11.13/feishu-tool-aggregation.patch",
       "tests": "tests/run-all.mjs",
       "adapter": "anchor-rebase-v1",
       "status": "supported",
       "channel": {
         "original_sha256": "cb2e5061d1215ce632b12136ae678966e490f4fed6847fc542ac133787728527",
-        "patched_sha256": "e1bbaba0d5a5fb3c05968e0553f3bd421064a7d462474caf831fa5db6b6db204",
-        "patch_sha256": "552c1b5010c5d104403787fc1a21e6858655c76d7ea71d79e961d825d9c56eac",
+        "patched_sha256": "c8ca508eae3cfd0a93e73014d9039362b43a5db9e5fd6a52e1585fa61b71ac74",
+        "patch_sha256": "b72f8a71a5078a2a230b12b74deab4b51a7b59512d86faa10432485ba26b9bf4",
         "patch": "2026.11.13/channel.patch",
-        "hunks": 1
+        "hunks": 2
       }
     },
     {
       "version": "2026.12.1",
       "original_sha256": "edf7751f083494d54130cb2f0a8c53859e85bd0e28fa3348841cf599dbca2abf",
-      "patched_sha256": "38414a346e21e5668f59f460acf0dfe635a12f10a184832fd32f7f41e4a28c54",
-      "patch_sha256": "9357f00585b3d0380963006b72e2951966e774287dc9999fd47a2915e8e807f1",
+      "patched_sha256": "8a45cae5d27aeaf3d5861083d1953329f8b60e40d643d78959bb659af4d52fb8",
+      "patch_sha256": "eec8303d8e8cd1d95a1fde78d9722ea298239afe165d48a5f899a06ae2afd262",
       "patch": "2026.12.1/feishu-tool-aggregation.patch",
       "tests": "tests/run-all.mjs",
       "adapter": "anchor-rebase-v1",
       "status": "supported",
       "channel": {
         "original_sha256": "553a51b9493f22510ffa7d05ff187ce69c86878bd1a3c9aee620d44745395d78",
-        "patched_sha256": "65722611154b7940004e315b57d3aa49380cc2c7e92b5c85191308a3930d1e61",
-        "patch_sha256": "552c1b5010c5d104403787fc1a21e6858655c76d7ea71d79e961d825d9c56eac",
+        "patched_sha256": "43c110cd819fef007f13f73ff0964d62d45762849f937b1ced6050b5a6f7c382",
+        "patch_sha256": "b72f8a71a5078a2a230b12b74deab4b51a7b59512d86faa10432485ba26b9bf4",
         "patch": "2026.12.1/channel.patch",
-        "hunks": 1
+        "hunks": 2
       }
     }
   ]

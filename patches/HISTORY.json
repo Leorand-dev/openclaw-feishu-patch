@@ -3,14 +3,6 @@
   "patched": [
     {
       "version": "2026.11.10",
-      "sha256": "983a3cc503614fa2da2e44625950d20cf5b35b3dba9c83a8dfe039be31dc589a"
-    },
-    {
-      "version": "2026.11.10",
-      "sha256": "5e1336388d1d1440d7cabe1ae8b56f116b8993e77fa1ee10d134f6b1ff14cc43"
-    },
-    {
-      "version": "2026.11.10",
       "sha256": "cf45c52209dd66abc4994eedef2d8b816702063b500a4af689fd9c96a326379f"
     },
     {
@@ -78,8 +70,34 @@
       "sha256": "3d4515bae3c3164061f6cab069939a75afc9ffc3ee40a33b2e462b793b91a475"
     },
     {
+      "version": "2026.11.13",
+      "sha256": "500a8f12033d62e8d57ec5b8a3460e7153366bb658dd5417917b851c34bf69c6"
+    },
+    {
       "version": "2026.12.1",
       "sha256": "38414a346e21e5668f59f460acf0dfe635a12f10a184832fd32f7f41e4a28c54"
+    },
+    {
+      "version": "2026.12.1",
+      "sha256": "8a45cae5d27aeaf3d5861083d1953329f8b60e40d643d78959bb659af4d52fb8"
+    }
+  ],
+  "channel": [
+    {
+      "version": "2026.11.13",
+      "sha256": "c8ca508eae3cfd0a93e73014d9039362b43a5db9e5fd6a52e1585fa61b71ac74"
+    },
+    {
+      "version": "2026.11.13",
+      "sha256": "e1bbaba0d5a5fb3c05968e0553f3bd421064a7d462474caf831fa5db6b6db204"
+    },
+    {
+      "version": "2026.12.1",
+      "sha256": "43c110cd819fef007f13f73ff0964d62d45762849f937b1ced6050b5a6f7c382"
+    },
+    {
+      "version": "2026.12.1",
+      "sha256": "65722611154b7940004e315b57d3aa49380cc2c7e92b5c85191308a3930d1e61"
     }
   ]
 }

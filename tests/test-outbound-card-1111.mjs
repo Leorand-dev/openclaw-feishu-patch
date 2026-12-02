@@ -36,5 +36,11 @@ ok("v5.1 the shared card-worthy heuristic is still what decides", channel.includ
 ok("v5.1 card chunking for card-worthy content is still wired", channel.includes("chunkFeishuCardMarkdown"));
 ok("v5.1 card delivery for card-worthy content is unchanged", channel.includes("sendStructuredCardFeishu"));
 ok("v5.1 the streaming answer path still renders cards", monitor.includes("useCard: true"));
+ok("v5.2 the monitor bundle publishes the notice bus", monitor.includes('const FEISHU_NOTICE_BUS_KEY = "__feishuNoticeBusV1";'));
+ok("v5.2 the outbound adapter asks the notice bus before sending", channel.includes("globalThis.__feishuNoticeBusV1"));
+ok("v5.2 a closed card keeps its state so it can be continued", monitor.includes("this.lastState = finalState;"));
+ok("v5.2 the card accepts a delivery notice and reopens for it", monitor.includes("async appendNotice(text)") && monitor.includes("await entry.session.appendNotice(clean)"));
+ok("v5.2 the dispatcher registers the card under the outbound target", monitor.includes("feishuNoticeBus.register(sendTarget, session);"));
+ok("v5.2 long texts are never swallowed into the card", monitor.includes("clean.length > FEISHU_NOTICE_MAX_CHARS"));
 
 finish("v5.1 outbound card policy");

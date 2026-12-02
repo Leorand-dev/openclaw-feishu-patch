@@ -37,14 +37,14 @@ still on 10.10 must upgrade the plugin before installing.
 | `patches/2026.11.9/feishu-tool-aggregation.patch` | `55e3f7ebafcd2f0d680bd278e205c27f54b2852d615dc8b3c1fc1d18040eb590` |
 | `patches/2026.11.10/feishu-tool-aggregation.patch` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` |
 | `patches/2026.11.12/feishu-tool-aggregation.patch` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` |
-| `patches/2026.11.13/feishu-tool-aggregation.patch` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` |
-| `patches/2026.12.1/feishu-tool-aggregation.patch` | `9357f00585b3d0380963006b72e2951966e774287dc9999fd47a2915e8e807f1` |
-| `patches/2026.12.1/channel.patch` | `552c1b5010c5d104403787fc1a21e6858655c76d7ea71d79e961d825d9c56eac` |
-| `patches/2026.11.13/channel.patch` | `552c1b5010c5d104403787fc1a21e6858655c76d7ea71d79e961d825d9c56eac` |
+| `patches/2026.11.13/feishu-tool-aggregation.patch` | `71c2157cedd5dcef6abf8630590989a5ad552e5a5ebf467dbe47792daae1b6e4` |
+| `patches/2026.12.1/feishu-tool-aggregation.patch` | `eec8303d8e8cd1d95a1fde78d9722ea298239afe165d48a5f899a06ae2afd262` |
+| `patches/2026.12.1/channel.patch` | `b72f8a71a5078a2a230b12b74deab4b51a7b59512d86faa10432485ba26b9bf4` |
+| `patches/2026.11.13/channel.patch` | `b72f8a71a5078a2a230b12b74deab4b51a7b59512d86faa10432485ba26b9bf4` |
 | pristine channel bundle, 2026.12.1 | `553a51b9493f22510ffa7d05ff187ce69c86878bd1a3c9aee620d44745395d78` |
-| patched channel bundle, 2026.12.1 | `65722611154b7940004e315b57d3aa49380cc2c7e92b5c85191308a3930d1e61` |
+| patched channel bundle, 2026.12.1 | `43c110cd819fef007f13f73ff0964d62d45762849f937b1ced6050b5a6f7c382` |
 | pristine channel bundle, 2026.11.13 | `cb2e5061d1215ce632b12136ae678966e490f4fed6847fc542ac133787728527` |
-| patched channel bundle, 2026.11.13 | `e1bbaba0d5a5fb3c05968e0553f3bd421064a7d462474caf831fa5db6b6db204` |
+| patched channel bundle, 2026.11.13 | `c8ca508eae3cfd0a93e73014d9039362b43a5db9e5fd6a52e1585fa61b71ac74` |
 | pristine bundle, 2026.11.1 | `6dbfa74bcad154b68d206f7d54883b8679a3b308332954a29f2d0f91af7bddb7` |
 | patched bundle, 2026.11.1 | `a5664b511b5004199dba5cbe777c12d7c39fc4c7a70e585fd81236646ecf7a84` |
 | `patches/HISTORY.json` (previous patched builds) | up to 20 entries; installer `KNOWN_PATCHED` block |
@@ -61,9 +61,9 @@ still on 10.10 must upgrade the plugin before installing.
 | pristine bundle, 2026.11.10 | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` |
 | pristine bundle, 2026.11.13 | `fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327` |
 | patched bundle, 2026.11.10 | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` |
-| patched bundle, 2026.11.13 | `3d4515bae3c3164061f6cab069939a75afc9ffc3ee40a33b2e462b793b91a475` |
+| patched bundle, 2026.11.13 | `500a8f12033d62e8d57ec5b8a3460e7153366bb658dd5417917b851c34bf69c6` |
 | pristine bundle, 2026.12.1 | `edf7751f083494d54130cb2f0a8c53859e85bd0e28fa3348841cf599dbca2abf` |
-| patched bundle, 2026.12.1 | `38414a346e21e5668f59f460acf0dfe635a12f10a184832fd32f7f41e4a28c54` |
+| patched bundle, 2026.12.1 | `8a45cae5d27aeaf3d5861083d1953329f8b60e40d643d78959bb659af4d52fb8` |
 
 The bundle files are not redistributed in the public release; hashes are
 reference values for the exact supported builds.
@@ -350,7 +350,7 @@ reply.
 
 ## Test results
 
-`tests/run-all.mjs` -> **7/7 suites, 0 failed, 283 assertions** against the
+`tests/run-all.mjs` -> **7/7 suites, 0 failed, 289 assertions** against the
 2026.11.10 bundle; the v4.1- and v5.0-gated cases detect their build, so the older
 patched bundles (2026.11.1, 2026.11.2, 2026.11.5, 2026.11.6, 2026.11.7,
 2026.11.9) run 181 assertions each (the 2026.11.3 build carries the same bytes
@@ -364,8 +364,8 @@ as 11.2, so the 11.2 result covers it):
 | streaming-session shape (incl. window expiry/reopen, live shrink, write breaker) | 67 |
 | idle-hold behavior | 6 |
 | v5.0 tool outcomes/row chips/paging | 52 |
-| v5.1 outbound card policy | 8 |
-| **total** | **283** |
+| v5.1 outbound card policy | 14 |
+| **total** | **289** |
 
 The two version-sensitive suites are branch-aware: `hasReopen` detects the 11.7
 `putElement()` layer, so 11.7 asserts the reopen/retry policy while the older
@@ -468,7 +468,7 @@ operator on the real client (answer-only content, reasoning inside
 The 2026.11.10 patch was deployed to the four Linux hosts that had been upgraded
 (`OpenClaw 2026.11.10`, build `6ea542f`, plugin `@openclaw/feishu@2026.11.10`),
 canaried on one host first. Each reports `status=patched version=2026.11.10`
-with bundle SHA-256 `983a3cc5…` (283416 bytes), keeps one pristine
+with bundle SHA-256 `983a3cc5…` (289416 bytes), keeps one pristine
 `.monitor.backup-*.mjs` (`b2920958…`) for rollback, passes `5/5` suites (181
 assertions) and returns `200` from the gateway health endpoint after the
 restart; the plugin log shows `starting feishu[default] (mode: websocket)` plus a
@@ -887,3 +887,30 @@ needed rewriting.
 - The plugin now declares `peerDependencies.openclaw >= 2026.12.1`; the installer
   still selects the patch by the target bundle's SHA-256, so the 12.1 row can
   never be applied to an older build.
+
+### v5.2 unified outbound gate (2026.11.13 and 2026.12.1)
+
+Host 79 also produced standalone messages that were not yield acknowledgments: a
+follow-up run's tool progress, a memory extension "Learned" notice and cron/announce
+output all reach the channel through the **outbound adapter**, not through the reply
+dispatcher, so none of the reply-option switches can see them.
+
+v5.2 routes all of them through one gate:
+
+- the monitor bundle keeps a per-chat registry of the current card (`feishuNoticeBus`,
+  published as `globalThis.__feishuNoticeBusV1`) and keeps the closed card's state so it
+  can be continued;
+- the channel bundle asks the gate before sending any outbound text; when the gate takes
+  the text it is written into the card as a grey notice line (up to four lines) and no
+  message is sent; a closed card is reopened for the write;
+- pass-through stays for media, exec approvals, ask-user cards, cross-chat sends, bare
+  links and texts over 800 characters;
+- the registry forgets a chat after 15 minutes of inactivity.
+
+Ships for 2026.11.13 (cb2e5061... -> c8ca508e...,
+channel patch b72f8a71...) and 2026.12.1
+(553a51b9... -> 43c110cd..., channel patch
+b72f8a71...). `install.sh` grew a `KNOWN_CHANNEL_PATCHED` block: a host
+that carries the previous channel patch restores the pristine `channel-*.mjs` from
+`.channel.backup-*.mjs` and patches forward, exactly like the monitor bundle.
+`tests/test-outbound-card-1111.mjs` now runs 14 assertions (7/7 suites, 289 total).
