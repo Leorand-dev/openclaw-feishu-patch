@@ -27,6 +27,7 @@ SUITE_LABELS = [
     ("streaming-session shape", "test-streaming-session-1111.mjs"),
     ("idle-hold behavior", "test-idle-hold-1111.mjs"),
     ("v5.0 tool outcomes/row chips/paging", "test-v50-1111.mjs"),
+    ("v5.1 outbound card policy", "test-outbound-card-1111.mjs"),
 ]
 
 # The build tables in README.md / AGENTS.md / VERIFICATION.md group builds that
@@ -85,6 +86,24 @@ for entry in supported:
     expected = f'{entry["version"]} {entry["original_sha256"]} {entry["patched_sha256"]} {entry["patch_sha256"]}'
     if expected not in blocks[0]:
         fail(f"install.sh VERSIONS block is stale for {entry['version']}")
+
+# ---- optional channel-bundle patch ------------------------------------------
+channel_sums = (PATCHES / "SHA256SUMS").read_text(encoding="utf-8")
+for entry in supported:
+    channel = entry.get("channel")
+    if not channel:
+        continue
+    for key in ("original_sha256", "patched_sha256", "patch_sha256"):
+        if channel[key] not in installer:
+            fail(f"install.sh is missing {entry['version']} channel {key}")
+        if channel[key] not in channel_sums:
+            fail(f"patches/SHA256SUMS is missing {entry['version']} channel {key}")
+    verification = ROOT / "VERIFICATION.md"
+    if verification.exists():
+        vtext = verification.read_text(encoding="utf-8")
+        for key in ("original_sha256", "patch_sha256"):
+            if channel[key] not in vtext:
+                fail(f"VERIFICATION.md is missing {entry['version']} channel {key}")
 
 # ---- upgrade deltas -------------------------------------------------------
 upgrades = manifest.get("upgrades", [])

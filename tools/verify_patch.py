@@ -246,6 +246,18 @@ def all_versions(repo_patches):
         rev = run_one(patch, patched, orig, reverse=True)
         print('  FORWARD: %s  REVERSE: %s' % ('PASS' if fwd else 'FAIL', 'PASS' if rev else 'FAIL'))
         all_ok = all_ok and fwd and rev
+        c_orig = os.path.join(d, 'channel.original.mjs')
+        c_patched = os.path.join(d, 'channel.patched.mjs')
+        c_patch = os.path.join(d, 'channel.patch')
+        if os.path.isfile(c_orig) and os.path.isfile(c_patched) and os.path.isfile(c_patch):
+            print('-' * 78)
+            print('CHANNEL bundle (outbound policy)')
+            cfwd = run_one(c_patch, c_orig, c_patched, reverse=False)
+            print('-' * 78)
+            crev = run_one(c_patch, c_patched, c_orig, reverse=True)
+            print('  CHANNEL FORWARD: %s  REVERSE: %s'
+                  % ('PASS' if cfwd else 'FAIL', 'PASS' if crev else 'FAIL'))
+            all_ok = all_ok and cfwd and crev
     print('=' * 78)
     print('ALL_VERSIONS_APPLY_REVERSE_PASS: %s' % all_ok)
     return all_ok

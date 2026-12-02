@@ -39,6 +39,12 @@ still on 10.10 must upgrade the plugin before installing.
 | `patches/2026.11.12/feishu-tool-aggregation.patch` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` |
 | `patches/2026.11.13/feishu-tool-aggregation.patch` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` |
 | `patches/2026.12.1/feishu-tool-aggregation.patch` | `9357f00585b3d0380963006b72e2951966e774287dc9999fd47a2915e8e807f1` |
+| `patches/2026.12.1/channel.patch` | `552c1b5010c5d104403787fc1a21e6858655c76d7ea71d79e961d825d9c56eac` |
+| `patches/2026.11.13/channel.patch` | `552c1b5010c5d104403787fc1a21e6858655c76d7ea71d79e961d825d9c56eac` |
+| pristine channel bundle, 2026.12.1 | `553a51b9493f22510ffa7d05ff187ce69c86878bd1a3c9aee620d44745395d78` |
+| patched channel bundle, 2026.12.1 | `65722611154b7940004e315b57d3aa49380cc2c7e92b5c85191308a3930d1e61` |
+| pristine channel bundle, 2026.11.13 | `cb2e5061d1215ce632b12136ae678966e490f4fed6847fc542ac133787728527` |
+| patched channel bundle, 2026.11.13 | `e1bbaba0d5a5fb3c05968e0553f3bd421064a7d462474caf831fa5db6b6db204` |
 | pristine bundle, 2026.11.1 | `6dbfa74bcad154b68d206f7d54883b8679a3b308332954a29f2d0f91af7bddb7` |
 | patched bundle, 2026.11.1 | `a5664b511b5004199dba5cbe777c12d7c39fc4c7a70e585fd81236646ecf7a84` |
 | `patches/HISTORY.json` (previous patched builds) | up to 20 entries; installer `KNOWN_PATCHED` block |
@@ -344,7 +350,7 @@ reply.
 
 ## Test results
 
-`tests/run-all.mjs` -> **6/6 suites, 0 failed, 275 assertions** against the
+`tests/run-all.mjs` -> **7/7 suites, 0 failed, 283 assertions** against the
 2026.11.10 bundle; the v4.1- and v5.0-gated cases detect their build, so the older
 patched bundles (2026.11.1, 2026.11.2, 2026.11.5, 2026.11.6, 2026.11.7,
 2026.11.9) run 181 assertions each (the 2026.11.3 build carries the same bytes
@@ -358,7 +364,8 @@ as 11.2, so the 11.2 result covers it):
 | streaming-session shape (incl. window expiry/reopen, live shrink, write breaker) | 67 |
 | idle-hold behavior | 6 |
 | v5.0 tool outcomes/row chips/paging | 52 |
-| **total** | **275** |
+| v5.1 outbound card policy | 8 |
+| **total** | **283** |
 
 The two version-sensitive suites are branch-aware: `hasReopen` detects the 11.7
 `putElement()` layer, so 11.7 asserts the reopen/retry policy while the older

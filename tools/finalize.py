@@ -39,6 +39,31 @@ def version_key(version):
     return tuple(int(part) for part in version.split("."))
 
 
+def regen_channel(version, directory):
+    orig_path = directory / "channel.original.mjs"
+    patched_path = directory / "channel.patched.mjs"
+    if not orig_path.is_file() and not patched_path.is_file():
+        return None
+    if not (orig_path.is_file() and patched_path.is_file()):
+        raise SystemExit(f"{version}: channel bundle pair is incomplete")
+    orig_text = orig_path.read_text(encoding="utf-8")
+    patched_text = patched_path.read_text(encoding="utf-8")
+    assert "\r\n" not in orig_text and "\r\n" not in patched_text
+    diff = difflib.unified_diff(
+        orig_text.splitlines(), patched_text.splitlines(),
+        fromfile="original.mjs", tofile="patched.mjs", lineterm="",
+    )
+    patch_text = "\n".join(diff) + "\n"
+    (directory / "channel.patch").write_text(patch_text, encoding="utf-8", newline="\n")
+    return {
+        "original_sha256": sha_bytes(orig_path.read_bytes()),
+        "patched_sha256": sha_bytes(patched_path.read_bytes()),
+        "patch_sha256": sha_bytes(patch_text.encode("utf-8")),
+        "patch": f"{version}/channel.patch",
+        "hunks": patch_text.count("\n@@ "),
+    }
+
+
 def regen(version):
     directory = PATCHES / version
     orig_path = directory / "original.mjs"
@@ -61,6 +86,7 @@ def regen(version):
         "patch": f"{version}/feishu-tool-aggregation.patch",
         "hunks": patch_text.count("\n@@ "),
         "has_bundle_files": True,
+        "channel": regen_channel(version, directory),
     }
 
 
@@ -84,6 +110,7 @@ for target, source in MIRRORED.items():
         "version": target,
         "patch": f"{target}/feishu-tool-aggregation.patch",
         "has_bundle_files": False,
+        "channel": None,
     }
 
 # ---- upgrade deltas (from a previous patched bundle to this one) -----------
@@ -150,6 +177,7 @@ manifest["versions"] = [
         "tests": "tests/run-all.mjs",
         "adapter": "anchor-rebase-v1",
         "status": "supported",
+        **({"channel": entry["channel"]} if entry.get("channel") else {}),
     }
     for entry in versions
 ]
@@ -169,9 +197,15 @@ inst_path = ROOT / "install.sh"
 inst = inst_path.read_text(encoding="utf-8")
 entries = []
 for entry in manifest["versions"]:
+    channel = entry.get("channel")
+    channel_fields = (
+        f'{channel["original_sha256"]} {channel["patched_sha256"]} '
+        f'{channel["patch_sha256"]} $HERE/patches/{channel["patch"]}'
+        if channel else "- - - -"
+    )
     entries.append(
         f'  "{entry["version"]} {entry["original_sha256"]} {entry["patched_sha256"]} '
-        f'{entry["patch_sha256"]} $HERE/patches/{entry["patch"]}"'
+        f'{entry["patch_sha256"]} $HERE/patches/{entry["patch"]} {channel_fields}"'
     )
 block = "\n".join([
     "# BEGIN GENERATED VERSIONS",
@@ -216,6 +250,11 @@ for entry in versions:
     sum_lines.append(f'{entry["patch_sha256"]}  {version}/feishu-tool-aggregation.patch')
     if entry["has_bundle_files"]:
         sum_lines.append(f'{builds[version]["patched_sha256"]}  {version}/patched.mjs')
+    channel = entry.get("channel")
+    if channel:
+        sum_lines.append(f'{channel["original_sha256"]}  {version}/channel.original.mjs')
+        sum_lines.append(f'{channel["patch_sha256"]}  {version}/channel.patch')
+        sum_lines.append(f'{channel["patched_sha256"]}  {version}/channel.patched.mjs')
 for upgrade in upgrades:
     sum_lines.append(f'{upgrade["patch_sha256"]}  {upgrade["patch"]}')
 sum_lines.append(f'{sha_bytes(HISTORY_PATH.read_bytes())}  HISTORY.json')
@@ -231,6 +270,10 @@ for rel in ("patches/MANIFEST.json", "patches/UPGRADES.json", "patches/HISTORY.j
 for entry in versions:
     rel = f"patches/{entry['patch']}"
     root_entries.append((rel, ROOT / rel))
+    channel = entry.get("channel")
+    if channel:
+        crel = f"patches/{channel['patch']}"
+        root_entries.append((crel, ROOT / crel))
 root_sums_path = ROOT / "SHA256SUMS"
 root_sums_path.write_text(
     "\n".join(f"{sha_bytes(path.read_bytes())}  {rel}" for rel, path in root_entries) + "\n",
@@ -255,6 +298,14 @@ for entry in versions:
     patch_text = (PATCHES / entry["patch"]).read_text(encoding="utf-8")
     assert sha_bytes(patch_text.encode("utf-8")) == entry["patch_sha256"]
     assert patch_text.count("\n@@ ") == entry["hunks"]
+    channel = entry.get("channel")
+    if channel:
+        for key in ("original_sha256", "patched_sha256", "patch_sha256"):
+            assert channel[key] in inst
+            assert channel[key] in sums
+        channel_text = (PATCHES / channel["patch"]).read_text(encoding="utf-8")
+        assert sha_bytes(channel_text.encode("utf-8")) == channel["patch_sha256"]
+        assert channel_text.count("\n@@ ") == channel["hunks"]
 for upgrade in upgrades:
     assert upgrade["patch_sha256"] in inst
     assert upgrade["patch_sha256"] in sums
