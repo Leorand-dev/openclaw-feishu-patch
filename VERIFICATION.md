@@ -1,6 +1,7 @@
-# Verification — openclaw-feishu-patch 2026.11.1 / 2026.11.2 / 2026.11.3 / 2026.11.5 / 2026.11.6 / 2026.11.7 / 2026.11.9 / 2026.11.10 / 2026.11.12 / 2026.11.13
+# Verification — openclaw-feishu-patch 2026.11.1 / 2026.11.2 / 2026.11.3 / 2026.11.5 / 2026.11.6 / 2026.11.7 / 2026.11.9 / 2026.11.10 / 2026.11.12 / 2026.11.13 / 2026.12.1
 
-Current supported builds: **`@openclaw/feishu@2026.11.13`** (current),
+Current supported builds: **`@openclaw/feishu@2026.12.1`** (current),
+**`@openclaw/feishu@2026.11.13`**,
 **`@openclaw/feishu@2026.11.12`**,
 **`@openclaw/feishu@2026.11.10`**, **`@openclaw/feishu@2026.11.9`**,
 **`@openclaw/feishu@2026.11.7`**, **`@openclaw/feishu@2026.11.6`**,
@@ -37,6 +38,7 @@ still on 10.10 must upgrade the plugin before installing.
 | `patches/2026.11.10/feishu-tool-aggregation.patch` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` |
 | `patches/2026.11.12/feishu-tool-aggregation.patch` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` |
 | `patches/2026.11.13/feishu-tool-aggregation.patch` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` |
+| `patches/2026.12.1/feishu-tool-aggregation.patch` | `9357f00585b3d0380963006b72e2951966e774287dc9999fd47a2915e8e807f1` |
 | pristine bundle, 2026.11.1 | `6dbfa74bcad154b68d206f7d54883b8679a3b308332954a29f2d0f91af7bddb7` |
 | patched bundle, 2026.11.1 | `a5664b511b5004199dba5cbe777c12d7c39fc4c7a70e585fd81236646ecf7a84` |
 | `patches/HISTORY.json` (previous patched builds) | up to 20 entries; installer `KNOWN_PATCHED` block |
@@ -54,17 +56,19 @@ still on 10.10 must upgrade the plugin before installing.
 | pristine bundle, 2026.11.13 | `fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327` |
 | patched bundle, 2026.11.10 | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` |
 | patched bundle, 2026.11.13 | `3d4515bae3c3164061f6cab069939a75afc9ffc3ee40a33b2e462b793b91a475` |
+| pristine bundle, 2026.12.1 | `edf7751f083494d54130cb2f0a8c53859e85bd0e28fa3348841cf599dbca2abf` |
+| patched bundle, 2026.12.1 | `38414a346e21e5668f59f460acf0dfe635a12f10a184832fd32f7f41e4a28c54` |
 
 The bundle files are not redistributed in the public release; hashes are
 reference values for the exact supported builds.
 
 ## Patch shape
 
-| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 35 |
-| forward apply | `6dbfa74b…` -> `a5664b51…`, 31/31 anchors unique | `44f6d50f…` -> `2472f7a1…`, 31/31 anchors unique | `8d5cfbd6…` -> `9c88ab9b…`, 31/31 anchors unique | `36a2c58e…` -> `a8d6d9fa…`, 31/31 anchors unique | `1bee687d…` -> `343976b2…`, 32/32 anchors unique | `359a1e8e…` -> `829b2491…`, 32/32 anchors unique | `b2920958…` -> `5e133638…`, 32/32 anchors unique | `b2920958…` -> `5e133638…`, 32/32 anchors unique |
-| reverse apply | `a5664b51…` -> `6dbfa74b…`, byte-exact | `2472f7a1…` -> `44f6d50f…`, byte-exact | `9c88ab9b…` -> `8d5cfbd6…`, byte-exact | `a8d6d9fa…` -> `36a2c58e…`, byte-exact | `343976b2…` -> `1bee687d…`, byte-exact | `829b2491…` -> `359a1e8e…`, byte-exact | `5e133638…` -> `b2920958…`, byte-exact | `5e133638…` -> `b2920958…`, byte-exact | `c24e1f78…` -> `fc492c8c…`, byte-exact |
+| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 35 | 35 |
+| forward apply | `6dbfa74b…` -> `a5664b51…`, 31/31 anchors unique | `44f6d50f…` -> `2472f7a1…`, 31/31 anchors unique | `8d5cfbd6…` -> `9c88ab9b…`, 31/31 anchors unique | `36a2c58e…` -> `a8d6d9fa…`, 31/31 anchors unique | `1bee687d…` -> `343976b2…`, 32/32 anchors unique | `359a1e8e…` -> `829b2491…`, 32/32 anchors unique | `b2920958…` -> `5e133638…`, 32/32 anchors unique | `b2920958…` -> `5e133638…`, 32/32 anchors unique | `edf7751f…` -> `38414a34…`, 35/35 anchors unique |
+| reverse apply | `a5664b51…` -> `6dbfa74b…`, byte-exact | `2472f7a1…` -> `44f6d50f…`, byte-exact | `9c88ab9b…` -> `8d5cfbd6…`, byte-exact | `a8d6d9fa…` -> `36a2c58e…`, byte-exact | `343976b2…` -> `1bee687d…`, byte-exact | `829b2491…` -> `359a1e8e…`, byte-exact | `5e133638…` -> `b2920958…`, byte-exact | `5e133638…` -> `b2920958…`, byte-exact | `c24e1f78…` -> `fc492c8c…`, byte-exact | `38414a34…` -> `edf7751f…`, byte-exact |
 
 - `tools/verify_patch.py --all=patches` -> forward and reverse byte-exact for
   the 2026.11.1, 2026.11.2, 2026.11.5, 2026.11.6, 2026.11.7, 2026.11.9 and
@@ -832,3 +836,47 @@ cannot show.
   out (the card may be read in a group chat); token usage stays in core's session
   metadata (`agentMeta.usage`) and is not exposed to channel reply hooks, so printing a
   number would be fabrication.
+
+### 2026.12.1 rollout (OpenClaw 2026.12.1, build 6a27c35)
+
+`@openclaw/feishu@2026.12.1` ships a smaller `monitor.account-*.mjs`
+(`edf7751f…`, 242,935 bytes; the 11.13 bundle was 246,305 bytes). The 11.13 -> 12.1
+delta is 12 diff regions (+12/-88 lines) and every change is outside the patch's
+reachability surface:
+
+- `parseFeishuMessageEvent`, `parseMessageContent`, `checkBotMentioned`,
+  `normalizeFeishuCommandProbeBody` and `FEISHU_MEDIA_MESSAGE_TYPES` moved out of
+  the monitor chunk into `reply-delivery-result-*.mjs` (the monitor bundle now
+  imports them); the patched file references none of them;
+- `agentControlText` is re-exported from `plugin-sdk/interactive-runtime` instead
+  of `plugin-sdk/agent-control-runtime` (import header only);
+- the reply dispatcher renamed `sendPostReply(text, kind, mentions)` to
+  `sendTextReply(text, kind, mentions, useCard = false)`, and the block /
+  presentation fallback branch now passes `useCard = !hasPresentationFallback &&
+  renderMode === "card" && useStaticCard`. That branch is reachable only when
+  streaming is off or backed off, and the patch never called `sendPostReply`;
+- the channel chunk switched its Feishu tool actions from a local
+  `jsonActionResult()` to the core `jsonResult()`, which is the same
+  `textResult(JSON.stringify(value), value)` shape, so tool-result payloads are
+  unchanged.
+
+Because the removed 77-line block precedes every hunk, the reviewed 35 hunks
+re-anchor at offset -77/-76 with no conflict and no anchor change. Core-side
+review: the 11.13 and 12.1 `agent-runner-run` bodies that gate tool progress
+(`shouldEmitToolLifecycle`, `shouldEmitStructuredProgress`, the `onToolResult`
+handler with `suppressToolProgressMessages` / `allowToolLifecycleWhenProgressHidden`
+/ `requiresDurableToolResultDelivery`) are byte-identical, so no review block
+needed rewriting.
+
+- `patches/2026.12.1/` carries the pristine/patched pair (`edf7751f…` ->
+  `38414a34…`) and the canonical patch (`9357f005…`, 35 hunks);
+  `tools/finalize.py` lists it as the current build (11 supported versions).
+- `tools/verify_patch.py --all=patches` -> forward/reverse byte-exact for every
+  bundle pair (`ALL_VERSIONS_APPLY_REVERSE_PASS: True`); the patched bundle loads
+  in the real 12.1 plugin module graph (`IMPORT_OK`), which proves the renamed and
+  moved chunk imports resolve.
+- Verified locally: `6/6 suites passed, 0 failed`, 275 assertions on the
+  2026.12.1 bundle.
+- The plugin now declares `peerDependencies.openclaw >= 2026.12.1`; the installer
+  still selects the patch by the target bundle's SHA-256, so the 12.1 row can
+  never be applied to an older build.

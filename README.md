@@ -11,12 +11,15 @@ the progress line instead of leaking into the answer.
 
 - **Supported plugin builds:** `@openclaw/feishu` **2026.11.1**, **2026.11.2**,
   **2026.11.3**, **2026.11.5**, **2026.11.6**, **2026.11.7**, **2026.11.9**,
-  **2026.11.10**, **2026.11.12** and **2026.11.13** (11.3 installs the same
+  **2026.11.10**, **2026.11.12**, **2026.11.13** and **2026.12.1** (11.3 installs the same
   monitor bundle as
   11.2; 11.12 installs the byte-identical monitor bundle to 11.10, so it reuses
   the 11.10 patch bytes; 11.13 changes only dependency chunk filenames, outside
-  every hunk, so it reuses those same patch bytes; each other build ships its own
-  bundle, so its patch is re-anchored). 11.7 reopens a closed streaming window, 11.9 unifies the card
+  every hunk, so it reuses those same patch bytes; 12.1 moves the message-content
+  helpers into the delivery chunk and renames `sendPostReply` to `sendTextReply`,
+  which shifts every hunk by 77 lines but changes no anchor, so the patch is
+  re-anchored with the same 35 hunks; each other build ships its own bundle, so
+  its patch is re-anchored). 11.7 reopens a closed streaming window, 11.9 unifies the card
   send path and 11.10 reworks the ingress drop/replay lifecycle while leaving
   the streaming-card and reply delivery paths untouched; 11.12 keeps the 11.10
   bundle and the reply-lane flags the patch relies on.
@@ -30,14 +33,14 @@ the progress line instead of leaking into the answer.
 
 ## Supported builds
 
-| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| plugin | `@openclaw/feishu@2026.11.1` | `@openclaw/feishu@2026.11.2`, `@openclaw/feishu@2026.11.3` | `@openclaw/feishu@2026.11.5` | `@openclaw/feishu@2026.11.6` | `@openclaw/feishu@2026.11.7` | `@openclaw/feishu@2026.11.9` | `@openclaw/feishu@2026.11.10` | `@openclaw/feishu@2026.11.12` | `@openclaw/feishu@2026.11.13` |
-| pristine bundle | `6dbfa74bcad154b68d206f7d54883b8679a3b308332954a29f2d0f91af7bddb7` | `44f6d50f1fe6dbfa9cfb12aef47e954589391929721d985deb2ecf976de4aab6` | `8d5cfbd6d9baf330da775a20850de522e62802d211d43f8af91f5063266d9e07` | `36a2c58e4e0b8887e372cf881321c4c0c876a35e9039f5b6b72326122d29517c` | `1bee687d4849b1628d536ee8490f66b6ae761d2bfc980fd24ffaa53a4259d74e` | `359a1e8eb4e072a0f6cccd3f0b7cb63a4cec4194d678e87c286737a4bab5b880` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327` |
-| patched bundle | `a5664b511b5004199dba5cbe777c12d7c39fc4c7a70e585fd81236646ecf7a84` | `2472f7a1637391eeb07ba133c61d4acd190031ccf4c82a42551534216ded2864` | `9c88ab9bd55e443d38c6c7f6e5bcbe2c47b5847c459f37a768d00a01e1cb2032` | `a8d6d9fab77b8ad8ab9545e14e38e9cc00a8ee5c4cfeb267639ea992c5c16781` | `343976b23d06fd98b08679cc8a9d3b04ecb4e4904312f0452b01cc33c007b0b1` | `829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527` | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` | `3d4515bae3c3164061f6cab069939a75afc9ffc3ee40a33b2e462b793b91a475` |
-| patch | `485950c853b37ede8fa02da5a53a8be064f119a212ff4e6294a11b9d1006c1dd` | `de564abef3ba8d746f33b39db41b6b22e1b38931f02a0dc6ca9445395a6a9348` | `8164c44d84f965d318285adaec2f95b68284b24dae33c52e3d2a60b74a24570c` | `83f827ed1f24bbb0785c80115a3423299f2a9768de69d070e87235575d2477ce` | `14095f5b37f955632e069385c5e657fb702d4a1fa826c81b08707bf58def5d9e` | `55e3f7ebafcd2f0d680bd278e205c27f54b2852d615dc8b3c1fc1d18040eb590` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` |
-| patch hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 35 |
-| test assertions | 275 | 275 | 275 | 275 | 275 | 275 | 275 | 275 | 275 |
+| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| plugin | `@openclaw/feishu@2026.11.1` | `@openclaw/feishu@2026.11.2`, `@openclaw/feishu@2026.11.3` | `@openclaw/feishu@2026.11.5` | `@openclaw/feishu@2026.11.6` | `@openclaw/feishu@2026.11.7` | `@openclaw/feishu@2026.11.9` | `@openclaw/feishu@2026.11.10` | `@openclaw/feishu@2026.11.12` | `@openclaw/feishu@2026.11.13` | `@openclaw/feishu@2026.12.1` |
+| pristine bundle | `6dbfa74bcad154b68d206f7d54883b8679a3b308332954a29f2d0f91af7bddb7` | `44f6d50f1fe6dbfa9cfb12aef47e954589391929721d985deb2ecf976de4aab6` | `8d5cfbd6d9baf330da775a20850de522e62802d211d43f8af91f5063266d9e07` | `36a2c58e4e0b8887e372cf881321c4c0c876a35e9039f5b6b72326122d29517c` | `1bee687d4849b1628d536ee8490f66b6ae761d2bfc980fd24ffaa53a4259d74e` | `359a1e8eb4e072a0f6cccd3f0b7cb63a4cec4194d678e87c286737a4bab5b880` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327` | `edf7751f083494d54130cb2f0a8c53859e85bd0e28fa3348841cf599dbca2abf` |
+| patched bundle | `a5664b511b5004199dba5cbe777c12d7c39fc4c7a70e585fd81236646ecf7a84` | `2472f7a1637391eeb07ba133c61d4acd190031ccf4c82a42551534216ded2864` | `9c88ab9bd55e443d38c6c7f6e5bcbe2c47b5847c459f37a768d00a01e1cb2032` | `a8d6d9fab77b8ad8ab9545e14e38e9cc00a8ee5c4cfeb267639ea992c5c16781` | `343976b23d06fd98b08679cc8a9d3b04ecb4e4904312f0452b01cc33c007b0b1` | `829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527` | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` | `3d4515bae3c3164061f6cab069939a75afc9ffc3ee40a33b2e462b793b91a475` | `38414a346e21e5668f59f460acf0dfe635a12f10a184832fd32f7f41e4a28c54` |
+| patch | `485950c853b37ede8fa02da5a53a8be064f119a212ff4e6294a11b9d1006c1dd` | `de564abef3ba8d746f33b39db41b6b22e1b38931f02a0dc6ca9445395a6a9348` | `8164c44d84f965d318285adaec2f95b68284b24dae33c52e3d2a60b74a24570c` | `83f827ed1f24bbb0785c80115a3423299f2a9768de69d070e87235575d2477ce` | `14095f5b37f955632e069385c5e657fb702d4a1fa826c81b08707bf58def5d9e` | `55e3f7ebafcd2f0d680bd278e205c27f54b2852d615dc8b3c1fc1d18040eb590` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `9357f00585b3d0380963006b72e2951966e774287dc9999fd47a2915e8e807f1` |
+| patch hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 35 | 35 |
+| test assertions | 275 | 275 | 275 | 275 | 275 | 275 | 275 | 275 | 275 | 275 |
 
 The installer selects the patch by the target's SHA-256. It accepts a pristine
 2026.11.1/2026.11.2/2026.11.3/2026.11.5/2026.11.6/2026.11.7 bundle, the **current** patched bundle, and any earlier
@@ -287,6 +290,7 @@ the backup on failure.
 ```sh
 sha256sum -c SHA256SUMS
 cd tests
+node run-all.mjs ../patches/2026.12.1/patched.mjs
 node run-all.mjs ../patches/2026.11.13/patched.mjs
 node run-all.mjs ../patches/2026.11.12/patched.mjs
 node run-all.mjs ../patches/2026.11.10/patched.mjs
@@ -298,7 +302,8 @@ node run-all.mjs ../patches/2026.11.2/patched.mjs   # 11.3 has the same bytes
 node run-all.mjs ../patches/2026.11.1/patched.mjs
 ```
 
-Expected: `6/6 suites passed, 0 failed` with 275 assertions on the 2026.11.13 /
+Expected: `6/6 suites passed, 0 failed` with 275 assertions on the 2026.12.1 /
+2026.11.13 /
 2026.11.12 / 2026.11.10 bundle; the v4.x- and v5.0-gated cases detect their build,
 so older builds run 181.
 
@@ -324,6 +329,10 @@ python3 tools/verify_patch.py --all=patches
 - `patches/2026.11.9/` — reviewed pristine/patched bundle pair and canonical
   patch for the 2026.11.9 monitor bundle (marker revert, send refactor and
   layout v4, 32 hunks).
+- `patches/2026.12.1/` — reviewed pristine/patched bundle pair and canonical
+  patch for the 2026.12.1 monitor bundle (message-content helpers moved into the
+  delivery chunk, `sendTextReply` carries `useCard`; same 35 hunks, every anchor
+  shifted by 77 lines).
 - `patches/2026.11.10/` — reviewed pristine/patched bundle pair and canonical
   patch for the 2026.11.10 monitor bundle (ingress drop lifecycle and clock
   refresh, 32 hunks).
