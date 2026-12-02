@@ -96,8 +96,10 @@ for entry in supported:
     for key in ("original_sha256", "patched_sha256", "patch_sha256"):
         if channel[key] not in installer:
             fail(f"install.sh is missing {entry['version']} channel {key}")
-        if channel[key] not in channel_sums:
-            fail(f"patches/SHA256SUMS is missing {entry['version']} channel {key}")
+    # the public tree ships patches only, so the sums file carries the channel patch
+    # (the bundle hashes are documented in install.sh and VERIFICATION.md)
+    if channel["patch_sha256"] not in channel_sums:
+        fail(f"patches/SHA256SUMS is missing {entry['version']} channel patch_sha256")
     verification = ROOT / "VERIFICATION.md"
     if verification.exists():
         vtext = verification.read_text(encoding="utf-8")
