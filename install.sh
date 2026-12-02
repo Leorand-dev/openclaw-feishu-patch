@@ -91,9 +91,9 @@ sum() {
 
 # is_pristine_sha <sha> -> 0 when the hash is one of the supported pristine builds
 is_pristine_sha() {
-  local want="$1" ver pristine patched patch_sha patch
+  local want="$1" ver pristine patched patch_sha patch c_pristine c_patched c_patch_sha c_patch
   for v in "${VERSIONS[@]}"; do
-    read -r ver pristine patched patch_sha patch <<<"$v"
+    read -r ver pristine patched patch_sha patch c_pristine c_patched c_patch_sha c_patch <<<"$v"
     if [ "$want" = "$pristine" ]; then return 0; fi
   done
   return 1
@@ -232,7 +232,7 @@ PRISTINE_MATCH=""
 UPGRADE_MATCH=""
 KNOWN_MATCH=""
 for v in "${VERSIONS[@]}"; do
-  read -r ver pristine patched patch_sha patch <<<"$v"
+  read -r ver pristine patched patch_sha patch c_pristine c_patched c_patch_sha c_patch <<<"$v"
   if [ "$CUR" = "$patched" ]; then PATCHED_VERSION="$ver"; fi
   if [ "$CUR" = "$pristine" ]; then PRISTINE_MATCH="$ver $patched $patch_sha $patch"; fi
 done
@@ -275,7 +275,7 @@ elif [ -n "$UPGRADE_MATCH" ]; then
 elif [ -n "$KNOWN_MATCH" ]; then
   read -r FROM_SHA VER <<<"$KNOWN_MATCH"
   for v in "${VERSIONS[@]}"; do
-    read -r cv pristine patched patch_sha patch <<<"$v"
+    read -r cv pristine patched patch_sha patch c_pristine c_patched c_patch_sha c_patch <<<"$v"
     if [ "$cv" = "$VER" ]; then
       EXPECTED_PATCHED="$patched"
       EXPECTED_PATCH_SHA="$patch_sha"
@@ -291,7 +291,7 @@ else
   echo "error: $TARGET does not match any known pristine, upgradable or previously patched plugin build." >&2
   echo "  actual sha256: $CUR" >&2
   echo "Known pristine builds:" >&2
-  for v in "${VERSIONS[@]}"; do read -r ver pristine patched patch_sha patch <<<"$v"; echo "  $ver  $pristine" >&2; done
+  for v in "${VERSIONS[@]}"; do read -r ver pristine patched patch_sha patch c_pristine c_patched c_patch_sha c_patch <<<"$v"; echo "  $ver  $pristine" >&2; done
   if [ ${#UPGRADES[@]} -gt 0 ]; then
     echo "Known upgradable builds:" >&2
     for u in "${UPGRADES[@]}"; do read -r from_sha to_sha patch_sha patch <<<"$u"; echo "  $from_sha -> $(basename "$(dirname "$patch")")" >&2; done
