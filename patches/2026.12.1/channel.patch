@@ -1,0 +1,16 @@
+--- original.mjs
++++ patched.mjs
+@@ -945,7 +945,12 @@
+ 		cfg,
+ 		accountId
+ 	}).config?.renderMode ?? "auto";
+-	const useCard = (renderMode === "card" || renderMode === "auto" && shouldUseFeishuCard(text)) && withinCardTableLimit(text);
++	// v5.1: renderMode "card" used to turn every outbound text into its own card —
++	// a yielded status line, a cron/announce notice or a message-tool send each became
++	// a separate card. Card-worthy content (fenced code or a markdown table) keeps the
++	// card; plain text and short status lines go out as rich-text posts, exactly like
++	// renderMode "auto". "raw" still never renders a card.
++	const useCard = renderMode !== "raw" && shouldUseFeishuCard(text) && withinCardTableLimit(text);
+ 	const tableMode = resolveMarkdownTableMode({
+ 		cfg,
+ 		channel: "feishu"
