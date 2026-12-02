@@ -2,10 +2,6 @@
   "schema": 1,
   "patched": [
     {
-      "version": "2026.11.9",
-      "sha256": "829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527"
-    },
-    {
       "version": "2026.11.10",
       "sha256": "983a3cc503614fa2da2e44625950d20cf5b35b3dba9c83a8dfe039be31dc589a"
     },
@@ -80,6 +76,10 @@
     {
       "version": "2026.11.13",
       "sha256": "3d4515bae3c3164061f6cab069939a75afc9ffc3ee40a33b2e462b793b91a475"
+    },
+    {
+      "version": "2026.12.1",
+      "sha256": "38414a346e21e5668f59f460acf0dfe635a12f10a184832fd32f7f41e4a28c54"
     }
   ]
 }
