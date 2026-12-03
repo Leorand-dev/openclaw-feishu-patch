@@ -142,7 +142,10 @@ jobs:
           set -euo pipefail
           ./install.sh --check "$TARGET" | tee "$RUNNER_TEMP/check-patched.txt"
           grep -q "status=patched" "$RUNNER_TEMP/check-patched.txt"
-          ./install.sh "$TARGET" | grep -q "already patched"
+          # no early-exit pipe: `grep -q` would close the pipe and install.sh would fail
+          # with "write error: Broken pipe" on its trailing echo lines.
+          ./install.sh "$TARGET" > "$RUNNER_TEMP/apply-again.txt"
+          grep -q "already patched" "$RUNNER_TEMP/apply-again.txt"
 
       - name: Reverse-diff sanity
         run: |
