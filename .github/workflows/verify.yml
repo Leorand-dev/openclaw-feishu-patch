@@ -79,10 +79,15 @@ jobs:
           set -euo pipefail
           python3 tools/check_docs.py
 
-      - name: Patch forward/reverse verification (all versions)
+      - name: Patch forward/reverse verification on the fetched bundle
         run: |
           set -euo pipefail
-          python3 tools/verify_patch.py --all=patches
+          WORK="$RUNNER_TEMP/monitor.work.mjs"
+          cp -p "$TARGET" "$WORK"
+          patch -f --dry-run -p0 "$WORK" < "$PATCH"
+          patch -f -p0 "$WORK" < "$PATCH"
+          test "$(sha256sum "$WORK" | cut -d' ' -f1)" = "$PATCHED_SHA"
+          patch -f -R --dry-run -p0 "$WORK" < "$PATCH"
 
       - name: Channel bundle patch (forward + reverse + hash)
         if: matrix.channel_patch != ''
