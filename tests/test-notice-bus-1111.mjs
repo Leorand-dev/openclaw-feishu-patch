@@ -25,6 +25,9 @@ const busStart = src.indexOf("// ---- v5.3 unified outbound-notice bus");
 const busEnd = src.indexOf("const feishuNoticeBus = globalThis[FEISHU_NOTICE_BUS_KEY]", busStart);
 if (busStart < 0 || busEnd < 0) throw new Error("notice bus block not found");
 const busBlock = src.slice(busStart, src.indexOf("\n", busEnd));
+const deadlineStart = src.indexOf("const withWriteDeadline = ");
+if (deadlineStart < 0) throw new Error("write deadline helper not found");
+const deadlineHelper = src.slice(deadlineStart, src.indexOf("\n});", deadlineStart) + 4);
 
 const Sandbox = new Function([
   "const STREAMING_UPDATE_THROTTLE_MS = 250;",
@@ -40,6 +43,8 @@ const Sandbox = new Function([
   redaction,
   busBlock,
   "const delayMs = async () => {};",
+  deadlineHelper,
+  "const CARD_ELEMENT_WRITE_DEADLINE_MS = 25;",
   "const assertSuccessfulCardKitResponse = async () => {};",
   "const cancelUnreadResponseBody = () => {};",
   "const resolveFeishuCardTemplate = (value) => value;",
@@ -196,7 +201,8 @@ const writes = (calls, element) => calls.filter((c) => c.path === `/c1/elements/
 // ---- bus ---------------------------------------------------------------------
 const fakeSession = (live = true) => {
   const seen = [];
-  return { seen, isActive: () => live, appendNotice: async (text) => { seen.push(text); return true; }, noticeMessageId: () => "m1", noticeCardId: () => "c1" };
+  const lanes = [];
+  return { seen, lanes, isActive: () => live, appendNotice: async (text, lane) => { seen.push(text); lanes.push(lane); return true; }, noticeMessageId: () => "m1", noticeCardId: () => "c1" };
 };
 
 {
@@ -278,6 +284,129 @@ const fakeSession = (live = true) => {
     ["认证 token 是 abcdef123456", "abcdef123456"]
   ];
   for (const [input, secret] of cases) ok(`v5.3 redacts ${JSON.stringify(input.slice(0, 24))}`, !redactSecrets(input).includes(secret));
+}
+
+
+// ---- v5.4: stamped notices, lane icons, dedupe, folding ---------------------
+{
+  const { session, calls } = makeSession();
+  await session.start("chat1", "chat_id", {});
+  await session.appendNotice("first notice");
+  const line = writes(calls, "notice").at(-1) ?? "";
+  ok("v5.4 a folded notice carries a clock stamp", /^\u{1F4AC} \d{2}:\d{2} first notice$/u.test(line.trim()));
+  ok("v5.4 the notice lane uses the speech icon", line.startsWith("\u{1F4AC}"));
+  const progress = makeSession();
+  await progress.session.start("chat1", "chat_id", {});
+  await progress.session.appendNotice("yield follow-up", "progress");
+  const progressLine = writes(progress.calls, "notice").at(-1) ?? "";
+  ok("v5.4 the progress lane uses the hourglass icon", progressLine.startsWith("\u23F3"));
+}
+
+{
+  const { session, calls } = makeSession();
+  await session.start("chat1", "chat_id", {});
+  await session.appendNotice("same text");
+  const again = await session.appendNotice("same text");
+  const line = writes(calls, "notice").at(-1) ?? "";
+  ok("v5.4 an identical notice is not stacked again", again === true && line.split("same text").length - 1 === 1);
+  ok("v5.4 every accepted notice is counted", session.noticeCount === 2);
+}
+
+{
+  const { session, calls } = makeSession();
+  await session.start("chat1", "chat_id", {});
+  for (const text of ["n1", "n2", "n3", "n4", "n5", "n6"]) await session.appendNotice(text);
+  const line = writes(calls, "notice").at(-1) ?? "";
+  ok("v5.4 folded notices are counted on the element", line.includes("其余 2 条通知已折叠"));
+  ok("v5.4 the newest four notices stay visible", line.includes("n6") && line.includes("n3") && !line.includes("n2"));
+  ok("v5.4 the notice counter follows every fold", session.noticeCount === 6);
+}
+
+// ---- v5.4: a late answer never overwrites the delivered one -----------------
+{
+  const { session, calls, streamingModes } = makeSession();
+  await session.start("chat1", "chat_id", {});
+  await session.update("delivered answer");
+  await session.closeWithResult("delivered answer", { statusLine: "<font color='green'>✅ 完成</font>" });
+  const result = await session.continueClosed("a completely different answer", { statusLine: "<font color='green'>✅ 完成</font>" });
+  const content = writes(calls, "content").at(-1) ?? "";
+  ok("v5.4 a late answer that does not continue the card is appended", result?.visibleReplySent === true && content.includes("delivered answer") && content.includes("a completely different answer"));
+  ok("v5.4 the supplement is labelled", content.includes("补充"));
+  ok("v5.4 the earlier answer is never overwritten", content.indexOf("delivered answer") < content.indexOf("a completely different answer"));
+  ok("v5.4 the continued card is closed again", streamingModes().at(-1) === false && session.isActive() === false);
+}
+
+// ---- v5.4: the re-close retries a transient failure -------------------------
+{
+  let settingsAttempts = 0;
+  const { session } = makeSession();
+  session.requestCardKit = async (path, operation, method, body) => {
+    const payload = typeof body === "function" ? body() : body;
+    if (path === "" && method === "POST") return { code: 0, data: { card_id: "c1" } };
+    if (path.endsWith("/settings") && method === "PATCH") {
+      settingsAttempts += 1;
+      if (settingsAttempts === 1) {
+        const error = new Error("Update card settings failed: upstream unavailable");
+        error.httpStatus = 503;
+        throw error;
+      }
+      return { code: 0 };
+    }
+    return { code: 0 };
+  };
+  await session.start("chat1", "chat_id", {});
+  await session.update("answer");
+  await session.closeWithResult("answer", {});
+  const sent = await session.appendNotice("notice after a flaky close");
+  ok("v5.4 a transient re-close failure is retried", sent === true && settingsAttempts >= 2);
+}
+
+// ---- v5.4: a hung element write must not stall the card ---------------------
+{
+  const { session } = makeSession();
+  session.requestCardKit = async (path) => {
+    if (path === "") return { code: 0, data: { card_id: "c1" } };
+    if (path.includes("/elements/notice")) await new Promise(() => {});
+    return { code: 0 };
+  };
+  await session.start("chat1", "chat_id", {});
+  const started = Date.now();
+  const sent = await session.appendNotice("slow notice");
+  ok("v5.4 a hung element write does not stall the card", sent === false && Date.now() - started < 2000);
+  ok("v5.4 the failed notice is not kept in the buffer", (session.noticeLines ?? []).length === 0);
+  ok("v5.4 the bundle ships a 15s element write deadline", src.includes("const CARD_ELEMENT_WRITE_DEADLINE_MS = 15e3;"));
+}
+
+// ---- v5.4: the bus hands the lane to the card -------------------------------
+{
+  const bus = createFeishuNoticeBus();
+  const session = fakeSession();
+  bus.register(["chat:oc_x"], session, "acct");
+  await bus.gate({ to: "chat:oc_x", text: "hello", accountId: "acct", lane: "notice" });
+  await bus.gate({ to: "chat:oc_x", text: "hello again", accountId: "acct", lane: "progress" });
+  ok("v5.4 the bus hands the lane to the card", session.lanes.join(",") === "notice,progress");
+}
+
+
+// ---- v5.4: a missing notice element is created with a whole-element replace --
+{
+  const { session } = makeSession();
+  const calls = [];
+  session.requestCardKit = async (path, operation, method, body) => {
+    const payload = typeof body === "function" ? body() : body;
+    calls.push({ path, operation, method, payload });
+    if (path === "" && method === "POST") return { code: 0, data: { card_id: "c1" } };
+    if (path === "/c1/elements/notice/content") {
+      const error = new Error("Update card element failed: element not found (code=230001)");
+      error.feishuCode = 230001;
+      throw error;
+    }
+    return { code: 0 };
+  };
+  await session.start("chat1", "chat_id", {});
+  const sent = await session.appendNotice("notice on a card without the element");
+  ok("v5.4 a missing notice element falls back to a whole-element replace", sent === true && calls.some((c) => c.path === "/c1/elements/notice" && c.method === "PUT"));
+  ok("v5.4 the fallback is only used for the notice element", calls.filter((c) => c.path === "/c1/elements/notice/content").length === 1);
 }
 
 finish("v5.3 notice lane");

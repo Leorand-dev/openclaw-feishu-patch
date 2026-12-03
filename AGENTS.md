@@ -51,10 +51,15 @@ sha256: a8d6d9fab77b8ad8ab9545e14e38e9cc00a8ee5c4cfeb267639ea992c5c16781   # 202
 sha256: 343976b23d06fd98b08679cc8a9d3b04ecb4e4904312f0452b01cc33c007b0b1   # 2026.11.7
 sha256: 829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527   # 2026.11.9
 sha256: f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68   # 2026.11.10 / 2026.11.12
-sha256: fd7382d4a6550efc62ea054f9ad4425364c74a315aec45eff41bccb19b3317f9   # 2026.11.13
-sha256: eab86f511548ed16d34464649a470e391727e5bc40034129bc429e24de43e2fa   # 2026.12.1
+sha256: 5ce6e1cc63400b49da12e725c8cd29521600dda65da60370d636bcb44b7bb548   # 2026.11.13
+sha256: 3a03e6b6a5d2a62725e9d8b29f4ee72b4035f58292172bfd6770a9110fa3e0e1   # 2026.12.1
 ```
 
+`./install.sh --rollback "$TARGET"` restores the newest pristine backup (monitor and
+channel) and leaves the target untouched when no pristine backup exists;
+`./install.sh --restart "$TARGET"` applies the patch and restarts the gateway with a health
+probe (Linux) or prints the `launchctl` command (macOS). `tools/selftest_install.sh` runs the
+whole install matrix locally.
 Restart the OpenClaw gateway using the host's normal supervisor (for example
 `systemctl --user restart openclaw-gateway.service`). Unknown builds are
 refused. A host that still carries an older patched bundle is upgraded in place:
@@ -77,9 +82,9 @@ You can inspect state without changing files:
 ./install.sh --dry-run "$TARGET"
 ```
 
-Expected: `8/8 suites passed, 0 failed` on the 2026.11.13/2026.12.1 bundle (360
-assertions executed); 2026.11.10/2026.11.12 run `6/8` with 275 assertions and two skipped
-suites, the older builds `5/8` with 181. `tools/check_docs.py` counts 356 assertions
+Expected: `9/9 suites passed, 0 failed` on the 2026.11.13/2026.12.1 bundle (423
+assertions executed); 2026.11.10/2026.11.12 run `6/9` with 275 assertions and three
+skipped suites, the older builds `5/9` with 181. `tools/check_docs.py` counts 419 assertions
 statically. On
 a pristine 11.1/11.2/11.3/11.5/11.6/11.7/11.9/11.10/11.12 target, `--check`
 reports `status=pristine`; after installation it reports `status=patched`.
@@ -89,6 +94,7 @@ Optional mechanical check:
 ```sh
 python3 tools/verify_patch.py --all=patches
 python3 tools/check_docs.py
+bash tools/selftest_install.sh
 ```
 
 ## Card layout contract (layout v4 on 2026.11.9; older builds keep v3)
@@ -97,7 +103,7 @@ python3 tools/check_docs.py
 ① markdown #content      answer only (no status line, no thinking)
 ② markdown #progress     one stable status line: 预热行（图标×文案随机组合）/ 🔧 N 个工具 · 12s /
                           ✍️ 生成回复中… / green ✅ 完成 · N 个工具 · 2m03s
-③ markdown #notice       v5.3: folded outbound notices (💬 …), newest 4 lines;
+③ markdown #notice       v5.3/v5.4: folded notices (💬/⏳ HH:MM …), newest 4 lines + fold line;
                           zero-width space until the first notice
 ④ hr #divider            the only horizontal rule
 ⑤ collapsible_panel      「🧾 过程记录 · N」, body #detailspanel_body
@@ -181,7 +187,7 @@ reply dispatcher. Since v5.1 that path uses the content heuristic instead of
 rich-text post, and `renderMode: "raw"` still never renders a card. The streaming card
 for the turn answer is unaffected.
 
-## Notice lane (v5.3)
+## Notice lane (v5.3) and v5.4 hardening
 
 Non-answer text the channel sends on a notice lane (`sessions_yield` follow-ups,
 cron/announce notices, agent `message` sends) is folded into the turn's card. The channel
@@ -200,6 +206,14 @@ reply anchor or a comment target are never folded.
 A final payload that arrives after the turn's card was already closed continues the same
 card (`continueClosed`: reopen → write → close) instead of opening a second one; an
 over-budget answer, an expired card or a discarded card falls back to a new card.
+
+v5.4 adds: a late final payload that does not continue the delivered text is appended as a
+labelled `📎 补充` supplement (the delivered answer is never overwritten); `recloseAfterReopen()`
+retries a retryable close failure; notices carry a `HH:MM` stamp and a lane icon (`💬` notice,
+`⏳` progress), an identical notice is not stacked twice and more than four lines add
+`… 其余 N 条通知已折叠`; the completion line reports `折叠 N 条通知`; cosmetic element writes
+get a 15 s deadline and a missing `#notice` element is created with a whole-element replace;
+answer paging covers three pages (66 KB).
 
 ## Guardrails
 
@@ -253,9 +267,9 @@ systemctl --user restart openclaw-gateway.service
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | plugin build | `2026.11.1` | `2026.11.2`, `2026.11.3` | `2026.11.5` | `2026.11.6` | `2026.11.7` | `2026.11.9` | `2026.11.10` | `2026.11.12` | `2026.11.13` | `2026.12.1` |
 | pristine SHA-256 | `6dbfa74bcad154b68d206f7d54883b8679a3b308332954a29f2d0f91af7bddb7` | `44f6d50f1fe6dbfa9cfb12aef47e954589391929721d985deb2ecf976de4aab6` | `8d5cfbd6d9baf330da775a20850de522e62802d211d43f8af91f5063266d9e07` | `36a2c58e4e0b8887e372cf881321c4c0c876a35e9039f5b6b72326122d29517c` | `1bee687d4849b1628d536ee8490f66b6ae761d2bfc980fd24ffaa53a4259d74e` | `359a1e8eb4e072a0f6cccd3f0b7cb63a4cec4194d678e87c286737a4bab5b880` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327` | `edf7751f083494d54130cb2f0a8c53859e85bd0e28fa3348841cf599dbca2abf` |
-| patched SHA-256 | `a5664b511b5004199dba5cbe777c12d7c39fc4c7a70e585fd81236646ecf7a84` | `2472f7a1637391eeb07ba133c61d4acd190031ccf4c82a42551534216ded2864` | `9c88ab9bd55e443d38c6c7f6e5bcbe2c47b5847c459f37a768d00a01e1cb2032` | `a8d6d9fab77b8ad8ab9545e14e38e9cc00a8ee5c4cfeb267639ea992c5c16781` | `343976b23d06fd98b08679cc8a9d3b04ecb4e4904312f0452b01cc33c007b0b1` | `829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527` | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` | `fd7382d4a6550efc62ea054f9ad4425364c74a315aec45eff41bccb19b3317f9` | `eab86f511548ed16d34464649a470e391727e5bc40034129bc429e24de43e2fa` |
-| patch SHA-256 | `485950c853b37ede8fa02da5a53a8be064f119a212ff4e6294a11b9d1006c1dd` | `de564abef3ba8d746f33b39db41b6b22e1b38931f02a0dc6ca9445395a6a9348` | `8164c44d84f965d318285adaec2f95b68284b24dae33c52e3d2a60b74a24570c` | `83f827ed1f24bbb0785c80115a3423299f2a9768de69d070e87235575d2477ce` | `14095f5b37f955632e069385c5e657fb702d4a1fa826c81b08707bf58def5d9e` | `55e3f7ebafcd2f0d680bd278e205c27f54b2852d615dc8b3c1fc1d18040eb590` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `78e553d52e33f24b6b265e5de6d9086c756e842bd4419d963f47e87525bbf5b1` | `bcaee769460750b63d2f3833ca110dfbf6abb1c4db318914a91c29dd1f160969` |
+| patched SHA-256 | `a5664b511b5004199dba5cbe777c12d7c39fc4c7a70e585fd81236646ecf7a84` | `2472f7a1637391eeb07ba133c61d4acd190031ccf4c82a42551534216ded2864` | `9c88ab9bd55e443d38c6c7f6e5bcbe2c47b5847c459f37a768d00a01e1cb2032` | `a8d6d9fab77b8ad8ab9545e14e38e9cc00a8ee5c4cfeb267639ea992c5c16781` | `343976b23d06fd98b08679cc8a9d3b04ecb4e4904312f0452b01cc33c007b0b1` | `829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527` | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` | `5ce6e1cc63400b49da12e725c8cd29521600dda65da60370d636bcb44b7bb548` | `3a03e6b6a5d2a62725e9d8b29f4ee72b4035f58292172bfd6770a9110fa3e0e1` |
+| patch SHA-256 | `485950c853b37ede8fa02da5a53a8be064f119a212ff4e6294a11b9d1006c1dd` | `de564abef3ba8d746f33b39db41b6b22e1b38931f02a0dc6ca9445395a6a9348` | `8164c44d84f965d318285adaec2f95b68284b24dae33c52e3d2a60b74a24570c` | `83f827ed1f24bbb0785c80115a3423299f2a9768de69d070e87235575d2477ce` | `14095f5b37f955632e069385c5e657fb702d4a1fa826c81b08707bf58def5d9e` | `55e3f7ebafcd2f0d680bd278e205c27f54b2852d615dc8b3c1fc1d18040eb590` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `d27f414f3f39ab625781b1d148d04d2758256ae558ade0d3a3eaac1c3f0aff0a` | `043718c00aeaa46fe6bb795c658013c85bee02020d81359e9603ae79387a70a8` |
 | patch hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 41 | 41 |
-| test assertions | 356 | 356 | 356 | 356 | 356 | 356 | 356 | 356 | 356 | 356 |
+| test assertions | 419 | 419 | 419 | 419 | 419 | 419 | 419 | 419 | 419 | 419 |
 
 See `README.md` for behavior and limitations.

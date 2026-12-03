@@ -20,15 +20,10 @@ INSTALLER = ROOT / "install.sh"
 DOCS = [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "VERIFICATION.md"]
 TESTS = ROOT / "tests"
 
+# v5.4: the suite list lives in tests/suites.json and is shared with run-all.mjs.
 SUITE_LABELS = [
-    ("parser/structured-details/content-only helpers", "test-helpers-1111.mjs"),
-    ("aggregation/status/details", "test-aggregation-1111.mjs"),
-    ("finalization/reliability", "test-finalization-1111.mjs"),
-    ("streaming-session shape", "test-streaming-session-1111.mjs"),
-    ("idle-hold behavior", "test-idle-hold-1111.mjs"),
-    ("v5.0 tool outcomes/row chips/paging", "test-v50-1111.mjs"),
-    ("v5.1 outbound card policy", "test-outbound-card-1111.mjs"),
-    ("v5.3 notice lane/bus/continue-closed", "test-notice-bus-1111.mjs"),
+    (entry["label"], entry["file"])
+    for entry in json.loads((TESTS / "suites.json").read_text(encoding="utf-8"))
 ]
 
 # The build tables in README.md / AGENTS.md / VERIFICATION.md group builds that
@@ -253,7 +248,6 @@ for rel in (
     "patches/UPGRADES.json",
     "patches/HISTORY.json",
     "patches/SHA256SUMS",
-    ".github/workflows/verify.yml",
     "README.md",
     "AGENTS.md",
     "VERIFICATION.md",
@@ -270,6 +264,12 @@ expected_root.extend(
 )
 expected_root.extend(
     path.relative_to(ROOT).as_posix() for path in sorted((ROOT / "tests").glob("*.mjs"))
+)
+expected_root.extend(
+    path.relative_to(ROOT).as_posix() for path in sorted((ROOT / "tests").glob("*.json"))
+)
+expected_root.extend(
+    path.relative_to(ROOT).as_posix() for path in sorted((ROOT / "tests" / "probes").glob("*.mjs"))
 )
 for rel in expected_root:
     count = listed_root.count(rel)

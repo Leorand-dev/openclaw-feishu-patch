@@ -152,6 +152,15 @@ if HISTORY_PATH.is_file():
     if isinstance(loaded.get("patched"), list):
         history = loaded
 current_patched = {entry["patched_sha256"] for entry in versions}
+# v5.4: remember which builds ever reached the fleet before the current ones are filtered out.
+deployed_by_sha = {
+    e["sha256"]: bool(e.get("deployed"))
+    for e in history.get("patched", []) if e.get("sha256")
+}
+deployed_channel_by_sha = {
+    e["sha256"]: bool(e.get("deployed"))
+    for e in (history.get("channel") or []) if e.get("sha256")
+}
 previous_patched = [e for e in history.get("patched", []) if e.get("sha256") and e.get("version")]
 previous_patched = [e for e in previous_patched if e["sha256"] not in current_patched]
 # One entry per patched build: mirrored versions reuse another build's bundle
@@ -161,7 +170,13 @@ by_sha = {}
 for entry in previous_patched:
     by_sha[entry["sha256"]] = entry
 for entry in versions:
-    by_sha[entry["patched_sha256"]] = {"version": entry["version"], "sha256": entry["patched_sha256"]}
+    # v5.4: `deployed` records whether a build ever reached the fleet; it is kept for
+    # existing entries and defaults to false for a build that is only being released.
+    by_sha[entry["patched_sha256"]] = {
+        "version": entry["version"],
+        "sha256": entry["patched_sha256"],
+        "deployed": deployed_by_sha.get(entry["patched_sha256"], False),
+    }
 history["schema"] = 1
 history["patched"] = sorted(by_sha.values(), key=lambda e: version_key(e["version"]))
 channel_seen = {}
@@ -171,7 +186,11 @@ for entry in history.get("channel", []) or []:
 for entry in versions:
     channel = entry.get("channel")
     if channel:
-        channel_seen[channel["patched_sha256"]] = {"version": entry["version"], "sha256": channel["patched_sha256"]}
+        channel_seen[channel["patched_sha256"]] = {
+            "version": entry["version"],
+            "sha256": channel["patched_sha256"],
+            "deployed": deployed_channel_by_sha.get(channel["patched_sha256"], False),
+        }
 history["channel"] = sorted(channel_seen.values(), key=lambda e: version_key(e["version"]))
 HISTORY_PATH.write_text(
     json.dumps(history, ensure_ascii=False, indent=2) + "\n",
@@ -318,7 +337,6 @@ for rel in (
     "patches/UPGRADES.json",
     "patches/HISTORY.json",
     "patches/SHA256SUMS",
-    ".github/workflows/verify.yml",
     "README.md",
     "AGENTS.md",
     "VERIFICATION.md",
@@ -336,6 +354,10 @@ for entry in versions:
 for tool in sorted((ROOT / "tools").glob("*.py")):
     root_entries.append((tool.relative_to(ROOT).as_posix(), tool))
 for test in sorted((ROOT / "tests").glob("*.mjs")):
+    root_entries.append((test.relative_to(ROOT).as_posix(), test))
+for test in sorted((ROOT / "tests").glob("*.json")):
+    root_entries.append((test.relative_to(ROOT).as_posix(), test))
+for test in sorted((ROOT / "tests" / "probes").glob("*.mjs")):
     root_entries.append((test.relative_to(ROOT).as_posix(), test))
 # deterministic: sorted by path, each file listed exactly once
 seen = set()

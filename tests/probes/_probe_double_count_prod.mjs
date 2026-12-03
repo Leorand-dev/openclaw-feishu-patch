@@ -17,7 +17,7 @@
 // tool-summary payload arrives while updateDetails is still in flight, the guard
 // sees 0 and the summary is recorded AGAIN -- and because the two paths use
 // different key formats, the rows never merge.
-import { loadBundle } from "./_harness.mjs";
+import { loadBundle } from "../_harness.mjs";
 
 const src = loadBundle();
 const results = [];
