@@ -14,24 +14,42 @@ jobs:
         include:
           - plugin_version: "2026.11.1"
             patch: "patches/2026.11.1/feishu-tool-aggregation.patch"
+            channel_patch: ""
           - plugin_version: "2026.11.2"
             patch: "patches/2026.11.2/feishu-tool-aggregation.patch"
+            channel_patch: ""
           - plugin_version: "2026.11.3"
             patch: "patches/2026.11.3/feishu-tool-aggregation.patch"
+            channel_patch: ""
           - plugin_version: "2026.11.5"
             patch: "patches/2026.11.5/feishu-tool-aggregation.patch"
+            channel_patch: ""
           - plugin_version: "2026.11.6"
             patch: "patches/2026.11.6/feishu-tool-aggregation.patch"
+            channel_patch: ""
           - plugin_version: "2026.11.7"
             patch: "patches/2026.11.7/feishu-tool-aggregation.patch"
+            channel_patch: ""
           - plugin_version: "2026.11.9"
             patch: "patches/2026.11.9/feishu-tool-aggregation.patch"
+            channel_patch: ""
           - plugin_version: "2026.11.10"
             patch: "patches/2026.11.10/feishu-tool-aggregation.patch"
+            channel_patch: ""
+          - plugin_version: "2026.11.12"
+            patch: "patches/2026.11.12/feishu-tool-aggregation.patch"
+            channel_patch: ""
+          - plugin_version: "2026.11.13"
+            patch: "patches/2026.11.13/feishu-tool-aggregation.patch"
+            channel_patch: "patches/2026.11.13/channel.patch"
+          - plugin_version: "2026.12.1"
+            patch: "patches/2026.12.1/feishu-tool-aggregation.patch"
+            channel_patch: "patches/2026.12.1/channel.patch"
 
     env:
       PLUGIN_VERSION: ${{ matrix.plugin_version }}
       PATCH: ${{ matrix.patch }}
+      CHANNEL_PATCH: ${{ matrix.channel_patch }}
 
     steps:
       - uses: actions/checkout@v4
@@ -60,6 +78,30 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/check_docs.py
+
+      - name: Patch forward/reverse verification (all versions)
+        run: |
+          set -euo pipefail
+          python3 tools/verify_patch.py --all=patches
+
+      - name: Channel bundle patch (forward + reverse + hash)
+        if: matrix.channel_patch != ''
+        run: |
+          set -euo pipefail
+          DIR=$(dirname "$TARGET")
+          CHANNEL=$(ls -1 "$DIR"/channel-*.mjs | head -1)
+          test -n "$CHANNEL"
+          CHANNEL_ORIGINAL_SHA=$(python3 -c "import json; m=json.load(open('patches/MANIFEST.json')); print([v['channel']['original_sha256'] for v in m['versions'] if v['version']=='$PLUGIN_VERSION'][0])")
+          CHANNEL_PATCHED_SHA=$(python3 -c "import json; m=json.load(open('patches/MANIFEST.json')); print([v['channel']['patched_sha256'] for v in m['versions'] if v['version']=='$PLUGIN_VERSION'][0])")
+          ACTUAL_ORIGINAL=$(sha256sum "$CHANNEL" | cut -d' ' -f1)
+          test "$ACTUAL_ORIGINAL" = "$CHANNEL_ORIGINAL_SHA"
+          WORK="$RUNNER_TEMP/channel.work.mjs"
+          cp -p "$CHANNEL" "$WORK"
+          patch -f --dry-run -p0 "$WORK" < "$CHANNEL_PATCH"
+          patch -f -p0 "$WORK" < "$CHANNEL_PATCH"
+          ACTUAL_PATCHED=$(sha256sum "$WORK" | cut -d' ' -f1)
+          test "$ACTUAL_PATCHED" = "$CHANNEL_PATCHED_SHA"
+          patch -f -R --dry-run -p0 "$WORK" < "$CHANNEL_PATCH"
 
       - name: Anchor adapter regression
         run: |
@@ -100,7 +142,7 @@ jobs:
       - name: Reverse-diff sanity
         run: |
           set -euo pipefail
-          patch -R --dry-run -p0 "$TARGET" < "$PATCH"
+          patch -f -R --dry-run -p0 "$TARGET" < "$PATCH"
 
       - name: Run the patch test suites
         run: |
