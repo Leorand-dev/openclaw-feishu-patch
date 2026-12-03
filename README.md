@@ -37,10 +37,10 @@ the progress line instead of leaking into the answer.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | plugin | `@openclaw/feishu@2026.11.1` | `@openclaw/feishu@2026.11.2`, `@openclaw/feishu@2026.11.3` | `@openclaw/feishu@2026.11.5` | `@openclaw/feishu@2026.11.6` | `@openclaw/feishu@2026.11.7` | `@openclaw/feishu@2026.11.9` | `@openclaw/feishu@2026.11.10` | `@openclaw/feishu@2026.11.12` | `@openclaw/feishu@2026.11.13` | `@openclaw/feishu@2026.12.1` |
 | pristine bundle | `6dbfa74bcad154b68d206f7d54883b8679a3b308332954a29f2d0f91af7bddb7` | `44f6d50f1fe6dbfa9cfb12aef47e954589391929721d985deb2ecf976de4aab6` | `8d5cfbd6d9baf330da775a20850de522e62802d211d43f8af91f5063266d9e07` | `36a2c58e4e0b8887e372cf881321c4c0c876a35e9039f5b6b72326122d29517c` | `1bee687d4849b1628d536ee8490f66b6ae761d2bfc980fd24ffaa53a4259d74e` | `359a1e8eb4e072a0f6cccd3f0b7cb63a4cec4194d678e87c286737a4bab5b880` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327` | `edf7751f083494d54130cb2f0a8c53859e85bd0e28fa3348841cf599dbca2abf` |
-| patched bundle | `a5664b511b5004199dba5cbe777c12d7c39fc4c7a70e585fd81236646ecf7a84` | `2472f7a1637391eeb07ba133c61d4acd190031ccf4c82a42551534216ded2864` | `9c88ab9bd55e443d38c6c7f6e5bcbe2c47b5847c459f37a768d00a01e1cb2032` | `a8d6d9fab77b8ad8ab9545e14e38e9cc00a8ee5c4cfeb267639ea992c5c16781` | `343976b23d06fd98b08679cc8a9d3b04ecb4e4904312f0452b01cc33c007b0b1` | `829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527` | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` | `fd7382d4a6550efc62ea054f9ad4425364c74a315aec45eff41bccb19b3317f9` | `eab86f511548ed16d34464649a470e391727e5bc40034129bc429e24de43e2fa` |
-| patch | `485950c853b37ede8fa02da5a53a8be064f119a212ff4e6294a11b9d1006c1dd` | `de564abef3ba8d746f33b39db41b6b22e1b38931f02a0dc6ca9445395a6a9348` | `8164c44d84f965d318285adaec2f95b68284b24dae33c52e3d2a60b74a24570c` | `83f827ed1f24bbb0785c80115a3423299f2a9768de69d070e87235575d2477ce` | `14095f5b37f955632e069385c5e657fb702d4a1fa826c81b08707bf58def5d9e` | `55e3f7ebafcd2f0d680bd278e205c27f54b2852d615dc8b3c1fc1d18040eb590` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `78e553d52e33f24b6b265e5de6d9086c756e842bd4419d963f47e87525bbf5b1` | `bcaee769460750b63d2f3833ca110dfbf6abb1c4db318914a91c29dd1f160969` |
+| patched bundle | `a5664b511b5004199dba5cbe777c12d7c39fc4c7a70e585fd81236646ecf7a84` | `2472f7a1637391eeb07ba133c61d4acd190031ccf4c82a42551534216ded2864` | `9c88ab9bd55e443d38c6c7f6e5bcbe2c47b5847c459f37a768d00a01e1cb2032` | `a8d6d9fab77b8ad8ab9545e14e38e9cc00a8ee5c4cfeb267639ea992c5c16781` | `343976b23d06fd98b08679cc8a9d3b04ecb4e4904312f0452b01cc33c007b0b1` | `829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527` | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` | `5ce6e1cc63400b49da12e725c8cd29521600dda65da60370d636bcb44b7bb548` | `3a03e6b6a5d2a62725e9d8b29f4ee72b4035f58292172bfd6770a9110fa3e0e1` |
+| patch | `485950c853b37ede8fa02da5a53a8be064f119a212ff4e6294a11b9d1006c1dd` | `de564abef3ba8d746f33b39db41b6b22e1b38931f02a0dc6ca9445395a6a9348` | `8164c44d84f965d318285adaec2f95b68284b24dae33c52e3d2a60b74a24570c` | `83f827ed1f24bbb0785c80115a3423299f2a9768de69d070e87235575d2477ce` | `14095f5b37f955632e069385c5e657fb702d4a1fa826c81b08707bf58def5d9e` | `55e3f7ebafcd2f0d680bd278e205c27f54b2852d615dc8b3c1fc1d18040eb590` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `d27f414f3f39ab625781b1d148d04d2758256ae558ade0d3a3eaac1c3f0aff0a` | `043718c00aeaa46fe6bb795c658013c85bee02020d81359e9603ae79387a70a8` |
 | patch hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 41 | 41 |
-| test assertions | 356 | 356 | 356 | 356 | 356 | 356 | 356 | 356 | 356 | 356 |
+| test assertions | 419 | 419 | 419 | 419 | 419 | 419 | 419 | 419 | 419 | 419 |
 
 The installer selects the patch by the target's SHA-256. It accepts a pristine
 2026.11.1/2026.11.2/2026.11.3/2026.11.5/2026.11.6/2026.11.7 bundle, the **current** patched bundle, and any earlier
@@ -304,11 +304,11 @@ node run-all.mjs ../patches/2026.11.2/patched.mjs   # 11.3 has the same bytes
 node run-all.mjs ../patches/2026.11.1/patched.mjs
 ```
 
-Expected: `8/8 suites passed, 0 failed` on the 2026.12.1 / 2026.11.13 bundle (360
-assertions executed). The 2026.11.10 / 2026.11.12 bundle runs `6/8` with 275
-assertions and reports the outbound-card and notice-lane suites as skipped (no channel
-bundle / pre-v5.3 monitor bundle next to it); the older builds run `5/8` with 181
-assertions and three skipped suites. `tools/check_docs.py` counts 356 assertions
+Expected: `9/9 suites passed, 0 failed` on the 2026.12.1 / 2026.11.13 bundle (423
+assertions executed). The 2026.11.10 / 2026.11.12 bundle runs `6/9` with 275
+assertions and reports the outbound-card, notice-lane and CardKit-contract suites as
+skipped (no channel bundle / pre-v5.3 monitor bundle next to it); the older builds run
+`5/9` with 181 assertions and four skipped suites. `tools/check_docs.py` counts 419 assertions
 statically (the `ok("` calls in the suite sources).
 
 Mechanical checks:
@@ -455,6 +455,20 @@ of showing a half-written card. Both doors log once
   level, the content-replace breaker probes once after a 15 s cooldown instead of latching
   for the whole turn, and an expired card that cannot be deleted is closed
   (`streaming_mode: false`) instead of being left streaming.
+- **Late answers never overwrite (v5.4).** A final payload that arrives after the card was
+  closed and does not continue the delivered text is appended as a labelled `📎 补充`
+  supplement instead of replacing `#content`.
+- **Notice polish (v5.4).** Folded notices carry a `HH:MM` stamp and a lane icon
+  (`💬` notice, `⏳` progress), an identical notice is not stacked twice, more than four lines
+  add `… 其余 N 条通知已折叠`, and the completion line reports `折叠 N 条通知`.
+- **Write deadline and retries (v5.4).** Cosmetic element writes get a 15 s deadline so a hung
+  request cannot stall the card queue, a missing `#notice` element is created with a
+  whole-element replace, and a reopened card retries a transient close failure.
+- **Paging (v5.4).** An answer that does not fit one card now continues for up to three pages
+  (66 KB) instead of two.
+- **Installer (v5.4).** Output is EPIPE-safe, `--rollback` restores the newest pristine backup
+  (monitor and channel), `--restart` restarts the gateway with a health probe, and
+  `tools/selftest_install.sh` runs the whole install matrix.
 - **Installer exit codes.** `0` success (including `--check` / `--dry-run`), `1` usage or
   unknown target, `2` a patch that does not apply or a hash mismatch, `3` a locked
   install (`another install is starting`), `4` the channel bundle phase failed (the live

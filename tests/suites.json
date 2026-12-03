@@ -1,0 +1,38 @@
+[
+  {
+    "label": "parser/structured-details/content-only helpers",
+    "file": "test-helpers-1111.mjs"
+  },
+  {
+    "label": "aggregation/status/details",
+    "file": "test-aggregation-1111.mjs"
+  },
+  {
+    "label": "finalization/reliability",
+    "file": "test-finalization-1111.mjs"
+  },
+  {
+    "label": "streaming-session shape",
+    "file": "test-streaming-session-1111.mjs"
+  },
+  {
+    "label": "idle-hold behavior",
+    "file": "test-idle-hold-1111.mjs"
+  },
+  {
+    "label": "v5.0 tool outcomes/row chips/paging",
+    "file": "test-v50-1111.mjs"
+  },
+  {
+    "label": "v5.1 outbound card policy",
+    "file": "test-outbound-card-1111.mjs"
+  },
+  {
+    "label": "v5.3 notice lane/bus/continue-closed",
+    "file": "test-notice-bus-1111.mjs"
+  },
+  {
+    "label": "v5.4 CardKit contract",
+    "file": "test-cardkit-contract-1111.mjs"
+  }
+]

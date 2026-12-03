@@ -1,20 +1,13 @@
 // Run all 2026.11.1 batch6 suites against one bundle.
 // Usage: node run-all.mjs [bundle-path]
 import { spawnSync } from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
-const suites = [
-  "test-helpers-1111.mjs",
-  "test-aggregation-1111.mjs",
-  "test-finalization-1111.mjs",
-  "test-streaming-session-1111.mjs",
-  "test-idle-hold-1111.mjs",
-  "test-v50-1111.mjs",
-  "test-outbound-card-1111.mjs",
-  "test-notice-bus-1111.mjs"
-];
+// v5.4: one list for run-all, check_docs and the docs (tests/suites.json).
+const suites = JSON.parse(fs.readFileSync(path.join(dir, "suites.json"), "utf8")).map((entry) => entry.file);
 const bundle = process.argv[2] || path.join(dir, "../patches/2026.11.1/patched.mjs");
 
 let passed = 0;

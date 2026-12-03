@@ -59,7 +59,7 @@ if (hasV53) {
 ok("v5.3 the monitor bundle publishes the v2 notice bus", monitor.includes('const FEISHU_NOTICE_BUS_KEY = "__feishuNoticeBusV2";'));
 ok("v5.3 the outbound adapter asks the v2 notice bus with a lane", channel.includes("globalThis.__feishuNoticeBusV2") && channel.includes("lane: noticeLane"));
 ok("v5.3 a closed card keeps its state so it can be continued", monitor.includes("this.lastState = finalState;"));
-ok("v5.3 the card accepts a delivery notice and reopens for it", monitor.includes("async appendNotice(text)") && monitor.includes("await entry.session.appendNotice(clean)"));
+ok("v5.3 the card accepts a delivery notice and reopens for it", monitor.includes('async appendNotice(text, lane = "notice")') && monitor.includes('await entry.session.appendNotice(clean, lane === "progress" ? "progress" : "notice")'));
 ok("v5.3 the dispatcher registers the card under every outbound target", monitor.includes("feishuNoticeBus.register(noticeTargets?.length ? noticeTargets : sendTarget, session, account.accountId);"));
 ok("v5.3 long texts are never swallowed into the card", monitor.includes("clean.length > FEISHU_NOTICE_MAX_CHARS"));
 ok("v5.3 answers, captions, tts and comment targets are pinned to the never lane", channel.split('noticeLane: "never"').length - 1 === 4);

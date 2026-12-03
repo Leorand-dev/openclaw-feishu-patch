@@ -3,7 +3,7 @@
 //  B) the contentReplaceBlocked fallback writing a NON-extending text through the
 //     streaming endpoint (does the card end up with "old + new" glued together?)
 //  C) closeWithResult when the final content write fails
-import { loadBundle, extractClass } from "./_harness.mjs";
+import { loadBundle, extractClass } from "../_harness.mjs";
 
 const src = loadBundle();
 const results = [];

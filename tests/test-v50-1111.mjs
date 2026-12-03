@@ -4,6 +4,8 @@
 import { loadBundle, makeCounter, extractArrow, extractAsyncArrow, v50Prelude } from "./_harness.mjs";
 
 const src = loadBundle();
+// v5.4 raised the page cap from 2 to 3; read the build's own value instead of hard-coding it.
+const pageMaxCount = Number((src.match(/const ANSWER_PAGE_MAX_COUNT = (\d+);/) || [])[1] ?? 2);
 const hasV50 = src.includes("ANSWER_PAGE_MAX_BYTES");
 const hasV53 = src.includes('const FEISHU_NOTICE_BUS_KEY = "__feishuNoticeBusV2";');
 const { ok, finish } = makeCounter();
@@ -163,7 +165,7 @@ ok("v5.0 the first page renders the whole answer", (() => { pageBox.setOffset(0)
 
 ok("v5.0 paging is wired into the card write path",
   src.includes("const ANSWER_PAGE_MAX_BYTES = 22e3;")
-  && src.includes("const ANSWER_PAGE_MAX_COUNT = 2;")
+  && src.includes(`const ANSWER_PAGE_MAX_COUNT = ${pageMaxCount};`)
   && src.includes("await ensureAnswerPaging(combined);")
   && src.includes("const pageText = answerPageText(combined);")
   && src.includes("await session.update(pageText)"));
@@ -191,7 +193,7 @@ const pagingBox = new Function(`
   let answerPagePending = false;
   let turnClosing = false;
   const ANSWER_PAGE_MAX_BYTES = 22e3;
-  const ANSWER_PAGE_MAX_COUNT = 2;
+  const ANSWER_PAGE_MAX_COUNT = ${pageMaxCount};
   const agentId = "a1";
   const identity = {};
   const pages = [];
@@ -226,10 +228,10 @@ const pagingBox = new Function(`
 
 const bigAnswer = "行内容".repeat(12000) + "\nEND";
 const firstBreak = await pagingBox.run(bigAnswer);
-ok("v5.0 the first over-budget write opens a second card", firstBreak === true && pagingBox.index() === 2 && pagingBox.offset() > 0);
+ok("v5.0 the first over-budget write opens a second card", firstBreak === true && pagingBox.index() === pageMaxCount && pagingBox.offset() > 0);
 ok("v5.0 page two starts with the remainder", pagingBox.pages().length >= 1 && bigAnswer.slice(pagingBox.offset()).startsWith(pagingBox.pages().at(-1).slice(0, 10)));
 const secondBreak = await pagingBox.run(bigAnswer);
-ok("v5.0 paging stops at the second card", secondBreak === false && pagingBox.index() === 2);
+ok("v5.4 paging stops at the last card", secondBreak === false && pagingBox.index() === pageMaxCount);
 
 ok("v5.0 paging state resets per turn",
   src.includes("answerPageIndex = 1;") && src.includes("answerPageOffset = 0;") && src.includes("answerPagePending = false;"));

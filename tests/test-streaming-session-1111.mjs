@@ -16,6 +16,9 @@ const helperStart = src.indexOf("/** CardKit codes that mean this card's streami
 const helperEnd = src.indexOf("const delayMs = ", helperStart);
 if (helperStart < 0 || helperEnd < 0) throw new Error("cardkit error helpers not found");
 const cardKitHelpers = src.slice(helperStart, helperEnd);
+// v5.4: the soft write deadline only exists on v5.4+ bundles.
+const deadlineStart = src.indexOf("const withWriteDeadline = ");
+const deadlineHelper = deadlineStart < 0 ? "" : src.slice(deadlineStart, src.indexOf("\n});", deadlineStart) + 4);
 
 const Session = new Function([
   "const STREAMING_UPDATE_THROTTLE_MS = 250;",
@@ -29,6 +32,8 @@ const Session = new Function([
   "const CARD_CONTENT_REPLACE_COOLDOWN_MS = 15e3;",
   cardKitHelpers,
   "const delayMs = async () => {};",
+  deadlineHelper,
+  "const CARD_ELEMENT_WRITE_DEADLINE_MS = 25;",
   "const assertSuccessfulCardKitResponse = async () => {};",
   "const cancelUnreadResponseBody = () => {};",
   "const resolveFeishuCardTemplate = (value) => value;",

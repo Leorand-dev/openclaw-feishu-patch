@@ -3,7 +3,7 @@
 //   path A: deliver() with a tool-row text  -> aggregateToolSummary -> recordToolEvent
 //   path B: onToolStart callback             -> noteStructuredToolStart -> recordToolEvent
 // and checks aggregatedToolTotal / toolEvents for each arrival order.
-import { loadBundle } from "./_harness.mjs";
+import { loadBundle } from "../_harness.mjs";
 
 const src = loadBundle();
 

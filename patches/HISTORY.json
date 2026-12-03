@@ -3,131 +3,173 @@
   "patched": [
     {
       "version": "2026.11.1",
-      "sha256": "a5664b511b5004199dba5cbe777c12d7c39fc4c7a70e585fd81236646ecf7a84"
+      "sha256": "a5664b511b5004199dba5cbe777c12d7c39fc4c7a70e585fd81236646ecf7a84",
+      "deployed": false
     },
     {
       "version": "2026.11.3",
-      "sha256": "2472f7a1637391eeb07ba133c61d4acd190031ccf4c82a42551534216ded2864"
+      "sha256": "2472f7a1637391eeb07ba133c61d4acd190031ccf4c82a42551534216ded2864",
+      "deployed": false
     },
     {
       "version": "2026.11.5",
-      "sha256": "9c88ab9bd55e443d38c6c7f6e5bcbe2c47b5847c459f37a768d00a01e1cb2032"
+      "sha256": "9c88ab9bd55e443d38c6c7f6e5bcbe2c47b5847c459f37a768d00a01e1cb2032",
+      "deployed": false
     },
     {
       "version": "2026.11.6",
-      "sha256": "a8d6d9fab77b8ad8ab9545e14e38e9cc00a8ee5c4cfeb267639ea992c5c16781"
+      "sha256": "a8d6d9fab77b8ad8ab9545e14e38e9cc00a8ee5c4cfeb267639ea992c5c16781",
+      "deployed": false
     },
     {
       "version": "2026.11.7",
-      "sha256": "343976b23d06fd98b08679cc8a9d3b04ecb4e4904312f0452b01cc33c007b0b1"
+      "sha256": "343976b23d06fd98b08679cc8a9d3b04ecb4e4904312f0452b01cc33c007b0b1",
+      "deployed": false
     },
     {
       "version": "2026.11.9",
-      "sha256": "829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527"
+      "sha256": "829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527",
+      "deployed": false
     },
     {
       "version": "2026.11.10",
-      "sha256": "cf45c52209dd66abc4994eedef2d8b816702063b500a4af689fd9c96a326379f"
+      "sha256": "cf45c52209dd66abc4994eedef2d8b816702063b500a4af689fd9c96a326379f",
+      "deployed": false
     },
     {
       "version": "2026.11.10",
-      "sha256": "3ba2f9c275eadd87cdafcf83f88f806bb61e14ece0ff8797395304a06d24ed2a"
+      "sha256": "3ba2f9c275eadd87cdafcf83f88f806bb61e14ece0ff8797395304a06d24ed2a",
+      "deployed": false
     },
     {
       "version": "2026.11.10",
-      "sha256": "c7d2f94b6e964f474bd8aac9bcda26af1daa39d74abccefa0c88c4b7e603184a"
+      "sha256": "c7d2f94b6e964f474bd8aac9bcda26af1daa39d74abccefa0c88c4b7e603184a",
+      "deployed": false
     },
     {
       "version": "2026.11.10",
-      "sha256": "90f6b9d8bf3244da903fe13529350e5d07f092424437554110e8099e35b3423b"
+      "sha256": "90f6b9d8bf3244da903fe13529350e5d07f092424437554110e8099e35b3423b",
+      "deployed": false
     },
     {
       "version": "2026.11.10",
-      "sha256": "fafe0a71102e815e921a538d5b815eeb1ec62905706a4a7b7e2ac7f30eb01b7f"
+      "sha256": "fafe0a71102e815e921a538d5b815eeb1ec62905706a4a7b7e2ac7f30eb01b7f",
+      "deployed": false
     },
     {
       "version": "2026.11.10",
-      "sha256": "2aacc800450556ff6ffa2f204c9157f369b4649b1cefc599431d0919c28a41f6"
+      "sha256": "2aacc800450556ff6ffa2f204c9157f369b4649b1cefc599431d0919c28a41f6",
+      "deployed": false
     },
     {
       "version": "2026.11.10",
-      "sha256": "d40ad4e16ecd0f15312eb6d89a2803aa8e6f22708560e1e79b03be527c4c83df"
+      "sha256": "d40ad4e16ecd0f15312eb6d89a2803aa8e6f22708560e1e79b03be527c4c83df",
+      "deployed": false
     },
     {
       "version": "2026.11.12",
-      "sha256": "1553e9c3af64aece2b0fb39f50793c40b83ea9a9345ca9d2dd3ec11612971772"
+      "sha256": "1553e9c3af64aece2b0fb39f50793c40b83ea9a9345ca9d2dd3ec11612971772",
+      "deployed": false
     },
     {
       "version": "2026.11.12",
-      "sha256": "29b9639d952d7c2fda4cf8a2aa88e28c6bb0d0b14abfc4c6cee61ee13a43af18"
+      "sha256": "29b9639d952d7c2fda4cf8a2aa88e28c6bb0d0b14abfc4c6cee61ee13a43af18",
+      "deployed": false
     },
     {
       "version": "2026.11.12",
-      "sha256": "90e95e4925da0ecbfe0b226ba805ca307515c67f17f0a95acdddfdb6d81af81a"
+      "sha256": "90e95e4925da0ecbfe0b226ba805ca307515c67f17f0a95acdddfdb6d81af81a",
+      "deployed": false
     },
     {
       "version": "2026.11.12",
-      "sha256": "de622dc85af4bda699de4c8d5d31964388da541c5d61971a365308fcd3b378c6"
+      "sha256": "de622dc85af4bda699de4c8d5d31964388da541c5d61971a365308fcd3b378c6",
+      "deployed": false
     },
     {
       "version": "2026.11.12",
-      "sha256": "f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68"
+      "sha256": "f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68",
+      "deployed": false
     },
     {
       "version": "2026.11.13",
-      "sha256": "c24e1f7828e999b5794ef8fe3d5672fbf3217bb9b6573e525fd25a91d20fc9c5"
+      "sha256": "c24e1f7828e999b5794ef8fe3d5672fbf3217bb9b6573e525fd25a91d20fc9c5",
+      "deployed": true
     },
     {
       "version": "2026.11.13",
-      "sha256": "790684aeede85363552facdbc9cdd032f2e17b0b1055b630b956cae39ebde4d5"
+      "sha256": "790684aeede85363552facdbc9cdd032f2e17b0b1055b630b956cae39ebde4d5",
+      "deployed": true
     },
     {
       "version": "2026.11.13",
-      "sha256": "1d88b2a39b6d7de875e28038b33686fb76815e02b21317ad5fa087431b6676c1"
+      "sha256": "1d88b2a39b6d7de875e28038b33686fb76815e02b21317ad5fa087431b6676c1",
+      "deployed": true
     },
     {
       "version": "2026.11.13",
-      "sha256": "80525353d118148eca1cdd2677ae518f41e8221480866c0a9c7ecbe8eddc720f"
+      "sha256": "80525353d118148eca1cdd2677ae518f41e8221480866c0a9c7ecbe8eddc720f",
+      "deployed": true
     },
     {
       "version": "2026.11.13",
-      "sha256": "3d4515bae3c3164061f6cab069939a75afc9ffc3ee40a33b2e462b793b91a475"
+      "sha256": "3d4515bae3c3164061f6cab069939a75afc9ffc3ee40a33b2e462b793b91a475",
+      "deployed": true
     },
     {
       "version": "2026.11.13",
-      "sha256": "500a8f12033d62e8d57ec5b8a3460e7153366bb658dd5417917b851c34bf69c6"
+      "sha256": "500a8f12033d62e8d57ec5b8a3460e7153366bb658dd5417917b851c34bf69c6",
+      "deployed": true
     },
     {
       "version": "2026.11.13",
-      "sha256": "8fe618b60600fac13c16683da5ba6ad6d20b3063dae79f7de6ed1a9286bda2b6"
+      "sha256": "8fe618b60600fac13c16683da5ba6ad6d20b3063dae79f7de6ed1a9286bda2b6",
+      "deployed": false
     },
     {
       "version": "2026.11.13",
-      "sha256": "35557dd58c8e892ede9b173c0da6898d90f1fd41a7b6d58738eb8e33603f2b51"
+      "sha256": "35557dd58c8e892ede9b173c0da6898d90f1fd41a7b6d58738eb8e33603f2b51",
+      "deployed": false
     },
     {
       "version": "2026.11.13",
-      "sha256": "fd7382d4a6550efc62ea054f9ad4425364c74a315aec45eff41bccb19b3317f9"
+      "sha256": "fd7382d4a6550efc62ea054f9ad4425364c74a315aec45eff41bccb19b3317f9",
+      "deployed": true
+    },
+    {
+      "version": "2026.11.13",
+      "sha256": "5ce6e1cc63400b49da12e725c8cd29521600dda65da60370d636bcb44b7bb548",
+      "deployed": true
     },
     {
       "version": "2026.12.1",
-      "sha256": "38414a346e21e5668f59f460acf0dfe635a12f10a184832fd32f7f41e4a28c54"
+      "sha256": "38414a346e21e5668f59f460acf0dfe635a12f10a184832fd32f7f41e4a28c54",
+      "deployed": true
     },
     {
       "version": "2026.12.1",
-      "sha256": "8a45cae5d27aeaf3d5861083d1953329f8b60e40d643d78959bb659af4d52fb8"
+      "sha256": "8a45cae5d27aeaf3d5861083d1953329f8b60e40d643d78959bb659af4d52fb8",
+      "deployed": true
     },
     {
       "version": "2026.12.1",
-      "sha256": "065ea3ef33727e056f2fcf53a1e2a41c5669921bc22e09c0d1a88bd722bc9f3b"
+      "sha256": "065ea3ef33727e056f2fcf53a1e2a41c5669921bc22e09c0d1a88bd722bc9f3b",
+      "deployed": false
     },
     {
       "version": "2026.12.1",
-      "sha256": "fc304403e84a32ee49daea47e97fc02aec5b4b8c7804c705e979d642a324f1f7"
+      "sha256": "fc304403e84a32ee49daea47e97fc02aec5b4b8c7804c705e979d642a324f1f7",
+      "deployed": false
     },
     {
       "version": "2026.12.1",
-      "sha256": "eab86f511548ed16d34464649a470e391727e5bc40034129bc429e24de43e2fa"
+      "sha256": "eab86f511548ed16d34464649a470e391727e5bc40034129bc429e24de43e2fa",
+      "deployed": true
+    },
+    {
+      "version": "2026.12.1",
+      "sha256": "3a03e6b6a5d2a62725e9d8b29f4ee72b4035f58292172bfd6770a9110fa3e0e1",
+      "deployed": true
     }
   ],
   "channel": [
@@ -145,7 +187,8 @@
     },
     {
       "version": "2026.11.13",
-      "sha256": "cbeb3da81659313a14ee03ed7d52bb8b435b54667d051218db5cc4bfec5a03c3"
+      "sha256": "cbeb3da81659313a14ee03ed7d52bb8b435b54667d051218db5cc4bfec5a03c3",
+      "deployed": true
     },
     {
       "version": "2026.12.1",
@@ -161,7 +204,8 @@
     },
     {
       "version": "2026.12.1",
-      "sha256": "57b05a0f06b33af6cd070e5a86ba1daae9ae0bb72f49b2465f80f068e77ce6b6"
+      "sha256": "57b05a0f06b33af6cd070e5a86ba1daae9ae0bb72f49b2465f80f068e77ce6b6",
+      "deployed": true
     }
   ]
 }

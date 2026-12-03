@@ -37,8 +37,8 @@ still on 10.10 must upgrade the plugin before installing.
 | `patches/2026.11.9/feishu-tool-aggregation.patch` | `55e3f7ebafcd2f0d680bd278e205c27f54b2852d615dc8b3c1fc1d18040eb590` |
 | `patches/2026.11.10/feishu-tool-aggregation.patch` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` |
 | `patches/2026.11.12/feishu-tool-aggregation.patch` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` |
-| `patches/2026.11.13/feishu-tool-aggregation.patch` | `78e553d52e33f24b6b265e5de6d9086c756e842bd4419d963f47e87525bbf5b1` |
-| `patches/2026.12.1/feishu-tool-aggregation.patch` | `bcaee769460750b63d2f3833ca110dfbf6abb1c4db318914a91c29dd1f160969` |
+| `patches/2026.11.13/feishu-tool-aggregation.patch` | `d27f414f3f39ab625781b1d148d04d2758256ae558ade0d3a3eaac1c3f0aff0a` |
+| `patches/2026.12.1/feishu-tool-aggregation.patch` | `043718c00aeaa46fe6bb795c658013c85bee02020d81359e9603ae79387a70a8` |
 | `patches/2026.12.1/channel.patch` | `6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a0711379afd0` |
 | `patches/2026.11.13/channel.patch` | `6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a0711379afd0` |
 | pristine channel bundle, 2026.12.1 | `553a51b9493f22510ffa7d05ff187ce69c86878bd1a3c9aee620d44745395d78` |
@@ -61,9 +61,9 @@ still on 10.10 must upgrade the plugin before installing.
 | pristine bundle, 2026.11.10 | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` |
 | pristine bundle, 2026.11.13 | `fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327` |
 | patched bundle, 2026.11.10 | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` |
-| patched bundle, 2026.11.13 | `fd7382d4a6550efc62ea054f9ad4425364c74a315aec45eff41bccb19b3317f9` |
+| patched bundle, 2026.11.13 | `5ce6e1cc63400b49da12e725c8cd29521600dda65da60370d636bcb44b7bb548` |
 | pristine bundle, 2026.12.1 | `edf7751f083494d54130cb2f0a8c53859e85bd0e28fa3348841cf599dbca2abf` |
-| patched bundle, 2026.12.1 | `eab86f511548ed16d34464649a470e391727e5bc40034129bc429e24de43e2fa` |
+| patched bundle, 2026.12.1 | `3a03e6b6a5d2a62725e9d8b29f4ee72b4035f58292172bfd6770a9110fa3e0e1` |
 
 The bundle files are not redistributed in the public release; hashes are
 reference values for the exact supported builds.
@@ -350,12 +350,12 @@ reply.
 
 ## Test results
 
-`tests/run-all.mjs` -> **8/8 suites, 0 failed, 356 assertions** (static count; the
-2026.11.13 / 2026.12.1 bundles execute 360, 2026.11.10 / 2026.11.12 execute 275 with the
-outbound-card and notice-lane suites skipped, and the older patched bundles
-(2026.11.1, 2026.11.2, 2026.11.5, 2026.11.6, 2026.11.7, 2026.11.9) execute 181 with three
-suites skipped; the 2026.11.3 build carries the same bytes as 11.2, so the 11.2 result
-covers it):
+`tests/run-all.mjs` -> **9/9 suites, 0 failed, 419 assertions** (static count; the
+2026.11.13 / 2026.12.1 bundles execute 423, 2026.11.10 / 2026.11.12 execute 275 with the
+outbound-card, notice-lane and CardKit-contract suites skipped, and the older patched
+bundles (2026.11.1, 2026.11.2, 2026.11.5, 2026.11.6, 2026.11.7, 2026.11.9) execute 181 with
+four suites skipped; the 2026.11.3 build carries the same bytes as 11.2, so the 11.2
+result covers it):
 
 | suite | assertions |
 | --- | --- |
@@ -366,8 +366,9 @@ covers it):
 | idle-hold behavior | 6 |
 | v5.0 tool outcomes/row chips/paging | 53 |
 | v5.1 outbound card policy (incl. v5.3 lane resolver) | 24 |
-| v5.3 notice lane/bus/continue-closed | 52 |
-| **total** | **356** |
+| v5.3 notice lane/bus/continue-closed | 71 |
+| v5.4 CardKit contract | 44 |
+| **total** | **419** |
 
 The two version-sensitive suites are branch-aware: `hasReopen` detects the 11.7
 `putElement()` layer, so 11.7 asserts the reopen/retry policy while the older
@@ -948,3 +949,38 @@ Scope: the 2026.11.13 and 2026.12.1 bundles — monitor `fc492c8c…` -> `fd7382
   2026.11.12 and `5/8` on 2026.11.1 (skipped suites are reported, never counted as
   passes); `python tools/check_docs.py` -> release checks OK; `sha256sum -c` on both
   `SHA256SUMS` files.
+
+## v5.4 — late-answer safety, notice polish, write deadline and installer hardening
+
+Scope: the 2026.11.13 and 2026.12.1 bundles — monitor `fc492c8c…` -> `5ce6e1cc…` / `edf7751f…` -> `3a03e6b6…`, channel `cb2e5061…` -> `cbeb3da8…` / `553a51b9…` -> `57b05a0f…`, monitor patch `d27f414f…` / `043718c0…`, channel patch `6d5d04ae…` (7 hunks, byte-identical for both builds).
+
+- A late final payload that does not continue what the card already shows is appended as a
+  labelled `📎 补充` supplement; the answer the user already read is never overwritten.
+- `recloseAfterReopen()` retries a retryable close failure exactly like the normal close, so a
+  card reopened for a notice or a late answer cannot be left streaming.
+- Notices carry a `HH:MM` stamp and a lane icon (`💬` notice, `⏳` progress), an identical
+  notice is not stacked twice, and more than four lines add `… 其余 N 条通知已折叠`; the
+  completion line reports `折叠 N 条通知`.
+- Cosmetic element writes get a 15 s deadline (`withWriteDeadline`) so a hung request cannot
+  stall the shared card queue, and a `#notice` element that does not exist yet is created with
+  a whole-element replace (that fallback is limited to `#notice`).
+- Answer paging covers three pages (66 KB) instead of two.
+- `install.sh` output is EPIPE-safe (`out`/`err` + `trap '' PIPE`) and it gained `--rollback`
+  (restore the newest pristine monitor/channel backup) and `--restart` (systemd restart plus a
+  health probe on Linux, a `launchctl` hint on macOS). `tools/selftest_install.sh` runs the
+  whole install matrix (pristine → patch → idempotent → rollback, plus two refusal cases).
+- Tests: `tests/suites.json` is the single suite list for `run-all.mjs`, `tools/check_docs.py`
+  and these docs; the audit probes moved to `tests/probes/`; and a strict-CardKit contract
+  suite rejects updates to missing elements, writes while the card is closed and more than ten
+  requests per second per card.
+- The root `SHA256SUMS` no longer covers `.github/workflows/verify.yml` (a workflow-only commit
+  used to make the preceding code commit fail), `patches/HISTORY.json` entries carry a
+  `deployed` flag, and the publish script validates the public tree (both sums files plus
+  `check_docs.py`) before it pushes anything.
+
+Verified locally: `bash -n install.sh`; `python tools/verify_patch.py --all=patches` (forward
+and reverse byte-exact, monitor and channel); `node tests/run-all.mjs` -> `9/9 suites passed,
+0 failed` on 2026.11.13 and 2026.12.1, `6/9` on 2026.11.10 / 2026.11.12 and `5/9` on
+2026.11.1 (skipped suites are reported, never counted as passes);
+`python tools/check_docs.py` -> release checks OK; `sha256sum -c` on both `SHA256SUMS` files;
+`bash tools/selftest_install.sh` -> every supported version passes.

@@ -9,7 +9,7 @@
 // the structured record is still suspended on the card-creation await. The guard
 // `if (structuredToolTotal > 0) return true;` cannot see the in-flight structured
 // record, so BOTH paths record the same tool call.
-import { loadBundle } from "./_harness.mjs";
+import { loadBundle } from "../_harness.mjs";
 
 const src = loadBundle();
 const results = [];

@@ -59,6 +59,11 @@ ok("a shrinking content snapshot bypasses the throttle", src.includes("!isStream
 // closed window), older builds write inline and freeze the card on expiry. Evaluate
 // the real card-write methods of the bundle under test.
 const hasReopen = src.includes("async putElement(element, operation, action, body, token) {");
+// v5.4: the completion line reports folded notices; older bundles call it without arguments.
+const hasV54 = src.includes("buildFinalStatusLine(streamingToClose.noticeCount)");
+const finalStatusCall = hasV54
+  ? "heldClose ? buildHeldStatusLine() : buildFinalStatusLine(streamingToClose.noticeCount)"
+  : "heldClose ? buildHeldStatusLine() : buildFinalStatusLine()";
 const methodStart = hasReopen
   ? src.indexOf("\tasync putElement(element, operation, action, body, token) {")
   : src.indexOf("\tasync writeCardContent(text, replace, onError) {");
@@ -141,11 +146,11 @@ ok("delta preview dedupe is adopted when supported", src.includes("previewBlockO
 ok("idle hold defers mid-tool idle close", src.includes("const CARD_IDLE_HOLD_MS = 8e3;") && src.includes("onIdle: () => {") && src.includes("scheduleIdleHold();"));
 ok("idle hold is bounded and re-checks tool activity", src.includes("idleHoldRenewals < CARD_IDLE_HOLD_MAX_RENEWALS") && src.includes("const stillHolding = aggregatedToolTotal > 0 && !streamText.trim() && streaming?.isActive();"));
 ok("activity refreshes an armed hold", src.includes("const refreshIdleHold = () => {") && src.includes("refreshIdleHold();"));
-ok("held close keeps tool counts and uses neutral line", src.includes("if (!heldClose) {") && src.includes("heldClose ? buildHeldStatusLine() : buildFinalStatusLine()"));
+ok("held close keeps tool counts and uses neutral line", src.includes("if (!heldClose) {") && src.includes(finalStatusCall));
 ok("cleanup cancels a pending hold", src.includes("clearIdleHold();\n\t\t\ttypingCallbacks?.onCleanup?.();"));
 ok("tool phase completes when answer starts", (src.match(/toolPhaseCompleted = true;/g) || []).length >= 2);
 ok("close settings writes retry", src.includes("Close failed after retries"));
-ok("close writes completion line via finalStatusLine", src.includes("heldClose ? buildHeldStatusLine() : buildFinalStatusLine()") && (hasV4 ? src.includes("heldClose ? formatProgressLine(finalStatusLine) : formatDoneLine(finalStatusLine)") : src.includes("statusLine: formatProgressLine(finalStatusLine)")));
+ok("close writes completion line via finalStatusLine", src.includes(finalStatusCall) && (hasV4 ? src.includes("heldClose ? formatProgressLine(finalStatusLine) : formatDoneLine(finalStatusLine)") : src.includes("statusLine: formatProgressLine(finalStatusLine)")));
 ok("no dead status-line assignment after the state reset", !src.includes("statusLine = finalStatusLine;"));
 ok("final details are computed before state reset", src.indexOf("const finalDetails = disposition") > 0 && src.indexOf("const finalDetails = disposition") < src.indexOf("resetStreamingState();"));
 ok("final card close passes status line and details", src.includes("closeWithResult(text, {") && (hasV4 ? src.includes("heldClose ? formatProgressLine(finalStatusLine) : formatDoneLine(finalStatusLine)") && src.includes("detailsElement: finalDetails") : src.includes("statusLine: formatProgressLine(finalStatusLine)") && src.includes("details: finalDetails")));
