@@ -4,6 +4,7 @@ import { loadBundle, makeCounter, extractClass } from "./_harness.mjs";
 const src = loadBundle();
 const hasV4 = src.includes("const LAYOUT_V4 = true;");
 const hasV41 = src.includes("lastContentWriteFailureAt");
+const hasV53 = src.includes('const FEISHU_NOTICE_BUS_KEY = "__feishuNoticeBusV2";');
 const { ok, finish } = makeCounter();
 
 // Brace-balanced slice: independent of the upstream section-comment style that
@@ -25,6 +26,7 @@ const Session = new Function([
   "const CARD_CONTENT_REPLACE_MAX_FAILURES = 2;",
   "const CARD_CONTENT_WRITE_MAX_FAILURES = 3;",
   "const CARD_CONTENT_WRITE_COOLDOWN_MS = 15e3;",
+  "const CARD_CONTENT_REPLACE_COOLDOWN_MS = 15e3;",
   cardKitHelpers,
   "const delayMs = async () => {};",
   "const assertSuccessfulCardKitResponse = async () => {};",
@@ -178,6 +180,37 @@ await breakerSession.update("answer more still");
 const breakerPuts = breakerCalls.filter((call) => call.method === "PUT");
 ok("two replace failures disable element replaces", breakerSession.contentReplaceBlocked === true);
 ok("content falls back to streaming updates after replace failures", breakerPuts.slice(-1)[0].path === "/c9/elements/content/content");
+
+// ---- v5.3: the replace breaker gets a cooldown probe instead of latching for the turn ----
+if (hasV53) {
+const probeCalls = [];
+let replaceHealthy = false;
+const probeSession = new StreamingSession(client, { domain: "feishu", appId: "a", appSecret: "s" }, () => {});
+probeSession.requestCardKit = async (path, operation, method, body) => {
+  const payload = typeof body === "function" ? body() : body;
+  probeCalls.push({ path, operation, method, payload });
+  if (path === "" && method === "POST") return { code: 0, data: { card_id: "c11" } };
+  if (path === "/c11/elements/content" && !replaceHealthy) throw new Error("replace not supported");
+  return { code: 0 };
+};
+await probeSession.start("chat1", "chat_id", {});
+await probeSession.update("> \ud83d\udcad **Thinking**\n> pondering");
+await probeSession.update("answer");
+await probeSession.update("answer more");
+ok("v5.3 the breaker still trips on two replace failures", probeSession.contentReplaceBlocked === true);
+await probeSession.update("answer more still");
+ok("v5.3 a successful append does not silently re-enable replaces", probeSession.contentReplaceBlocked === true);
+const realNow = Date.now;
+try {
+  Date.now = () => realNow() + 20000;
+  replaceHealthy = true;
+  await probeSession.update("a completely different answer");
+  ok("v5.3 one replace is probed after the cooldown", probeCalls.some((call) => call.path === "/c11/elements/content" && typeof call.payload.element === "string"));
+  ok("v5.3 a successful probe re-enables replaces", probeSession.contentReplaceBlocked === false);
+} finally {
+  Date.now = realNow;
+}
+}
 
 const freezeCalls = [];
 const freezeSession = new StreamingSession(client, { domain: "feishu", appId: "a", appSecret: "s" }, () => {});

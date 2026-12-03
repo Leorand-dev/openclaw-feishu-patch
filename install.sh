@@ -38,8 +38,8 @@ VERSIONS=(
   "2026.11.9 359a1e8eb4e072a0f6cccd3f0b7cb63a4cec4194d678e87c286737a4bab5b880 829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527 55e3f7ebafcd2f0d680bd278e205c27f54b2852d615dc8b3c1fc1d18040eb590 $HERE/patches/2026.11.9/feishu-tool-aggregation.patch - - - -"
   "2026.11.10 b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68 27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40 $HERE/patches/2026.11.10/feishu-tool-aggregation.patch - - - -"
   "2026.11.12 b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68 27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40 $HERE/patches/2026.11.12/feishu-tool-aggregation.patch - - - -"
-  "2026.11.13 fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327 500a8f12033d62e8d57ec5b8a3460e7153366bb658dd5417917b851c34bf69c6 71c2157cedd5dcef6abf8630590989a5ad552e5a5ebf467dbe47792daae1b6e4 $HERE/patches/2026.11.13/feishu-tool-aggregation.patch cb2e5061d1215ce632b12136ae678966e490f4fed6847fc542ac133787728527 c8ca508eae3cfd0a93e73014d9039362b43a5db9e5fd6a52e1585fa61b71ac74 b72f8a71a5078a2a230b12b74deab4b51a7b59512d86faa10432485ba26b9bf4 $HERE/patches/2026.11.13/channel.patch"
-  "2026.12.1 edf7751f083494d54130cb2f0a8c53859e85bd0e28fa3348841cf599dbca2abf 8a45cae5d27aeaf3d5861083d1953329f8b60e40d643d78959bb659af4d52fb8 eec8303d8e8cd1d95a1fde78d9722ea298239afe165d48a5f899a06ae2afd262 $HERE/patches/2026.12.1/feishu-tool-aggregation.patch 553a51b9493f22510ffa7d05ff187ce69c86878bd1a3c9aee620d44745395d78 43c110cd819fef007f13f73ff0964d62d45762849f937b1ced6050b5a6f7c382 b72f8a71a5078a2a230b12b74deab4b51a7b59512d86faa10432485ba26b9bf4 $HERE/patches/2026.12.1/channel.patch"
+  "2026.11.13 fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327 fd7382d4a6550efc62ea054f9ad4425364c74a315aec45eff41bccb19b3317f9 78e553d52e33f24b6b265e5de6d9086c756e842bd4419d963f47e87525bbf5b1 $HERE/patches/2026.11.13/feishu-tool-aggregation.patch cb2e5061d1215ce632b12136ae678966e490f4fed6847fc542ac133787728527 cbeb3da81659313a14ee03ed7d52bb8b435b54667d051218db5cc4bfec5a03c3 6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a0711379afd0 $HERE/patches/2026.11.13/channel.patch"
+  "2026.12.1 edf7751f083494d54130cb2f0a8c53859e85bd0e28fa3348841cf599dbca2abf eab86f511548ed16d34464649a470e391727e5bc40034129bc429e24de43e2fa bcaee769460750b63d2f3833ca110dfbf6abb1c4db318914a91c29dd1f160969 $HERE/patches/2026.12.1/feishu-tool-aggregation.patch 553a51b9493f22510ffa7d05ff187ce69c86878bd1a3c9aee620d44745395d78 57b05a0f06b33af6cd070e5a86ba1daae9ae0bb72f49b2465f80f068e77ce6b6 6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a0711379afd0 $HERE/patches/2026.12.1/channel.patch"
 )
 # END GENERATED VERSIONS
 # BEGIN GENERATED UPGRADES
@@ -66,14 +66,24 @@ KNOWN_PATCHED=(
   "1d88b2a39b6d7de875e28038b33686fb76815e02b21317ad5fa087431b6676c1 2026.11.13"
   "80525353d118148eca1cdd2677ae518f41e8221480866c0a9c7ecbe8eddc720f 2026.11.13"
   "3d4515bae3c3164061f6cab069939a75afc9ffc3ee40a33b2e462b793b91a475 2026.11.13"
+  "500a8f12033d62e8d57ec5b8a3460e7153366bb658dd5417917b851c34bf69c6 2026.11.13"
+  "8fe618b60600fac13c16683da5ba6ad6d20b3063dae79f7de6ed1a9286bda2b6 2026.11.13"
+  "35557dd58c8e892ede9b173c0da6898d90f1fd41a7b6d58738eb8e33603f2b51 2026.11.13"
   "38414a346e21e5668f59f460acf0dfe635a12f10a184832fd32f7f41e4a28c54 2026.12.1"
+  "8a45cae5d27aeaf3d5861083d1953329f8b60e40d643d78959bb659af4d52fb8 2026.12.1"
+  "065ea3ef33727e056f2fcf53a1e2a41c5669921bc22e09c0d1a88bd722bc9f3b 2026.12.1"
+  "fc304403e84a32ee49daea47e97fc02aec5b4b8c7804c705e979d642a324f1f7 2026.12.1"
 )
 # END GENERATED KNOWN_PATCHED
 # BEGIN GENERATED KNOWN_CHANNEL_PATCHED
 # previous patched channel_*.mjs sha -> "version"; lets the installer rebuild it from .channel.backup-*.mjs
 KNOWN_CHANNEL_PATCHED=(
+  "c8ca508eae3cfd0a93e73014d9039362b43a5db9e5fd6a52e1585fa61b71ac74 2026.11.13"
   "e1bbaba0d5a5fb3c05968e0553f3bd421064a7d462474caf831fa5db6b6db204 2026.11.13"
+  "cf05375d661e33c62169767532e40d3063b2595cbc1e5aea438d23c7a775cb37 2026.11.13"
+  "43c110cd819fef007f13f73ff0964d62d45762849f937b1ced6050b5a6f7c382 2026.12.1"
   "65722611154b7940004e315b57d3aa49380cc2c7e92b5c85191308a3930d1e61 2026.12.1"
+  "5192b517894dc886a481e1cd08821623e08d62facd4cb9bd79d45673e51305f5 2026.12.1"
 )
 # END GENERATED KNOWN_CHANNEL_PATCHED
 
@@ -106,35 +116,72 @@ is_pristine_sha() {
   return 1
 }
 
-# find_pristine_backup <pristine_sha> -> echo the newest matching .monitor.backup-*.mjs
+# backups_newest_first <dir> <prefix>: fill the global BK array with the matching
+# backup files, newest first.
+#
+# Ordering is by *name*, never by mtime: the names embed a UTC timestamp, while
+# the backups are created with `cp -p`, which preserves the source mtime and
+# would make an old backup look new (or a fresh one look old). The glob is used
+# instead of `ls` so paths containing spaces stay in one piece.
+BK=()
+backups_newest_first() {
+  local dir="$1" prefix="$2" b n i
+  BK=()
+  for b in "$dir"/"$prefix"*.mjs; do
+    [ -e "$b" ] || continue
+    n=${#BK[@]}
+    BK[$n]="$b"
+  done
+  # the glob expands in ascending name order; reverse it in place.
+  n=${#BK[@]}
+  i=0
+  while [ "$i" -lt $((n / 2)) ]; do
+    b="${BK[$i]}"
+    BK[$i]="${BK[$((n - 1 - i))]}"
+    BK[$((n - 1 - i))]="$b"
+    i=$((i + 1))
+  done
+}
+
+# find_pristine_backup <pristine_sha> <dir> -> echo the newest matching .monitor.backup-*.mjs
 find_pristine_backup() {
-  local want="$1" dir="$2" b
-  for b in $(ls -1 "$dir"/.monitor.backup-*.mjs 2>/dev/null | sort -r || true); do
-    if [ "$(sum "$b")" = "$want" ]; then echo "$b"; return 0; fi
+  local want="$1" dir="$2" b sha
+  backups_newest_first "$dir" ".monitor.backup-"
+  if [ ${#BK[@]} -eq 0 ]; then return 1; fi
+  for b in "${BK[@]}"; do
+    sha="$(sum "$b")" || continue
+    if [ "$sha" = "$want" ]; then echo "$b"; return 0; fi
   done
   return 1
 }
 
-# prune_backups <dir>: keep the newest $KEEP_BACKUPS copies, but never delete the
-# last pristine copy (it is the rollback/upgrade source for this target).
+# prune_backups <dir> [target_pristine_sha]: keep the newest $KEEP_BACKUPS copies,
+# never delete the newest pristine copy of any version, and never delete the
+# newest copy that matches the *target* version's pristine hash (that copy is the
+# rebase source for the very next run, so a cross-version rebase must not eat it).
 prune_backups() {
-  local dir="$1" count=0 kept_pristine=0 b sha
-  local all
-  all="$(ls -1 "$dir"/.monitor.backup-*.mjs 2>/dev/null | sort -r || true)"
-  [ -n "$all" ] || return 0
-  for b in $all; do
+  local dir="$1" want_target="$2" count=0 kept_pristine=0 kept_target=0 b sha
+  backups_newest_first "$dir" ".monitor.backup-"
+  if [ ${#BK[@]} -eq 0 ]; then return 0; fi
+  for b in "${BK[@]}"; do
     count=$((count + 1))
+    sha="$(sum "$b")" || continue
     if [ "$count" -le "$KEEP_BACKUPS" ]; then
-      if is_pristine_sha "$(sum "$b")"; then kept_pristine=1; fi
+      if is_pristine_sha "$sha"; then kept_pristine=1; fi
+      if [ -n "$want_target" ] && [ "$sha" = "$want_target" ]; then kept_target=1; fi
       continue
     fi
-    sha="$(sum "$b")"
+    if [ -n "$want_target" ] && [ "$sha" = "$want_target" ] && [ "$kept_target" -eq 0 ]; then
+      kept_target=1
+      continue
+    fi
     if [ "$kept_pristine" -eq 0 ] && is_pristine_sha "$sha"; then
       kept_pristine=1
       continue
     fi
-    rm -f "$b" && echo "pruned backup: $b"
+    if rm -f "$b"; then echo "pruned backup: $b"; fi
   done
+  return 0
 }
 
 # ---- optional second target: the outbound channel bundle -------------------
@@ -166,15 +213,53 @@ known_channel_patched() {
 
 # channel_pristine_backup <dir> <pristine_sha> -> newest matching .channel.backup-*.mjs
 channel_pristine_backup() {
-  local dir="$1" want="$2" b
-  for b in $(ls -1t "$dir"/.channel.backup-*.mjs 2>/dev/null || true); do
-    if [ "$(sum "$b")" = "$want" ]; then echo "$b"; return 0; fi
+  local dir="$1" want="$2" b sha
+  backups_newest_first "$dir" ".channel.backup-"
+  if [ ${#BK[@]} -eq 0 ]; then return 1; fi
+  for b in "${BK[@]}"; do
+    sha="$(sum "$b")" || continue
+    if [ "$sha" = "$want" ]; then echo "$b"; return 0; fi
   done
   return 1
 }
 
+# prune_channel_backups <dir> <c_pristine>: keep the newest $KEEP_BACKUPS copies by
+# name and never delete a copy whose sha256 equals the target version's pristine
+# channel hash (that copy is the only rebase source left on the host).
+prune_channel_backups() {
+  local dir="$1" want="$2" count=0 b sha
+  backups_newest_first "$dir" ".channel.backup-"
+  if [ ${#BK[@]} -eq 0 ]; then return 0; fi
+  for b in "${BK[@]}"; do
+    count=$((count + 1))
+    sha="$(sum "$b")" || continue
+    if [ "$count" -le "$KEEP_BACKUPS" ]; then continue; fi
+    if [ "$sha" = "$want" ]; then continue; fi
+    if rm -f "$b"; then echo "pruned channel backup: $b"; fi
+  done
+  return 0
+}
+
+# channel_restore <file> <backup> <expected_sha>: make sure the live channel bundle
+# still carries the bytes it had before this run; if not, put the backup back.
+channel_restore() {
+  local file="$1" bak="$2" want="$3" now
+  now="$(sum "$file" 2>/dev/null || true)"
+  if [ "$now" = "$want" ]; then
+    echo "channel bundle unchanged (backup: $bak)."
+    return 0
+  fi
+  echo "restoring the channel bundle from $(basename "$bak")" >&2
+  if ! cp -p "$bak" "$file"; then
+    echo "error: could not restore $file from $bak" >&2
+    return 1
+  fi
+  echo "channel bundle restored from $bak." >&2
+  return 0
+}
+
 channel_phase() {
-  local ver="$1" row c_pristine c_patched c_patch_sha c_patch file state s dir ctmp cbak cnew b
+  local ver="$1" row c_pristine c_patched c_patch_sha c_patch file f s dir src from cbak ctmp cnew
   [ -n "$ver" ] || return 0
   row="$(channel_row "$ver")" || return 0
   read -r c_pristine c_patched c_patch_sha c_patch <<<"$row"
@@ -182,79 +267,125 @@ channel_phase() {
     echo "channel=none version=$ver"
     return 0
   fi
-  file="$(ls -1 "$(dirname "$TARGET")"/channel-*.mjs 2>/dev/null | head -1 || true)"
+  # Pick the real channel chunk next to the monitor target. Review copies
+  # (channel.original.mjs / channel.patched.mjs, staged by CI or a release
+  # checkout) are skipped so they can never be mistaken for the live bundle.
+  file=""
+  for f in "$(dirname "$TARGET")"/channel-*.mjs; do
+    [ -e "$f" ] || continue
+    case "$(basename "$f")" in
+      channel.original.mjs|channel.patched.mjs) continue ;;
+    esac
+    file="$f"
+    break
+  done
   if [ -z "$file" ] || [ ! -f "$file" ]; then
     echo "channel=missing version=$ver (no channel-*.mjs next to the target)"
-    return 0
+    if [ "$MODE" = "check" ] || [ "$MODE" = "dryrun" ]; then return 0; fi
+    echo "error: build $ver needs a channel patch but no channel-*.mjs was found next to $TARGET." >&2
+    echo "  reinstall @openclaw/feishu $ver (it restores dist/ as pristine), then re-run this installer." >&2
+    return 1
   fi
   dir="$(dirname "$file")"
-  s="$(sum "$file")"
+  s="$(sum "$file")" || return 1
   if [ "$s" = "$c_patched" ]; then
     echo "channel=patched version=$ver target=$file"
     return 0
   fi
-  if [ "$s" != "$c_pristine" ] && known_channel_patched "$s" "$ver"; then
-    src="$(channel_pristine_backup "$dir" "$c_pristine" || true)"
-    if [ -z "$src" ]; then
-      echo "channel=patched version=$ver outdated=true pristine_backup=missing target=$file"
+  src=""
+  if [ "$s" != "$c_pristine" ]; then
+    if known_channel_patched "$s" "$ver"; then
+      src="$(channel_pristine_backup "$dir" "$c_pristine" || true)"
+      if [ -z "$src" ]; then
+        echo "channel=patched version=$ver outdated=true pristine_backup=missing target=$file"
+        if [ "$MODE" = "check" ] || [ "$MODE" = "dryrun" ]; then return 0; fi
+        echo "error: $file carries an older channel patch and no pristine copy is left in $dir." >&2
+        echo "  reinstall @openclaw/feishu $ver (it restores dist/ as pristine), then re-run this installer." >&2
+        return 1
+      fi
+      if [ "$MODE" = "check" ]; then
+        echo "channel=patched version=$ver outdated=true pristine_backup=$src target=$file"
+        return 0
+      fi
+      if [ "$MODE" = "dryrun" ]; then
+        echo "would upgrade channel (rebase) version=$ver from=$src patch=$c_patch"
+        return 0
+      fi
+      echo "restoring pristine channel $ver from $(basename "$src")"
+    else
+      echo "channel=unknown version=$ver sha256=$s expected_pristine=$c_pristine" >&2
       if [ "$MODE" = "check" ] || [ "$MODE" = "dryrun" ]; then return 0; fi
-      echo "error: $file carries an older channel patch and no pristine copy is left in $dir." >&2
-      echo "  reinstall @openclaw/feishu $ver (it restores dist/ as pristine), then re-run this installer." >&2
+      echo "error: the channel bundle is not a supported $ver build; monitor patch left unchanged." >&2
       return 1
     fi
+  else
     if [ "$MODE" = "check" ]; then
-      echo "channel=patched version=$ver outdated=true pristine_backup=$src target=$file"
+      echo "channel=pristine version=$ver target=$file"
       return 0
     fi
     if [ "$MODE" = "dryrun" ]; then
-      echo "would upgrade channel (rebase) version=$ver from=$src patch=$c_patch"
+      echo "would patch channel=pristine version=$ver target=$file patch=$c_patch"
       return 0
     fi
-    echo "restoring pristine channel $ver from $(basename "$src")"
-    cp -p "$src" "$file" || return 1
-    s="$(sum "$file")"
   fi
-  if [ "$s" != "$c_pristine" ]; then
-    echo "channel=unknown version=$ver sha256=$s expected_pristine=$c_pristine" >&2
-    if [ "$MODE" = "check" ] || [ "$MODE" = "dryrun" ]; then return 0; fi
-    echo "error: the channel bundle is not a supported $ver build; monitor patch left unchanged." >&2
+
+  # ---- apply mode -----------------------------------------------------------
+  # The live bundle is never written before the new bytes are verified: the new
+  # file is built in a temp file and only `mv`-ed over the live one at the very
+  # end. The current file is backed up FIRST so any failure can be undone.
+  if [ ! -f "$c_patch" ]; then
+    echo "error: channel patch file missing: $c_patch" >&2
     return 1
   fi
-  if [ "$MODE" = "check" ]; then
-    echo "channel=pristine version=$ver target=$file"
-    return 0
-  fi
-  if [ "$MODE" = "dryrun" ]; then
-    echo "would patch channel=pristine version=$ver target=$file patch=$c_patch"
-    return 0
-  fi
-  [ -f "$c_patch" ] || { echo "error: channel patch file missing: $c_patch" >&2; return 1; }
   if [ "$(sum "$c_patch")" != "$c_patch_sha" ]; then
     echo "error: channel patch hash mismatch (expected $c_patch_sha)" >&2
     return 1
   fi
-  cbak="$dir/.channel.backup-$(date -u +%Y%m%dT%H%M%SZ).mjs"
-  cp -p "$file" "$cbak" || return 1
-  echo "channel backup: $cbak"
-  ctmp="$(mktemp "$dir/.channel.patch.XXXXXX")" || return 1
-  cp -p "$file" "$ctmp"
-  if ! patch -p0 "$ctmp" < "$c_patch"; then
-    rm -f "$ctmp" "$ctmp.rej" "$ctmp.orig"
-    echo "error: channel patch failed; channel bundle unchanged (backup: $cbak)." >&2
+  cbak="$dir/.channel.backup-$(date -u +%Y%m%dT%H%M%SZ)-$$.mjs"
+  if ! cp -p "$file" "$cbak"; then
+    echo "error: could not back up the channel bundle: $file" >&2
     return 1
   fi
-  cnew="$(sum "$ctmp")"
+  echo "channel backup: $cbak"
+  ctmp="$(mktemp "$dir/.channel.patch.XXXXXX")" || {
+    echo "error: could not create a temp file in $dir" >&2
+    return 1
+  }
+  from="$file"
+  if [ -n "$src" ]; then from="$src"; fi
+  if ! cp -p "$from" "$ctmp"; then
+    rm -f "$ctmp"
+    echo "error: could not stage the channel bundle in $ctmp" >&2
+    channel_restore "$file" "$cbak" "$s" || return 1
+    return 1
+  fi
+  if ! patch -f -p0 "$ctmp" < "$c_patch"; then
+    rm -f "$ctmp" "$ctmp.rej" "$ctmp.orig"
+    echo "error: channel patch failed; the live bundle was not modified." >&2
+    channel_restore "$file" "$cbak" "$s" || return 1
+    return 1
+  fi
+  if ! cnew="$(sum "$ctmp")"; then
+    rm -f "$ctmp"
+    echo "error: could not hash the staged channel bundle." >&2
+    channel_restore "$file" "$cbak" "$s" || return 1
+    return 1
+  fi
   if [ "$cnew" != "$c_patched" ]; then
     rm -f "$ctmp" "$ctmp.rej" "$ctmp.orig"
-    echo "error: post-patch channel hash mismatch; channel bundle unchanged (backup: $cbak)." >&2
+    echo "error: post-patch channel hash mismatch (got $cnew, expected $c_patched); the live bundle was not modified." >&2
+    channel_restore "$file" "$cbak" "$s" || return 1
     return 1
   fi
-  mv -f "$ctmp" "$file" || { rm -f "$ctmp"; return 1; }
+  if ! mv -f "$ctmp" "$file"; then
+    rm -f "$ctmp"
+    echo "error: could not replace the channel bundle: $file" >&2
+    channel_restore "$file" "$cbak" "$s" || return 1
+    return 1
+  fi
   echo "channel patched OK: $file"
   echo "channel sha256: $cnew"
-  for b in $(ls -1t "$dir"/.channel.backup-*.mjs 2>/dev/null | tail -n +4 || true); do
-    rm -f "$b" && echo "pruned channel backup: $b"
-  done
+  prune_channel_backups "$dir" "$c_pristine"
   return 0
 }
 
@@ -299,10 +430,69 @@ if [ ${#KNOWN_PATCHED[@]} -gt 0 ]; then
   done
 fi
 
+DIR="$(dirname "$TARGET")"
+LOCK="$DIR/.monitor-install.lock"
+TMP=""
+
+# acquire_lock: mkdir-based lock. A lock directory that exists but has no pid/at
+# file yet is a *starting* install, not a stale one: it is only reclaimed when it
+# is also older than the staleness window (directory mtime), which closes the
+# TOCTOU window between `mkdir` and writing pid/at.
+acquire_lock() {
+  if mkdir "$LOCK" 2>/dev/null; then
+    echo "$$" > "$LOCK/pid" 2>/dev/null || true
+    date +%s > "$LOCK/at" 2>/dev/null || true
+    return 0
+  fi
+  local owner age now stale_dir
+  owner="$(cat "$LOCK/pid" 2>/dev/null || true)"
+  age="$(cat "$LOCK/at" 2>/dev/null || true)"
+  now="$(date +%s)"
+  if [ -n "$owner" ] && kill -0 "$owner" 2>/dev/null; then
+    die "another install is in progress (pid $owner, lock: $LOCK)"
+  fi
+  if [ -z "$owner" ] && [ -z "$age" ]; then
+    stale_dir="$(find "$LOCK" -maxdepth 0 -mmin +15 2>/dev/null || true)"
+    if [ -z "$stale_dir" ]; then
+      die "another install is starting (lock: $LOCK); retry in a moment"
+    fi
+  fi
+  if [ -n "$age" ] && [ $((now - age)) -lt "$LOCK_STALE_SECONDS" ]; then
+    die "another install is in progress (lock: $LOCK); remove it if no install is running"
+  fi
+  if [ -n "$age" ]; then
+    echo "removing stale install lock (pid ${owner:-unknown}, age $((now - age))s)" >&2
+  else
+    echo "removing stale install lock (pid ${owner:-unknown})" >&2
+  fi
+  rm -rf "$LOCK"
+  mkdir "$LOCK" 2>/dev/null || die "could not acquire install lock: $LOCK"
+  echo "$$" > "$LOCK/pid" 2>/dev/null || true
+  date +%s > "$LOCK/at" 2>/dev/null || true
+}
+
+cleanup() {
+  if [ -n "$TMP" ]; then
+    rm -f "$TMP" "$TMP.rej" "$TMP.orig"
+  fi
+  rm -rf "$LOCK" 2>/dev/null || true
+}
+
 if [ -n "$PATCHED_VERSION" ]; then
   if [ "$MODE" = "check" ]; then echo "status=patched version=$PATCHED_VERSION target=$TARGET"; fi
   echo "already patched (plugin build $PATCHED_VERSION; $TARGET)"
+  if [ "$MODE" = "check" ] || [ "$MODE" = "dryrun" ]; then
+    # side-effect free: no lock, no trap, no restart hint
+    channel_phase "$PATCHED_VERSION" || true
+    exit 0
+  fi
+  # Apply mode really patches the channel bundle, so it needs the same
+  # lock/trap protection and the same restart hint as the main path: a channel
+  # patch that is not followed by a gateway restart does not take effect.
+  acquire_lock
+  trap cleanup EXIT
   channel_phase "$PATCHED_VERSION" || exit 4
+  echo "Restart the gateway for the change to take effect."
   exit 0
 fi
 
@@ -393,47 +583,11 @@ if [ "$ACTION" = "rebase" ] && [ -z "$PRISTINE_BACKUP" ]; then
   exit 3
 fi
 
-DIR="$(dirname "$TARGET")"
-LOCK="$DIR/.monitor-install.lock"
-acquire_lock() {
-  if mkdir "$LOCK" 2>/dev/null; then
-    echo "$$" > "$LOCK/pid" 2>/dev/null || true
-    date +%s > "$LOCK/at" 2>/dev/null || true
-    return 0
-  fi
-  local owner age now
-  owner="$(cat "$LOCK/pid" 2>/dev/null || true)"
-  age="$(cat "$LOCK/at" 2>/dev/null || true)"
-  now="$(date +%s)"
-  if [ -n "$owner" ] && kill -0 "$owner" 2>/dev/null; then
-    die "another install is in progress (pid $owner, lock: $LOCK)"
-  fi
-  if [ -n "$age" ] && [ $((now - age)) -lt "$LOCK_STALE_SECONDS" ]; then
-    die "another install is in progress (lock: $LOCK); remove it if no install is running"
-  fi
-  if [ -n "$age" ]; then
-    echo "removing stale install lock (pid ${owner:-unknown}, age $((now - age))s)" >&2
-  else
-    echo "removing stale install lock (pid ${owner:-unknown})" >&2
-  fi
-  rm -rf "$LOCK"
-  mkdir "$LOCK" 2>/dev/null || die "could not acquire install lock: $LOCK"
-  echo "$$" > "$LOCK/pid" 2>/dev/null || true
-  date +%s > "$LOCK/at" 2>/dev/null || true
-}
 acquire_lock
-
-TMP=""
-cleanup() {
-  if [ -n "$TMP" ]; then
-    rm -f "$TMP" "$TMP.rej" "$TMP.orig"
-  fi
-  rm -rf "$LOCK" 2>/dev/null || true
-}
 trap cleanup EXIT
 
-BAK="$DIR/.monitor.backup-$(date -u +%Y%m%dT%H%M%SZ).mjs"
-cp -p "$TARGET" "$BAK"
+BAK="$DIR/.monitor.backup-$(date -u +%Y%m%dT%H%M%SZ)-$$.mjs"
+if ! cp -p "$TARGET" "$BAK"; then die "could not back up target: $TARGET"; fi
 echo "backup: $BAK"
 SOURCE="$TARGET"
 if [ "$ACTION" = "rebase" ]; then
@@ -442,15 +596,19 @@ if [ "$ACTION" = "rebase" ]; then
 fi
 echo "applying $ACTION for plugin build $VER"
 
-TMP="$(mktemp "$DIR/.monitor.patch.XXXXXX")"
-cp -p "$SOURCE" "$TMP"
-if ! patch -p0 "$TMP" < "$PATCH"; then
+TMP="$(mktemp "$DIR/.monitor.patch.XXXXXX")" || die "could not create a temp file in $DIR"
+if ! cp -p "$SOURCE" "$TMP"; then
+  rm -f "$TMP"
+  TMP=""
+  die "could not stage $SOURCE (target unchanged, backup: $BAK)"
+fi
+if ! patch -f -p0 "$TMP" < "$PATCH"; then
   rm -f "$TMP" "$TMP.rej" "$TMP.orig"
   TMP=""
   echo "error: patch failed; target unchanged (backup: $BAK)." >&2
   exit 1
 fi
-NEW="$(sum "$TMP")"
+NEW="$(sum "$TMP")" || { rm -f "$TMP"; TMP=""; die "could not hash the staged bundle (target unchanged, backup: $BAK)"; }
 if [ "$NEW" != "$EXPECTED_PATCHED" ]; then
   rm -f "$TMP" "$TMP.rej" "$TMP.orig"
   TMP=""
@@ -461,7 +619,13 @@ if ! mv -f "$TMP" "$TARGET"; then
   die "could not replace target: $TARGET (backup: $BAK)"
 fi
 TMP=""
-prune_backups "$DIR"
+# keep the pristine copy of THIS version: it is the rebase source of the next run.
+TARGET_PRISTINE=""
+for v in "${VERSIONS[@]}"; do
+  read -r cv cv_pristine cv_patched cv_patch_sha cv_patch cv_c1 cv_c2 cv_c3 cv_c4 <<<"$v"
+  if [ "$cv" = "$VER" ]; then TARGET_PRISTINE="$cv_pristine"; fi
+done
+prune_backups "$DIR" "$TARGET_PRISTINE"
 echo "patched OK: $TARGET"
 echo "sha256: $NEW"
 channel_phase "$VER" || exit 4

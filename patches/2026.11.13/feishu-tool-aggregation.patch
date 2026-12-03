@@ -55,7 +55,7 @@
  async function getToken(creds) {
  	const key = `${creds.domain ?? "feishu"}|${creds.appId}`;
  	const cached = tokenCache.get(key);
-@@ -1012,22 +1043,382 @@
+@@ -1012,22 +1043,445 @@
  	return clean.length <= max ? clean : sliceUtf16Safe(clean, 0, max - 3) + "...";
  }
  function shouldPushStreamingUpdate(previousText, nextText) {
@@ -79,6 +79,7 @@
 +const CARD_CONTENT_WRITE_MAX_FAILURES = 3;
 +/** v4.1: a frozen content element gets one single-attempt probe write after this cooldown; a successful probe re-enables writes. */
 +const CARD_CONTENT_WRITE_COOLDOWN_MS = 15e3;
++const CARD_CONTENT_REPLACE_COOLDOWN_MS = 15e3;
 +const CARD_IDLE_HOLD_MS = 8e3;
 +const CARD_IDLE_HOLD_MAX_RENEWALS = 2;
 +/**
@@ -149,7 +150,7 @@
 +const TOOL_DETAIL_PROGRESS_MAX_CHARS = 32;
 +const COMMENTARY_STATUS_MAX_CHARS = 80;
 +const PATH_LIKE_TOOL_LABELS = /* @__PURE__ */ new Set(["read", "write", "edit", "apply_patch", "patch", "ls", "image", "view_image", "glob"]);
-+const TOOL_DETAIL_SECRET_WORDS = "password|passwd|pwd|pass|secret|token|api[_-]?key|access[_-]?key|access[_-]?id|secret[_-]?key|client[_-]?secret|refresh[_-]?token|private[_-]?key|auth[_-]?token|signature|cookie|credential|密码|口令|令牌|密钥";
++const TOOL_DETAIL_SECRET_WORDS = "password|passwd|pwd|pass|secret|token|api[_-]?key|access[_-]?key|access[_-]?id|secret[_-]?key|client[_-]?secret|refresh[_-]?token|private[_-]?key|auth[_-]?token|signature|cookie|credential|key|auth|密码|口令|令牌|密钥";
 +/**
 + * Each rule keeps its label/flag and redacts only the value (audit 5.8):
 + * 1. Authorization headers with any scheme, not just bearer.
@@ -163,10 +164,14 @@
 + */
 +const TOOL_DETAIL_SECRET_RULES = [
 +	[/\b(authorization|proxy-authorization|bearer)(\s*[:=]?\s*(?:bearer|basic|token|digest)?\s*)([^\s,;"']+)/gi, "$1$2***"],
-+	[new RegExp(`([^\\s"'=:,]{0,40}(?:${TOOL_DETAIL_SECRET_WORDS})[^\\s"'=:,]{0,40})(\\s*["']?\\s*[:=：]\\s*)("[^"]*"|'[^']*'|[^\\s"'&,;]{3,})`, "gi"), "$1$2***"],
++	[new RegExp(`([^\\s"'=:,]{0,40}(?:${TOOL_DETAIL_SECRET_WORDS})[^\\s"'=:,]{0,40})(\\s*["']?\\s*(?:[:=：]|is|are|was|为|是)\\s*)("[^"]*"|'[^']*'|[^\\s"'&,;]{3,})`, "gi"), "$1$2***"],
 +	[new RegExp(`((?:^|\\s)--?[A-Za-z0-9_-]{0,40}(?:${TOOL_DETAIL_SECRET_WORDS}))(\\s*[:=]\\s*|\\s+)("[^"]*"|'[^']*'|[^\\s]+)`, "gi"), "$1$2***"],
++	[/(^|\s)(-{1,2}(?:u|user|username))(\s+)(\S+:\S+)/g, "$1$2$3***"],
++	[/(^|\s)(-(?:p|u|w))([^\s-]{3,})/g, "$1$2***"],
++	[/(^|\s)(-(?:p|u|w))(\s+)([^\s-]\S*)/g, "$1$2$3***"],
 +	[/\b(sk|pk|ghp|ghs|gho|github_pat|glpat|xox[baprs]|AIza|dop_v1|npm)([-_])([A-Za-z0-9._\-\/+=]{6,})/gi, "$1$2***"],
-+	[/\b(AKIA|ASIA)([A-Z0-9]{16})(?![A-Z0-9])/g, "$1***"]
++	[/\b(AKIA|ASIA)([A-Z0-9]{16})(?![A-Z0-9])/g, "$1***"],
++	[/\b([A-Za-z0-9._-]{1,40}):([^\s@/:]{1,40})@([A-Za-z0-9.-]{1,60})/g, "$1:***@$3"]
 +];
 +const TOOL_SUMMARY_MAX_CHARS = 400;
 +const TOOL_NARRATION_TEXT_PREFIX = "\u{1F4AC} ";
@@ -255,6 +260,7 @@
 +	if (text.startsWith(TOOL_NARRATION_TEXT_PREFIX)) return void 0;
 +	return text;
 +};
++const stripToolDetailBackticks = (text) => String(text ?? "").replace(/^`+|`+$/g, "").trim();
 +const parseCollapsibleToolSummary = (payload, info) => {
 +	const text = getToolSummaryText(payload, info);
 +	if (!text) return void 0;
@@ -262,7 +268,7 @@
 +	if (!match || !/^\p{Extended_Pictographic}/u.test(match[1])) return void 0;
 +	const normalized = normalizeToolLabel(match[2].split(":", 1)[0].trim());
 +	if (!normalized || normalized.length > 80) return void 0;
-+	const detail = match[2].includes(":") ? sanitizeToolDetail(match[2].slice(match[2].indexOf(":") + 1).trim()) : "";
++	const detail = match[2].includes(":") ? stripToolDetailBackticks(sanitizeToolDetail(match[2].slice(match[2].indexOf(":") + 1).trim())) : "";
 +	const icon = match[1] === "\u{1F6E0}\uFE0F" ? resolveToolIcon(normalized) : match[1];
 +	return {
 +		key: `${icon}\u0000${normalized}\u0000${detail.toLowerCase()}`,
@@ -275,7 +281,7 @@
 +	const text = getToolSummaryText(payload, info);
 +	if (!text) return void 0;
 +	const colon = text.indexOf(":");
-+	const labelText = colon > 0 ? text.slice(0, colon) : text;
++	const labelText = stripToolDetailBackticks(colon > 0 ? text.slice(0, colon) : text);
 +	const normalized = normalizeToolLabel(labelText);
 +	// v4.3: a verified kind=tool summary whose label is not on the bare list is
 +	// still a tool row — title-shaped unknown labels join the panel (or are
@@ -284,11 +290,30 @@
 +	// v4.7: real tool ids are lower-case (`tool_search`, `dispatch_action`), so the
 +	// bare list also admits a single lower-case tool-id token; prose never matches.
 +	if (!BARE_TOOL_LABELS.has(normalized) && !/^[A-Z][A-Za-z0-9_.-]*(?: [A-Za-z0-9_.-]+){0,3}$/.test(labelText) && !/^[a-z][a-z0-9_-]{2,31}$/.test(labelText)) return void 0;
-+	const detail = colon > 0 ? sanitizeToolDetail(text.slice(colon + 1).trim()) : "";
++	const detail = colon > 0 ? stripToolDetailBackticks(sanitizeToolDetail(text.slice(colon + 1).trim())) : "";
 +	return {
 +		key: `${resolveToolIcon(normalized)}\u0000${normalized}\u0000${detail.toLowerCase()}`,
 +		icon: resolveToolIcon(normalized),
 +		label: normalized,
++		detail
++	};
++};
++/**
++ * v5.3: a verified `kind: "tool"` summary that matches none of the known shapes (for example a
++ * bare command wrapped in backticks, `` `ls -la` ``) is still a tool row. It used to fall through
++ * to the reply path and become a standalone bubble next to the card.
++ */
++const parseGenericToolSummary = (payload, info) => {
++	const text = getToolSummaryText(payload, info);
++	if (!text) return void 0;
++	const bare = stripToolDetailBackticks(text);
++	if (!bare) return void 0;
++	const label = normalizeToolLabel((bare.split(/\s+/, 1)[0] ?? "").replace(/:$/, "")) || "tool";
++	const detail = sanitizeToolDetail(bare);
++	return {
++		key: `${resolveToolIcon(label)}\u0000${label}\u0000${detail.toLowerCase()}`,
++		icon: resolveToolIcon(label),
++		label,
 +		detail
 +	};
 +};
@@ -365,56 +390,93 @@
 +	}
 +	return marker;
 +};
-+// ---- v5.2 unified outbound-notice gate -------------------------------------
-+// Every non-answer text the channel sends (yield acknowledgment, follow-up tool
-+// progress, memory notices, cron/announce, message-tool sends) is routed here
-+// instead of becoming its own message. The card bundle owns the cards, the channel
-+// bundle asks this bus; the object is shared through globalThis so the two
-+// patched bundles need no build-time coupling.
-+const FEISHU_NOTICE_BUS_KEY = "__feishuNoticeBusV1";
++// ---- v5.3 unified outbound-notice bus -------------------------------------
++// Non-answer text the channel sends on a lane the caller marked as a notice lane
++// (follow-up tool progress, cron/announce, message-tool sends) is folded into the
++// turn's card instead of becoming its own message. Answers, media captions, TTS
++// supplement text and anything with an explicit reply anchor are never folded.
++// The card bundle owns the cards, the channel bundle asks this bus; the object is
++// shared through globalThis so the two patched bundles need no build-time coupling.
++// v5.3: protocol version 2 — the channel passes {to, text, accountId, lane} and the
++// bus only answers for lane "progress"/"notice"; a v5.2 channel (no lane) gets null.
++const FEISHU_NOTICE_BUS_KEY = "__feishuNoticeBusV2";
 +const FEISHU_NOTICE_MAX_CHARS = 800;
 +const FEISHU_NOTICE_MAX_AGE_MS = 15 * 60 * 1000;
 +const FEISHU_NOTICE_MAX_LINES = 4;
++/** `chat:oc_x` / `feishu:oc_x` / `oc_x` / `user:ou_x` all collapse to the bare id. */
++const normalizeFeishuNoticeTarget = (value) => String(value ?? "").trim().replace(/^(?:feishu|lark):/i, "").replace(/^(?:chat|user|group|dm|open_id|channel):/i, "").toLowerCase();
++const feishuNoticeKey = (accountId, value) => {
++	const target = normalizeFeishuNoticeTarget(value);
++	// An unnamed account and the explicit "default" account are the same lane.
++	const account = String(accountId ?? "").trim();
++	return target ? `${account === "default" ? "" : account}|${target}` : "";
++};
++/** v5.3: a notice is plain text — redact credentials, escape HTML-ish markup, cap the length. */
++const sanitizeFeishuNoticeText = (text) => {
++	const clean = String(text ?? "").trim();
++	if (!clean) return "";
++	return truncateDisplayText(escapeCardHtml(redactSecrets(clean)), FEISHU_NOTICE_MAX_CHARS);
++};
 +function createFeishuNoticeBus() {
 +	const cards = new Map();
 +	const trim = () => {
 +		while (cards.size > 32) {
-+			const oldest = cards.keys().next().value;
-+			cards.delete(oldest);
++			let oldestKey;
++			let oldestAt = Infinity;
++			for (const [key, entry] of cards) if (entry.updatedAt < oldestAt) {
++				oldestAt = entry.updatedAt;
++				oldestKey = key;
++			}
++			if (oldestKey === void 0) break;
++			cards.delete(oldestKey);
 +		}
 +	};
++	const touch = (key, session) => {
++		cards.delete(key);
++		cards.set(key, { session, updatedAt: Date.now() });
++	};
 +	return {
-+		version: 1,
-+		register(key, session) {
-+			if (!key || !session) return;
-+			cards.set(key, { session, updatedAt: Date.now() });
++		version: 2,
++		register(targets, session, accountId) {
++			if (!session) return;
++			for (const raw of Array.isArray(targets) ? targets : [targets]) {
++				const key = feishuNoticeKey(accountId, raw);
++				if (key) touch(key, session);
++			}
 +			trim();
 +		},
-+		async gate({ to, text }) {
++		async gate({ to, text, accountId, lane }) {
++			if (lane !== "progress" && lane !== "notice") return null;
 +			if (typeof to !== "string" || typeof text !== "string") return null;
 +			const clean = text.trim();
 +			if (!clean || clean.length > FEISHU_NOTICE_MAX_CHARS) return null;
 +			if (/^https?:\/\/\S+$/iu.test(clean)) return null;
-+			const entry = cards.get(to);
++			const key = feishuNoticeKey(accountId, to);
++			if (!key) return null;
++			const entry = cards.get(key);
 +			if (!entry) return null;
-+			if (Date.now() - entry.updatedAt > FEISHU_NOTICE_MAX_AGE_MS) {
-+				cards.delete(to);
++			const now = Date.now();
++			// v5.3: a card that is still streaming never ages out; only a closed card does.
++			if (!entry.session.isActive?.() && now - entry.updatedAt > FEISHU_NOTICE_MAX_AGE_MS) {
++				cards.delete(key);
 +				return null;
 +			}
 +			const ok = await entry.session.appendNotice(clean).catch(() => false);
 +			if (!ok) return null;
-+			entry.updatedAt = Date.now();
-+			return { messageId: entry.session.noticeMessageId(), cardId: entry.session.noticeCardId(), kind: "card-notice" };
++			touch(key, entry.session);
++			return { messageId: entry.session.noticeMessageId(), cardId: entry.session.noticeCardId(), chatId: to, kind: "card-notice" };
 +		}
 +	};
 +}
 +const feishuNoticeBus = globalThis[FEISHU_NOTICE_BUS_KEY] || (globalThis[FEISHU_NOTICE_BUS_KEY] = createFeishuNoticeBus());
++
  var FeishuStreamingSession = class {
 -	constructor(client, creds, log) {
 +	constructor(client, creds, log, onApiCall) {
  		this.state = null;
 +		this.lastState = null;
 +		this.noticeLines = [];
++		this.elementWrites = new Map();
  		this.queue = Promise.resolve();
  		this.closed = false;
 +		this.expired = false;
@@ -423,6 +485,7 @@
 +		this.contentWriteBlocked = false;
 +		this.contentWriteFailures = 0;
 +		this.lastContentWriteFailureAt = 0;
++		this.lastContentReplaceFailureAt = 0;
  		this.lastUpdateTime = 0;
  		this.pendingText = null;
  		this.flushTimer = null;
@@ -441,7 +504,7 @@
  		const auditContext = `feishu.streaming-card.${operation}`;
  		const { response, release } = await fetchWithSsrFGuard({
  			url: `${resolveApiBase(this.creds.domain)}/cardkit/v1/cards${path}`,
-@@ -1056,9 +1447,21 @@
+@@ -1056,9 +1510,25 @@
  			tag: "markdown",
  			content: "",
  			element_id: "content"
@@ -449,6 +512,10 @@
 +			tag: "markdown",
 +			content: "\u200B",
 +			element_id: "progress"
++		}, {
++			tag: "markdown",
++			content: "\u200B",
++			element_id: "notice"
 +		}, {
 +			tag: "hr",
 +			element_id: "divider"
@@ -464,7 +531,7 @@
  			elements.push({
  				tag: "markdown",
  				content: `<font color='grey'>${options.note}</font>`,
-@@ -1110,6 +1513,7 @@
+@@ -1110,11 +1580,13 @@
  			msgType: "interactive"
  		}, "Send card failed");
  		if (sendRes.code !== 0) throw new Error(`Send card failed: ${sendRes.msg}`);
@@ -472,7 +539,13 @@
  		const messageId = sendRes.data?.message_id?.trim();
  		this.state = {
  			cardId,
-@@ -1124,41 +1528,149 @@
+ 			...messageId ? { messageId } : {},
+ 			sequence: 1,
++			sentElements: new Map(),
+ 			currentText: "",
+ 			sentText: "",
+ 			hasNote: Boolean(options?.note)
+@@ -1124,41 +1596,177 @@
  	async putElement(element, operation, action, body, token) {
  		const state = this.state;
  		const put = () => {
@@ -535,8 +608,12 @@
 +		if (!this.state || this.expired) return false;
 +		const probeWrite = this.contentWriteBlocked;
 +		if (probeWrite && Date.now() - this.lastContentWriteFailureAt < CARD_CONTENT_WRITE_COOLDOWN_MS) return false;
++		// v5.3: the replace breaker used to latch for the whole turn, which silently dropped the
++		// typewriter effect after one transient failure. After a cooldown a single replace is
++		// probed again; a successful probe re-enables replaces for the rest of the turn.
++		const probeReplace = this.contentReplaceBlocked && replace && Date.now() - this.lastContentReplaceFailureAt >= CARD_CONTENT_REPLACE_COOLDOWN_MS;
 +		const cardId = this.state.cardId;
-+		const effectiveReplace = replace && !this.contentReplaceBlocked;
++		const effectiveReplace = replace && (!this.contentReplaceBlocked || probeReplace);
 +		const { sent, error } = await this.putElementWithRetry(effectiveReplace ? "content" : "content/content", effectiveReplace ? "replace" : "update", effectiveReplace ? "Replace card content" : "Update card content", (sequence) => ({
 +			...effectiveReplace ? { element: JSON.stringify({
 +				tag: "markdown",
@@ -553,7 +630,14 @@
 +				this.contentWriteBlocked = false;
 +				this.log?.("Card content writes re-enabled after a successful probe");
 +			}
-+			if (effectiveReplace) this.contentReplaceFailures = 0;
++			if (effectiveReplace) {
++				this.contentReplaceFailures = 0;
++				this.lastContentReplaceFailureAt = 0;
++				if (this.contentReplaceBlocked) {
++					this.contentReplaceBlocked = false;
++					this.log?.("Card content replace re-enabled after a successful probe");
++				}
++			}
 +			return true;
 +		}
 +		if (isStreamingClosedError(error)) {
@@ -567,6 +651,7 @@
 +		this.lastContentWriteFailureAt = Date.now();
 +		if (effectiveReplace) {
 +			this.contentReplaceFailures += 1;
++			this.lastContentReplaceFailureAt = Date.now();
 +			if (this.contentReplaceFailures >= CARD_CONTENT_REPLACE_MAX_FAILURES && !this.contentReplaceBlocked) {
 +				this.contentReplaceBlocked = true;
 +				this.log?.("Card content replace disabled after repeated failures; using streaming updates");
@@ -580,31 +665,47 @@
 +	}
 +	async writeElementContent(elementId, text) {
 +		if (!this.state || this.closed || this.expired || typeof text !== "string" || !text.trim()) return false;
-+		const run = this.queue.then(async () => {
-+			if (!this.state || this.closed || this.expired) return false;
-+			// v4.2: live panel rows are cosmetic; one attempt keeps the per-card 10 req/s budget for content.
-+			return this.putElementPayload(elementId, text, "update", 1);
-+		});
-+		this.queue = run.then(() => void 0, () => void 0);
-+		return run;
++		// v5.3: one write per element at a time. A newer text replaces a queued one instead of
++		// adding a request, so a burst of tool events cannot queue one panel PUT per event.
++		const sentElements = this.state.sentElements ?? (this.state.sentElements = new Map());
++		if (sentElements.get(elementId) === text) return true;
++		const inflight = this.elementWrites.get(elementId);
++		if (inflight) {
++			inflight.text = text;
++			return inflight.promise;
++		}
++		const entry = { text, promise: null };
++		this.elementWrites.set(elementId, entry);
++		entry.promise = (async () => {
++			let sent = true;
++			try {
++				for (;;) {
++					const current = entry.text;
++					entry.text = null;
++					const run = this.queue.then(async () => {
++						if (!this.state || this.closed || this.expired) return false;
++						// v4.2: live panel rows are cosmetic; one attempt keeps the per-card 10 req/s budget for content.
++						return this.putElementPayload(elementId, current, "update", 1);
++					});
++					this.queue = run.then(() => void 0, () => void 0);
++					sent = await run;
++					if (sent && this.state?.sentElements) this.state.sentElements.set(elementId, current);
++					if (entry.text === null || entry.text === current) break;
++				}
++			} finally {
++				this.elementWrites.delete(elementId);
++			}
++			return sent;
++		})();
++		return entry.promise;
 +	}
 +	async updateDetails(text) {
 +		if (!this.state || this.closed || this.expired || typeof text !== "string" || !text.trim()) return false;
-+		if (text === this.detailsSentText || text === this.detailsInFlightText) return true;
-+		this.detailsInFlightText = text;
-+		const sent = await this.writeElementContent("detailspanel_body", text);
-+		this.detailsInFlightText = "";
-+		if (sent) this.detailsSentText = text;
-+		return sent;
++		return this.writeElementContent("detailspanel_body", text);
 +	}
 +	async updateProgress(text) {
 +		if (!this.state || this.closed || this.expired || typeof text !== "string" || !text.trim()) return false;
-+		if (text === this.progressSentText || text === this.progressInFlightText) return true;
-+		this.progressInFlightText = text;
-+		const sent = await this.writeElementContent("progress", text);
-+		this.progressInFlightText = "";
-+		if (sent) this.progressSentText = text;
-+		return sent;
++		return this.writeElementContent("progress", text);
 +	}
 +	async putElementPayload(elementId, payload, mode, maxAttempts = CARD_WRITE_RETRY_MAX_ATTEMPTS) {
 +		if (!this.state || this.expired) return false;
@@ -641,7 +742,7 @@
  			return false;
  		}
  	}
-@@ -1185,16 +1697,17 @@
+@@ -1185,16 +1793,17 @@
  			if (!nextText) return;
  			this.pendingText = null;
  			if (nextText === this.state.sentText) return;
@@ -662,7 +763,7 @@
  		const now = Date.now();
  		if (!shouldForceUpdate && now - this.lastUpdateTime < this.updateThrottleMs) {
  			this.schedulePendingFlush();
-@@ -1204,7 +1717,7 @@
+@@ -1204,7 +1813,7 @@
  		await this.flushPendingUpdate();
  	}
  	async updateNoteContent(note) {
@@ -671,27 +772,106 @@
  		const token = await getToken(this.creds);
  		await this.putElement("note/content", "note-update", "Update card note", (sequence) => ({
  			content: `<font color='grey'>${note}</font>`,
-@@ -1212,41 +1725,118 @@
+@@ -1212,41 +1821,202 @@
  			uuid: `n_${this.state.cardId}_${sequence}`
  		}), token).catch((e) => this.log?.(`Note update failed: ${String(e)}`));
  	}
++	/**
++	 * v5.3: notices live in their own `#notice` element, so they never overwrite the tool/wait
++	 * status line or the final "✅ 完成" line. A closed card is reopened, written and closed
++	 * again, so it never stays in streaming mode.
++	 */
 +	async appendNotice(text) {
-+		const clean = typeof text === "string" ? text.trim() : "";
++		const clean = sanitizeFeishuNoticeText(text);
 +		if (!clean) return false;
-+		this.noticeLines = [...this.noticeLines ?? [], clean].slice(-FEISHU_NOTICE_MAX_LINES);
++		// v5.3: a notice that could not be written must not stay in the buffer, otherwise a later
++		// card in the same turn would show a line the user never received.
++		const previousLines = this.noticeLines;
++		this.noticeLines = [...previousLines ?? [], clean].slice(-FEISHU_NOTICE_MAX_LINES);
 +		const line = this.noticeLines.map((item) => `\u{1F4AC} ${item}`).join("\n");
-+		if (this.state && !this.closed && !this.expired) return this.updateProgress(line);
++		const restore = () => {
++			this.noticeLines = previousLines;
++		};
++		if (this.state && !this.closed && !this.expired) {
++			const sent = await this.updateNotice(line).catch(() => false);
++			if (!sent) restore();
++			return sent;
++		}
 +		const saved = this.lastState;
-+		if (!saved || this.expired) return false;
-+		this.state = { ...saved };
++		if (!saved || this.expired) {
++			restore();
++			return false;
++		}
++		this.state = { ...saved, sentElements: new Map() };
 +		this.closed = false;
-+		const ok = await this.updateProgress(line).catch(() => false);
++		const ok = await this.updateNotice(line).catch(() => false);
 +		if (!ok) {
++			restore();
 +			this.state = null;
 +			this.closed = true;
 +			return false;
 +		}
++		await this.recloseAfterReopen();
 +		return true;
++	}
++	async updateNotice(text) {
++		if (!this.state || this.closed || this.expired || typeof text !== "string" || !text.trim()) return false;
++		return this.writeElementContent("notice", text);
++	}
++	/** Close a card that was reopened for a notice (or a late answer) so it stops streaming. */
++	async recloseAfterReopen() {
++		if (!this.state) return false;
++		const closed = await this.updateSettings({
++			streaming_mode: false,
++			summary: { content: truncateSummary(this.state.sentText) }
++		}, "close", "Close streaming card").then(() => true, (error) => {
++			this.log?.(`Re-close after reopen failed: ${String(error)}`);
++			return false;
++		});
++		this.lastState = this.state;
++		this.state = null;
++		this.closed = true;
++		this.pendingText = null;
++		this.clearFlushTimer();
++		return closed;
++	}
++	/**
++	 * v5.3: a final payload that arrives after this turn's card was already closed is written
++	 * into the same card (reopen → write → close) instead of opening a second card. Returns
++	 * null when the card cannot be continued, so the caller falls back to a new card.
++	 */
++	async continueClosed(finalText, options) {
++		const saved = this.lastState;
++		if (!saved || this.expired) return null;
++		const text = String(finalText ?? "");
++		if (!text.trim() || Buffer.byteLength(text, "utf8") > CARD_ANSWER_MAX_BYTES) return null;
++		this.state = { ...saved, sentElements: new Map() };
++		this.closed = false;
++		try {
++			const sent = await this.writeCardContent(text, !text.startsWith(this.state.sentText), (error) => this.log?.(`Continue closed card write failed: ${String(error)}`));
++			if (!sent) {
++				this.state = null;
++				this.closed = true;
++				return null;
++			}
++			this.state.sentText = text;
++			this.state.currentText = text;
++			if (options?.statusLine) await this.putElementPayload("progress", options.statusLine, "update");
++			await this.recloseAfterReopen();
++			return {
++				...createFeishuReplyDeliveryResult({
++					results: [this.lastState],
++					visibleReplySent: true,
++					content: text,
++					kind: "card"
++				})
++			};
++		} catch (error) {
++			this.log?.(`Continue closed card failed: ${String(error)}`);
++			this.state = null;
++			this.closed = true;
++			return null;
++		}
 +	}
 +	noticeMessageId() {
 +		return this.state?.messageId ?? this.lastState?.messageId ?? "";
@@ -712,15 +892,20 @@
 +		this.pendingText = null;
 +		this.clearFlushTimer();
 +		await this.queue.catch(() => void 0);
-+		this.state = null;
++		this.state = expiredState ?? null;
++		let deleted = false;
 +		if (expiredState?.messageId) try {
 +			const response = await this.client.im.message.delete({ path: { message_id: expiredState.messageId } });
 +			if (response.code !== void 0 && response.code !== 0) throw new Error(`Delete card message failed: ${response.msg ?? response.code}`);
 +			this.onApiCall?.("message");
++			deleted = true;
 +		} catch (error) {
 +			this.log?.(`Delete expired card failed: ${String(error)}`);
 +		}
-+		this.log?.(`Dropped expired streaming card: cardId=${expiredState?.cardId ?? "unknown"}`);
++		// v5.3: a card that could not be deleted must at least stop streaming.
++		if (!deleted && this.state) await this.updateSettings({ streaming_mode: false }, "close", "Close expired card").catch((error) => this.log?.(`Close expired card failed: ${String(error)}`));
++		this.state = null;
++		this.log?.(`Dropped expired streaming card: cardId=${expiredState?.cardId ?? "unknown"}${deleted ? "" : " (message kept)"}`);
 +		return { visibleReplySent: false };
 +	}
  	async closeWithResult(finalText, options) {
@@ -802,7 +987,7 @@
  		this.log?.(`Closed streaming: cardId=${finalState.cardId}`);
  		const result = {
  			...createFeishuReplyDeliveryResult({
-@@ -1273,6 +1863,7 @@
+@@ -1273,6 +2043,7 @@
  		try {
  			const response = await this.client.im.message.delete({ path: { message_id: messageId } });
  			if (response.code !== void 0 && response.code !== 0) throw new Error(`Delete streaming card message failed: ${response.msg ?? response.code}`);
@@ -810,7 +995,7 @@
  			this.state = null;
  			this.pendingText = null;
  			this.log?.(`Discarded streaming card: cardId=${cardId}`);
-@@ -1288,14 +1879,6 @@
+@@ -1288,14 +2059,6 @@
  	}
  };
  // extensions/feishu/src/streaming-update.ts
@@ -825,7 +1010,16 @@
  // extensions/feishu/src/typing-backoff.ts
  /** Feishu API codes that should trip the typing circuit breaker. */
  const FEISHU_BACKOFF_CODES = /* @__PURE__ */ new Set([
-@@ -1437,6 +2020,11 @@
+@@ -1419,7 +2182,7 @@
+ }
+ function createFeishuReplyDispatcher(params) {
+ 	const core = getFeishuRuntime();
+-	const { cfg, agentId, chatId, sendTarget, replyToMessageId, typingTargetMessageId: explicitTypingTargetMessageId, skipReplyToInMessages, replyInThread, threadReply, rootId, accountId, identity, mentionTargets, requiredMentionTargets } = params;
++	const { cfg, agentId, chatId, sendTarget, noticeTargets, replyToMessageId, typingTargetMessageId: explicitTypingTargetMessageId, skipReplyToInMessages, replyInThread, threadReply, rootId, accountId, identity, mentionTargets, requiredMentionTargets } = params;
+ 	const sendReplyToMessageId = skipReplyToInMessages ? void 0 : replyToMessageId;
+ 	const typingTargetMessageId = explicitTypingTargetMessageId?.trim() || replyToMessageId;
+ 	const threadReplyMode = threadReply === true;
+@@ -1437,6 +2200,11 @@
  		accountId
  	});
  	let typingState = null;
@@ -837,7 +1031,7 @@
  	const { typingCallbacks, responsePrefix, responsePrefixContextProvider, onModelSelected } = createChannelMessageReplyPipeline({
  		cfg,
  		agentId,
-@@ -1449,6 +2037,7 @@
+@@ -1449,6 +2217,7 @@
  				const messageCreateTimeMs = normalizeEpochMs(params.messageCreateTimeMs);
  				if (messageCreateTimeMs !== void 0 && Date.now() - messageCreateTimeMs > TYPING_INDICATOR_MAX_AGE_MS) return;
  				if (typingState?.reactionId) return;
@@ -845,7 +1039,7 @@
  				typingState = await addTypingIndicator({
  					cfg,
  					messageId: typingTargetMessageId,
-@@ -1458,6 +2047,7 @@
+@@ -1458,6 +2227,7 @@
  			},
  			stop: async () => {
  				if (!typingState) return;
@@ -853,7 +1047,7 @@
  				await removeTypingIndicator({
  					cfg,
  					state: typingState,
-@@ -1500,6 +2090,33 @@
+@@ -1500,11 +2270,39 @@
  	let previewBlockOffset = 0;
  	let reasoningText = "";
  	let statusLine = "";
@@ -887,7 +1081,13 @@
  	let modelWaitLine = "";
  	let snapshotBaseText = "";
  	let hasStreamingFinalText = false;
-@@ -1516,30 +2133,480 @@
+ 	const deliveredFinalTexts = /* @__PURE__ */ new Set();
+ 	let lastStreamingSettlement;
++	let lastClosedSession = null;
+ 	let sentIndependentBlockText = false;
+ 	let partialUpdateQueue = Promise.resolve();
+ 	let streamingStartPromise = null;
+@@ -1516,30 +2314,482 @@
  	let activeIdleSideEffectsPromise = null;
  	let idleRequestedForReply = false;
  	let replyLifecycleStateInitialized = false;
@@ -955,10 +1155,10 @@
 +		for (const [group, members] of TOOL_GROUP_MEMBERS) if (members.includes(normalized)) return group;
 +		return "其他";
 +	};
-+	const groupToolEvents = () => {
++	const groupToolEvents = (entries = toolEvents) => {
 +		const groups = /* @__PURE__ */ new Map();
 +		const firstSeen = /* @__PURE__ */ new Map();
-+		for (const [index, entry] of toolEvents.entries()) {
++		for (const [index, entry] of entries.entries()) {
 +			const group = resolveToolGroup(entry.label);
 +			if (!groups.has(group)) {
 +				groups.set(group, []);
@@ -1001,23 +1201,18 @@
 +		const lines = [];
 +		const lastEvent = toolEvents[toolEvents.length - 1];
 +		if (!toolPhaseCompleted && liveDetail) lines.push(liveDetail === (lastEvent?.detail ?? "") ? "**\u{1F527} 执行中**" : `**\u{1F527} 执行中** \u00B7 \`${escapeCodeSpan(liveDetail)}\``);
-+		let renderedRows = 0;
-+		let hiddenRows = 0;
-+		for (const [group, entries] of groupToolEvents()) {
-+			// v5.0: a 200-tool turn must not build a 200-row panel; keep the first rows and
-+			// summarise the rest so the panel always fits one markdown element.
-+			// v5.0.2: a group whose rows are all beyond the cap must not print an empty header.
-+			const visible = entries.slice(0, Math.max(0, TOOL_PANEL_MAX_ROWS - renderedRows));
-+			hiddenRows += entries.length - visible.length;
-+			if (visible.length === 0) continue;
++		// v5.3: keep the newest rows (the panel is read to see what just happened) and count the
++		// folded ones in calls, so the header total always adds up with the rows on screen.
++		const visibleEvents = toolEvents.slice(-TOOL_PANEL_MAX_ROWS);
++		let hiddenCalls = 0;
++		for (const entry of toolEvents.slice(0, Math.max(0, toolEvents.length - TOOL_PANEL_MAX_ROWS))) hiddenCalls += entry.count;
++		for (const [group, entries] of groupToolEvents(visibleEvents)) {
 +			const singleTool = entries.every((entry) => entry.label === entries[0].label);
 +			lines.push(singleTool ? `**${group} \u00B7 ${formatToolDisplayName(entries[0].label)}**` : `**${group}**`);
-+			for (const entry of visible) {
-+				lines.push(formatDetailRow(entry, singleTool));
-+				renderedRows += 1;
-+			}
++			for (const entry of entries) lines.push(formatDetailRow(entry, singleTool));
 +		}
-+		if (hiddenRows > 0) lines.push(`_\u2026 其余 ${hiddenRows} 行已折叠_`);
++		if (hiddenCalls > 0) lines.push(`_\u2026 其余 ${hiddenCalls} 次调用已折叠_`);
++
 +		if (toolEventsDropped > 0) lines.push(`_\u2026 另有 ${toolEventsDropped} 次较早调用_`);
 +		const subagentTools = countSubagentTools();
 +		if (subagentTools > 0) lines.push(`_\u{1F9E9} 子代理 ${subagentTools} 个任务（细节见各自会话）_`);
@@ -1146,6 +1341,19 @@
 +		clearInterval(toolHeartbeatTimer);
 +		toolHeartbeatTimer = null;
 +	};
++	/**
++	 * v5.3: a panel write that was not delivered used to be silent (the session only logged it and
++	 * the caller dropped the return value). Report it at error level.
++	 */
++	const writeDetailsPanel = async (details) => {
++		if (!details || !streaming?.isActive()) return false;
++		const sent = await streaming.updateDetails(details).catch((error) => {
++			params.runtime.error?.(`feishu[${account.accountId}] details panel update failed: ${String(error)}`);
++			return false;
++		});
++		if (!sent) params.runtime.error?.(`feishu[${account.accountId}] details panel update was not delivered`);
++		return sent;
++	};
 +	const recordToolEvent = async (entry) => {
 +		refreshIdleHold();
 +		startStreaming();
@@ -1200,10 +1408,7 @@
 +		if (!cardActive) return true;
 +		flushStreamingCardUpdate(buildContentText(reasoningText, streamText));
 +		const details = buildDetailsContent(lastToolDetail);
-+		if (details) await streaming.updateDetails(details).catch((error) => {
-+			params.runtime.error?.(`feishu[${account.accountId}] details panel update failed: ${String(error)}`);
-+			return false;
-+		});
++		if (details) await writeDetailsPanel(details);
 +		return true;
 +	};
 +	const aggregateToolSummary = async (entry) => {
@@ -1241,10 +1446,7 @@
 +		statusLine = buildWaitingLine(aggregatedToolTotal);
 +		flushStreamingCardUpdate(buildContentText(reasoningText, streamText));
 +		const details = buildDetailsContent(lastToolDetail);
-+		if (details) await streaming.updateDetails(details).catch((error) => {
-+			params.runtime.error?.(`feishu[${account.accountId}] details panel update failed: ${String(error)}`);
-+			return false;
-+		});
++		if (details) await writeDetailsPanel(details);
 +		return true;
 +	};
 +	/**
@@ -1380,7 +1582,7 @@
  			if (previewText.startsWith(nextText, offset)) {
  				previewBlockOffset = offset + nextText.length;
  				return;
-@@ -1549,8 +2616,7 @@
+@@ -1549,8 +2799,7 @@
  			previewText = nextText;
  			streamText = `${snapshotBaseText}${nextText}`;
  		}
@@ -1390,18 +1592,19 @@
  	};
  	const startStreaming = () => {
  		if (!streamingEnabled || streamingStartPromise || streaming || isStreamingStartBackedOff(account.accountId)) return;
-@@ -1562,8 +2628,9 @@
+@@ -1562,8 +2811,10 @@
  				httpTimeoutMs: resolveConfiguredHttpTimeoutMs(account)
  			} : null;
  			if (!creds) return;
 -			const session = new FeishuStreamingSession(createFeishuClient(account), creds, (message) => params.runtime.log(`feishu[${account.accountId}] ${message}`));
 +			const session = new FeishuStreamingSession(createFeishuClient(account), creds, (message) => params.runtime.log?.(`feishu[${account.accountId}] ${message}`), noteFeishuApiCall);
  			streaming = session;
-+			feishuNoticeBus.register(sendTarget, session);
++			lastClosedSession = null;
++			feishuNoticeBus.register(noticeTargets?.length ? noticeTargets : sendTarget, session, account.accountId);
  			try {
  				const cardHeader = resolveCardHeader(agentId, identity);
  				const cardNote = resolveCardNote(agentId, identity, responsePrefixContextProvider());
-@@ -1576,6 +2643,10 @@
+@@ -1576,6 +2827,10 @@
  					note: cardNote
  				});
  				streamingStartBackoffUntilByAccount.delete(account.accountId);
@@ -1412,7 +1615,7 @@
  			} catch (error) {
  				streamingStartBackoffUntilByAccount.set(account.accountId, performance.now() + STREAMING_START_FAILURE_BACKOFF_MS);
  				params.runtime.error(`feishu[${account.accountId}]: streaming start failed; using non-streaming card fallback for ${STREAMING_START_FAILURE_BACKOFF_MS / 1e3}s: ${String(error)}`);
-@@ -1587,6 +2658,7 @@
+@@ -1587,6 +2842,7 @@
  		})();
  	};
  	const resetStreamingState = () => {
@@ -1420,7 +1623,7 @@
  		streaming = null;
  		streamingStartPromise = null;
  		partialUpdateQueue = Promise.resolve();
-@@ -1594,9 +2666,35 @@
+@@ -1594,9 +2850,35 @@
  		lastPartial = "";
  		reasoningText = "";
  		statusLine = "";
@@ -1456,7 +1659,7 @@
  	};
  	const performStreamingClose = async (disposition) => {
  		const streamingToClose = streaming;
-@@ -1608,6 +2706,15 @@
+@@ -1608,6 +2890,15 @@
  		const updateQueueToClose = partialUpdateQueue;
  		const finalizedAnswerText = streamText;
  		const finalizedReasoningText = reasoningText;
@@ -1472,7 +1675,7 @@
  		const outcome = {
  			disposition,
  			content: finalizedAnswerText
-@@ -1619,14 +2726,18 @@
+@@ -1619,14 +2910,18 @@
  			let result = noVisibleFeishuReplyDelivery;
  			let finalizationError;
  			if (streamingToClose?.isActive()) {
@@ -1494,7 +1697,15 @@
  					}
  				} catch (error) {
  					if (!isChannelPartialDeliveryError(error)) throw error;
-@@ -1648,6 +2759,8 @@
+@@ -1634,6 +2929,7 @@
+ 					finalizationError = error;
+ 				}
+ 				result = closed;
++				if (disposition === "closed" && finalizationError === void 0) lastClosedSession = streamingToClose;
+ 				if (result.visibleReplySent) visibleReplySent = true;
+ 				if (disposition === "closed" && result.visibleReplySent && finalizedAnswerText && (finalizationError === void 0 || result.content === text)) deliveredFinalTexts.add(finalizedAnswerText);
+ 			}
+@@ -1648,6 +2944,8 @@
  				result: noVisibleFeishuReplyDelivery,
  				error
  			};
@@ -1503,7 +1714,7 @@
  		}
  	};
  	const closeStreaming = (disposition = "closed") => {
-@@ -1684,8 +2797,17 @@
+@@ -1684,8 +2982,17 @@
  		statusLine = nextStatusLine;
  		if (!Boolean(streaming?.isActive() || streamingStartPromise) && (!startIfNeeded || renderMode !== "card")) return false;
  		startStreaming();
@@ -1522,7 +1733,7 @@
  	};
  	const sendChunkedTextReply = async (paramsLocal) => {
  		const header = paramsLocal.useCard ? resolveCardHeader(agentId, identity) : void 0;
-@@ -1715,6 +2837,7 @@
+@@ -1715,6 +3022,7 @@
  					text: chunk,
  					...mentions.length > 0 ? { mentions } : {}
  				};
@@ -1530,7 +1741,15 @@
  				const result = paramsLocal.useCard ? await sendStructuredCardFeishu({
  					...sendParams,
  					header,
-@@ -1956,9 +3079,31 @@
+@@ -1948,6 +3256,7 @@
+ 				replyLifecycleStateInitialized = true;
+ 				deliveredFinalTexts.clear();
+ 				lastStreamingSettlement = void 0;
++				lastClosedSession = null;
+ 				sentIndependentBlockText = false;
+ 				idleRequestedForReply = false;
+ 				visibleReplySent = false;
+@@ -1956,9 +3265,31 @@
  			if (previewStreamingEnabled && renderMode === "card") startStreaming();
  			await typingCallbacks?.onReplyStart?.();
  		},
@@ -1563,7 +1782,7 @@
  		}
  	};
  	const handleDeliveryError = async (error, info) => {
-@@ -1984,6 +3129,20 @@
+@@ -1984,6 +3315,20 @@
  				};
  			},
  			deliver: async (inputPayload, info) => {
@@ -1572,7 +1791,7 @@
 +					clearTimeout(blockIdleGraceTimer);
 +					blockIdleGraceTimer = null;
 +				}
-+				const parsedToolSummary = previewStreamingEnabled && renderMode !== "raw" ? parseCollapsibleToolSummary(inputPayload, info) ?? parseBareToolLabel(inputPayload, info) : void 0;
++				const parsedToolSummary = previewStreamingEnabled && renderMode !== "raw" ? parseCollapsibleToolSummary(inputPayload, info) ?? parseBareToolLabel(inputPayload, info) ?? parseGenericToolSummary(inputPayload, info) : void 0;
 +				if (parsedToolSummary) {
 +					if (await aggregateToolSummary(parsedToolSummary)) return noVisibleFeishuReplyDelivery;
 +					// A recognized tool row that cannot join a streaming card (background process,
@@ -1584,7 +1803,7 @@
  				const prepared = await renderFeishuReplyPayload(inputPayload, {
  					to: sendTarget,
  					identity,
-@@ -1991,6 +3150,23 @@
+@@ -1991,6 +3336,23 @@
  				});
  				const rendered = consumeFeishuPresentationFallbackMarker(prepared.payload);
  				const payload = rendered.payload;
@@ -1608,7 +1827,7 @@
  				const presentationCard = prepared.card;
  				const hasPresentationFallback = rendered.presentationFallback?.hasVisibleContent === true;
  				const hasIndependentPresentation = presentationCard !== void 0 || hasPresentationFallback;
-@@ -2003,6 +3179,10 @@
+@@ -2003,6 +3365,10 @@
  				const text = info?.kind === "final" && !hasIndependentPresentation ? mergeStreamingFinalText(streamText, payload.isError ? reply.text : `${snapshotBaseText}${reply.text}`, payload.isError === true && hasStreamingFinalText) : reply.text;
  				const hasText = reply.hasText;
  				const hasMedia = reply.hasMedia;
@@ -1619,7 +1838,7 @@
  				const ttsSupplement = getReplyPayloadTtsSupplement(payload);
  				const ttsTextAlreadyVisible = ttsSupplement?.visibleTextAlreadyDelivered === true;
  				const hasVoiceMedia = hasMedia && reply.mediaUrls.some((mediaUrl) => shouldSuppressFeishuTextForVoiceMedia({
-@@ -2010,11 +3190,17 @@
+@@ -2010,11 +3376,17 @@
  					...payload.audioAsVoice === true ? { audioAsVoice: true } : {},
  					ttsSupplement
  				}));
@@ -1639,7 +1858,30 @@
  				const shouldDeliverText = hasText && (!hasVoiceMedia || hasPresentationFallback) && !skipTextForDuplicateFinal;
  				const shouldDiscardStreamingPreview = info?.kind === "final" && !(hasIndependentPresentation && payload.isError === true && hasStreamingFinalText) && (hasIndependentPresentation || finalTextExceedsStreamingLimit || hasMedia && (hasVoiceMedia && !shouldDeliverText && !ttsTextAlreadyVisible || skipTextForDuplicateFinal));
  				const priorClosedStreamingSettlement = info?.kind === "final" && hasText && skipTextForDuplicateFinal && lastStreamingSettlement?.content === text ? lastStreamingSettlement : void 0;
-@@ -2074,7 +3260,7 @@
+@@ -2064,6 +3436,22 @@
+ 						return mergeFeishuReplyDeliveryResults(deliveredResults, text);
+ 					}
+ 					const matchingClosingStream = inFlightStreamingClose !== void 0 && closingStreamingText === text;
++					// v5.3: this turn's card was already closed (the idle hold ran out before the final payload
++					// arrived) — continue the same card instead of opening a second one.
++					if (!matchingClosingStream && info?.kind === "final" && useStreamingCard && !streaming && lastClosedSession && !hasMedia && !hasIndependentPresentation) {
++						const continued = await lastClosedSession.continueClosed(text, { statusLine: formatDoneLine("\u2705 完成") }).catch((error) => {
++							params.runtime.error?.(`feishu[${account.accountId}] continue closed card failed: ${String(error)}`);
++							return null;
++					});
++					if (continued) {
++						lastClosedSession = null;
++						visibleReplySent = true;
++						deliveredFinalTexts.add(text);
++						lastStreamingSettlement = { disposition: "closed", result: continued, content: text };
++						return mergeFeishuReplyDeliveryResults([...deliveredResults, continued], text);
++					}
++					lastClosedSession = null;
++					}
+ 					if (!matchingClosingStream && (info?.kind === "block" || info?.kind === "final" && useStreamingCard)) {
+ 						startStreaming();
+ 						if (streamingStartPromise) await streamingStartPromise;
+@@ -2074,7 +3462,7 @@
  							if (info?.kind === "final") {
  								streamText = text;
  								hasStreamingFinalText = true;
@@ -1648,7 +1890,7 @@
  							}
  						}
  						if (hasMedia) try {
-@@ -2108,6 +3294,13 @@
+@@ -2108,6 +3496,13 @@
  		},
  		replyOptions: {
  			onModelSelected,
@@ -1662,7 +1904,7 @@
  			disableBlockStreaming: !coreBlockStreamingEnabled,
  			preserveProgressCallbackStartOrder: previewStreamingEnabled ? true : void 0,
  			onPartialReply: previewStreamingEnabled ? (payload) => {
-@@ -2117,30 +3310,74 @@
+@@ -2117,30 +3512,68 @@
  					trim: "both"
  				});
  				if (!cleaned) return false;
@@ -1687,10 +1929,7 @@
 +					flushStreamingCardUpdate(buildContentText(reasoningText, streamText));
 +					if (streaming?.isActive()) {
 +						const thinkingBody = buildThinkingPanelBody(reasoningText);
-+						if (thinkingBody) streaming.updateDetails(thinkingBody).catch((error) => {
-+						params.runtime.error?.(`feishu[${account.accountId}] thinking panel update failed: ${String(error)}`);
-+						return false;
-+					});
++						if (thinkingBody) writeDetailsPanel(thinkingBody);
 +					}
  				}
  				return false;
@@ -1729,10 +1968,7 @@
 +					startStreaming();
 +					if (streaming?.isActive()) {
 +						flushStreamingCardUpdate(buildContentText(reasoningText, streamText));
-+						streaming.updateDetails(buildDetailsContent(lastToolDetail)).catch((error) => {
-+							params.runtime.error?.(`feishu[${account.accountId}] details panel update failed: ${String(error)}`);
-+							return false;
-+						});
++						writeDetailsPanel(buildDetailsContent(lastToolDetail));
 +					}
 +					return false;
 +				}
@@ -1740,7 +1976,7 @@
  				const statusLineLocal = formatChannelProgressDraftLineForEntry(account.config, {
  					event: "item",
  					itemKind,
-@@ -2154,11 +3391,33 @@
+@@ -2154,11 +3587,33 @@
  				lastPartial = "";
  				previewText = "";
  				previewBlockOffset = 0;
@@ -1777,3 +2013,21 @@
  		},
  		ensureNoVisibleReplyFallback
  	};
+@@ -3015,6 +4470,7 @@
+ 			runtime,
+ 			chatId: ctx.chatId,
+ 			sendTarget: feishuReplyTarget,
++			noticeTargets: [feishuReplyTarget, ctx.chatId, feishuTo, ...isGroup ? [] : [ctx.senderOpenId]],
+ 			replyToMessageId: replyTargetMessageId,
+ 			typingTargetMessageId,
+ 			skipReplyToInMessages: !isGroup && !directThreadReply,
+@@ -3117,7 +4573,8 @@
+ 						agentId,
+ 						allowReasoningPreview,
+ 						identity: resolveAgentOutboundIdentity(cfg, agentId),
+-						sessionKey: agentSessionKey
++						sessionKey: agentSessionKey,
++						noticeTargets: [feishuReplyTarget, ctx.chatId, feishuTo, ...isGroup ? [] : [ctx.senderOpenId]]
+ 					}) : void 0;
+ 					if (!dispatcher) {
+ 						agentCtx.CommandAuthorized = false;

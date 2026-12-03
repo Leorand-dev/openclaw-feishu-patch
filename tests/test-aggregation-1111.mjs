@@ -46,6 +46,7 @@ const code = [
   "const resolveToolIcon = (label) => label === 'exec' ? '💻' : label === 'read' ? '📖' : '🔧';",
   "const toolDetailFromArgs = (label, args) => { if (label === 'exec' && typeof args?.command === 'string') return args.command; if (label === 'read' && typeof args?.path === 'string') return args.path; return ''; };",
   "const startStreaming = () => { if (streaming) return; startCalls += 1; streaming = { isActive: () => true, updateDetails: async (text) => { detailsText = text; return true; }, updateProgress: async (text) => { progressLines.push(text); return true; } }; };",
+  "const writeDetailsPanel = async (details) => streaming?.isActive() ? streaming.updateDetails(details) : false;",
   "const clearIdleHold = () => {};",
   "const refreshIdleHold = () => {};",
   "const buildContentText = (thinking, answer) => [answer, statusLine].filter(Boolean).join('\\n\\n');",

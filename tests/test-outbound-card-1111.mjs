@@ -4,9 +4,11 @@
 // status lines go out as rich-text posts, exactly like renderMode "auto".
 //
 // The fix lives in the *channel* bundle (the module that owns the outbound adapter), so
-// this suite reads `channel.patched.mjs` next to the monitor bundle it is given. In a
-// deployed tree only the monitor bundle is present; the suite then self-skips without
-// counting an assertion.
+// this suite reads a channel bundle next to the monitor bundle it is given: the release
+// copy `channel.patched.mjs`, or the live `channel-*.mjs` of an installed plugin (so the
+// assertions also run on a deployed host). A live bundle that carries no patch belongs to
+// a build this release does not patch, so the suite self-skips instead of describing a
+// different file — the deploy scripts check the installed channel hash themselves.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,15 +16,31 @@ import { loadBundle, makeCounter } from "./_harness.mjs";
 
 const bundlePath = process.argv[2]
   || path.join(path.dirname(fileURLToPath(import.meta.url)), "../patches/2026.12.1/patched.mjs");
-const channelPath = path.join(path.dirname(bundlePath), "channel.patched.mjs");
+const bundleDir = path.dirname(bundlePath);
+const PATCHED_MARKER = 'const useCard = renderMode !== "raw" && shouldUseFeishuCard(text)';
+const resolveChannel = () => {
+  const release = path.join(bundleDir, "channel.patched.mjs");
+  if (fs.existsSync(release)) return { path: release, text: fs.readFileSync(release, "utf-8") };
+  const live = fs.readdirSync(bundleDir)
+    .filter((name) => name.startsWith("channel-") && name.endsWith(".mjs"))
+    .sort();
+  for (const name of live) {
+    const full = path.join(bundleDir, name);
+    const text = fs.readFileSync(full, "utf-8");
+    if (text.includes(PATCHED_MARKER)) return { path: full, text };
+  }
+  return null;
+};
+const resolvedChannel = resolveChannel();
 const { ok, finish } = makeCounter();
 
-if (!fs.existsSync(channelPath)) {
-  console.log("SKIP  v5.1 outbound card suite (channel bundle not present next to the monitor bundle)");
+if (!resolvedChannel) {
+  console.log("SKIP  v5.1 outbound card suite (no patched channel bundle next to the monitor bundle)");
   finish("v5.1 outbound card policy (not applicable)");
 }
 
-const channel = fs.readFileSync(channelPath, "utf-8");
+const channelPath = resolvedChannel.path;
+const channel = resolvedChannel.text;
 const monitor = loadBundle();
 
 const OLD_RULE = 'const useCard = (renderMode === "card" || renderMode === "auto" && shouldUseFeishuCard(text)) && withinCardTableLimit(text);';
@@ -36,11 +54,32 @@ ok("v5.1 the shared card-worthy heuristic is still what decides", channel.includ
 ok("v5.1 card chunking for card-worthy content is still wired", channel.includes("chunkFeishuCardMarkdown"));
 ok("v5.1 card delivery for card-worthy content is unchanged", channel.includes("sendStructuredCardFeishu"));
 ok("v5.1 the streaming answer path still renders cards", monitor.includes("useCard: true"));
-ok("v5.2 the monitor bundle publishes the notice bus", monitor.includes('const FEISHU_NOTICE_BUS_KEY = "__feishuNoticeBusV1";'));
-ok("v5.2 the outbound adapter asks the notice bus before sending", channel.includes("globalThis.__feishuNoticeBusV1"));
-ok("v5.2 a closed card keeps its state so it can be continued", monitor.includes("this.lastState = finalState;"));
-ok("v5.2 the card accepts a delivery notice and reopens for it", monitor.includes("async appendNotice(text)") && monitor.includes("await entry.session.appendNotice(clean)"));
-ok("v5.2 the dispatcher registers the card under the outbound target", monitor.includes("feishuNoticeBus.register(sendTarget, session);"));
-ok("v5.2 long texts are never swallowed into the card", monitor.includes("clean.length > FEISHU_NOTICE_MAX_CHARS"));
+const hasV53 = monitor.includes('const FEISHU_NOTICE_BUS_KEY = "__feishuNoticeBusV2";');
+if (hasV53) {
+ok("v5.3 the monitor bundle publishes the v2 notice bus", monitor.includes('const FEISHU_NOTICE_BUS_KEY = "__feishuNoticeBusV2";'));
+ok("v5.3 the outbound adapter asks the v2 notice bus with a lane", channel.includes("globalThis.__feishuNoticeBusV2") && channel.includes("lane: noticeLane"));
+ok("v5.3 a closed card keeps its state so it can be continued", monitor.includes("this.lastState = finalState;"));
+ok("v5.3 the card accepts a delivery notice and reopens for it", monitor.includes("async appendNotice(text)") && monitor.includes("await entry.session.appendNotice(clean)"));
+ok("v5.3 the dispatcher registers the card under every outbound target", monitor.includes("feishuNoticeBus.register(noticeTargets?.length ? noticeTargets : sendTarget, session, account.accountId);"));
+ok("v5.3 long texts are never swallowed into the card", monitor.includes("clean.length > FEISHU_NOTICE_MAX_CHARS"));
+ok("v5.3 answers, captions, tts and comment targets are pinned to the never lane", channel.split('noticeLane: "never"').length - 1 === 4);
+ok("v5.3 the reply text lane follows the turn hook", channel.includes("noticeLane: resolveFeishuNoticeLane(ctx),"));
+ok("v5.3 the gate is skipped for an explicit reply anchor", channel.includes('if (noticeLane !== "never" && !replyToMessageId && !replyInThread)'));
+ok("v5.3 a v5.2 channel is never folded by the v2 bus", monitor.includes('if (lane !== "progress" && lane !== "notice") return null;'));
 
+// behavioral: the lane resolver is pure, so it can be evaluated directly
+const laneStart = channel.indexOf("function resolveFeishuNoticeLane(ctx) {");
+const laneEnd = channel.indexOf("\n}\n", laneStart);
+if (laneStart >= 0 && laneEnd > laneStart) {
+  const resolveLane = new Function(`${channel.slice(laneStart, laneEnd + 3)}\nreturn resolveFeishuNoticeLane;`)();
+  ok("v5.3 a block payload rides the progress lane", resolveLane({ replyPayloadSendingHook: { kind: "block" } }) === "progress");
+  ok("v5.3 a final payload never folds", resolveLane({ replyPayloadSendingHook: { kind: "final" } }) === "never");
+  ok("v5.3 an agent-initiated send rides the notice lane", resolveLane({}) === "notice");
+  ok("v5.3 an explicit never lane wins", resolveLane({ noticeLane: "never" }) === "never");
+  ok("v5.3 a hook-less final answer never folds", resolveLane({ replyPayloadSendingHook: { kind: "final" }, noticeLane: "notice" }) === "never");
+} else {
+  ok("v5.3 the lane resolver is present in the channel bundle", false);
+}
+
+}
 finish("v5.1 outbound card policy");

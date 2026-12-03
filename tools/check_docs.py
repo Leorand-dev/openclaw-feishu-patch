@@ -28,6 +28,7 @@ SUITE_LABELS = [
     ("idle-hold behavior", "test-idle-hold-1111.mjs"),
     ("v5.0 tool outcomes/row chips/paging", "test-v50-1111.mjs"),
     ("v5.1 outbound card policy", "test-outbound-card-1111.mjs"),
+    ("v5.3 notice lane/bus/continue-closed", "test-notice-bus-1111.mjs"),
 ]
 
 # The build tables in README.md / AGENTS.md / VERIFICATION.md group builds that
@@ -87,6 +88,21 @@ for entry in supported:
     if expected not in blocks[0]:
         fail(f"install.sh VERSIONS block is stale for {entry['version']}")
 
+# ---- manifest patch paths bind to the row's version ----------------------
+for entry in supported:
+    patch_rel = entry.get("patch", "")
+    if not patch_rel.startswith(entry["version"] + "/"):
+        fail(f"MANIFEST {entry['version']} patch path {patch_rel!r} is not under its own version")
+    if not (PATCHES / patch_rel).is_file():
+        fail(f"MANIFEST {entry['version']} patch file missing: patches/{patch_rel}")
+    channel = entry.get("channel")
+    if channel:
+        channel_rel = channel.get("patch", "")
+        if not channel_rel.startswith(entry["version"] + "/"):
+            fail(f"MANIFEST {entry['version']} channel patch path {channel_rel!r} is not under its own version")
+        if not (PATCHES / channel_rel).is_file():
+            fail(f"MANIFEST {entry['version']} channel patch file missing: patches/{channel_rel}")
+
 # ---- optional channel-bundle patch ------------------------------------------
 channel_sums = (PATCHES / "SHA256SUMS").read_text(encoding="utf-8")
 for entry in supported:
@@ -143,6 +159,26 @@ for current in supported:
     if f'"{current["patched_sha256"]} {current["version"]}"' in known_blocks[0]:
         fail(f"KNOWN_PATCHED must not list the current patched build {current['version']}")
 
+# ---- previous patched channel builds (in-place channel rebase) ------------
+known_channel_blocks = re.findall(
+    r"# BEGIN GENERATED KNOWN_CHANNEL_PATCHED(.*?)# END GENERATED KNOWN_CHANNEL_PATCHED",
+    installer, re.S,
+)
+if len(known_channel_blocks) != 1:
+    fail(f"install.sh must have exactly one generated KNOWN_CHANNEL_PATCHED block, found {len(known_channel_blocks)}")
+current_channel_patched = {
+    entry["channel"]["patched_sha256"] for entry in supported if entry.get("channel")
+}
+known_channel = [e for e in history.get("channel", []) or [] if e.get("sha256") and e.get("version")]
+known_channel = [e for e in known_channel if e["sha256"] not in current_channel_patched]
+for entry in known_channel:
+    if f'"{entry["sha256"]} {entry["version"]}"' not in known_channel_blocks[0]:
+        fail(f"install.sh KNOWN_CHANNEL_PATCHED block is missing {entry['version']} {entry['sha256']}")
+for current in supported:
+    channel = current.get("channel")
+    if channel and f'"{channel["patched_sha256"]} {current["version"]}"' in known_channel_blocks[0]:
+        fail(f"KNOWN_CHANNEL_PATCHED must not list the current patched channel build {current['version']}")
+
 # ---- hunks and assertion counts documented in the docs --------------------
 hunks = {}
 for entry in supported:
@@ -192,6 +228,7 @@ for doc in present_docs:
             fail(f"{doc.name} must state {assertion_total} assertions")
 
 # ---- SHA256SUMS files match the tree --------------------------------------
+listed_root = []
 for sums_rel, base in (("SHA256SUMS", ROOT), ("SHA256SUMS", PATCHES)):
     sums_path = base / "SHA256SUMS"
     if not sums_path.is_file():
@@ -206,6 +243,43 @@ for sums_rel, base in (("SHA256SUMS", ROOT), ("SHA256SUMS", PATCHES)):
             fail(f"{sums_rel} lists a missing file: {rel}")
         if sha(target) != want:
             fail(f"{sums_rel} hash mismatch for {rel}")
+        if base is ROOT:
+            listed_root.append(rel)
+
+# ---- root SHA256SUMS completeness (the same set tools/finalize.py writes) --
+expected_root = ["install.sh"]
+for rel in (
+    "patches/MANIFEST.json",
+    "patches/UPGRADES.json",
+    "patches/HISTORY.json",
+    "patches/SHA256SUMS",
+    ".github/workflows/verify.yml",
+    "README.md",
+    "AGENTS.md",
+    "VERIFICATION.md",
+):
+    if (ROOT / rel).is_file():
+        expected_root.append(rel)
+for entry in supported:
+    expected_root.append(f"patches/{entry['patch']}")
+    channel = entry.get("channel")
+    if channel:
+        expected_root.append(f"patches/{channel['patch']}")
+expected_root.extend(
+    path.relative_to(ROOT).as_posix() for path in sorted((ROOT / "tools").glob("*.py"))
+)
+expected_root.extend(
+    path.relative_to(ROOT).as_posix() for path in sorted((ROOT / "tests").glob("*.mjs"))
+)
+for rel in expected_root:
+    count = listed_root.count(rel)
+    if count == 0:
+        fail(f"root SHA256SUMS does not cover {rel} (run tools/finalize.py)")
+    if count > 1:
+        fail(f"root SHA256SUMS lists {rel} {count} times")
+for rel in listed_root:
+    if rel not in expected_root:
+        fail(f"root SHA256SUMS lists an unexpected file: {rel}")
 
 print(
     f"release checks OK: {len(supported)} supported version(s), {len(upgrades)} upgrade(s), "

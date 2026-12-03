@@ -2,6 +2,30 @@
   "schema": 1,
   "patched": [
     {
+      "version": "2026.11.1",
+      "sha256": "a5664b511b5004199dba5cbe777c12d7c39fc4c7a70e585fd81236646ecf7a84"
+    },
+    {
+      "version": "2026.11.3",
+      "sha256": "2472f7a1637391eeb07ba133c61d4acd190031ccf4c82a42551534216ded2864"
+    },
+    {
+      "version": "2026.11.5",
+      "sha256": "9c88ab9bd55e443d38c6c7f6e5bcbe2c47b5847c459f37a768d00a01e1cb2032"
+    },
+    {
+      "version": "2026.11.6",
+      "sha256": "a8d6d9fab77b8ad8ab9545e14e38e9cc00a8ee5c4cfeb267639ea992c5c16781"
+    },
+    {
+      "version": "2026.11.7",
+      "sha256": "343976b23d06fd98b08679cc8a9d3b04ecb4e4904312f0452b01cc33c007b0b1"
+    },
+    {
+      "version": "2026.11.9",
+      "sha256": "829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527"
+    },
+    {
       "version": "2026.11.10",
       "sha256": "cf45c52209dd66abc4994eedef2d8b816702063b500a4af689fd9c96a326379f"
     },
@@ -74,12 +98,36 @@
       "sha256": "500a8f12033d62e8d57ec5b8a3460e7153366bb658dd5417917b851c34bf69c6"
     },
     {
+      "version": "2026.11.13",
+      "sha256": "8fe618b60600fac13c16683da5ba6ad6d20b3063dae79f7de6ed1a9286bda2b6"
+    },
+    {
+      "version": "2026.11.13",
+      "sha256": "35557dd58c8e892ede9b173c0da6898d90f1fd41a7b6d58738eb8e33603f2b51"
+    },
+    {
+      "version": "2026.11.13",
+      "sha256": "fd7382d4a6550efc62ea054f9ad4425364c74a315aec45eff41bccb19b3317f9"
+    },
+    {
       "version": "2026.12.1",
       "sha256": "38414a346e21e5668f59f460acf0dfe635a12f10a184832fd32f7f41e4a28c54"
     },
     {
       "version": "2026.12.1",
       "sha256": "8a45cae5d27aeaf3d5861083d1953329f8b60e40d643d78959bb659af4d52fb8"
+    },
+    {
+      "version": "2026.12.1",
+      "sha256": "065ea3ef33727e056f2fcf53a1e2a41c5669921bc22e09c0d1a88bd722bc9f3b"
+    },
+    {
+      "version": "2026.12.1",
+      "sha256": "fc304403e84a32ee49daea47e97fc02aec5b4b8c7804c705e979d642a324f1f7"
+    },
+    {
+      "version": "2026.12.1",
+      "sha256": "eab86f511548ed16d34464649a470e391727e5bc40034129bc429e24de43e2fa"
     }
   ],
   "channel": [
@@ -92,12 +140,28 @@
       "sha256": "e1bbaba0d5a5fb3c05968e0553f3bd421064a7d462474caf831fa5db6b6db204"
     },
     {
+      "version": "2026.11.13",
+      "sha256": "cf05375d661e33c62169767532e40d3063b2595cbc1e5aea438d23c7a775cb37"
+    },
+    {
+      "version": "2026.11.13",
+      "sha256": "cbeb3da81659313a14ee03ed7d52bb8b435b54667d051218db5cc4bfec5a03c3"
+    },
+    {
       "version": "2026.12.1",
       "sha256": "43c110cd819fef007f13f73ff0964d62d45762849f937b1ced6050b5a6f7c382"
     },
     {
       "version": "2026.12.1",
       "sha256": "65722611154b7940004e315b57d3aa49380cc2c7e92b5c85191308a3930d1e61"
+    },
+    {
+      "version": "2026.12.1",
+      "sha256": "5192b517894dc886a481e1cd08821623e08d62facd4cb9bd79d45673e51305f5"
+    },
+    {
+      "version": "2026.12.1",
+      "sha256": "57b05a0f06b33af6cd070e5a86ba1daae9ae0bb72f49b2465f80f068e77ce6b6"
     }
   ]
 }

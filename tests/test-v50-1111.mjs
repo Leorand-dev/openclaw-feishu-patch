@@ -5,6 +5,7 @@ import { loadBundle, makeCounter, extractArrow, extractAsyncArrow, v50Prelude } 
 
 const src = loadBundle();
 const hasV50 = src.includes("ANSWER_PAGE_MAX_BYTES");
+const hasV53 = src.includes('const FEISHU_NOTICE_BUS_KEY = "__feishuNoticeBusV2";');
 const { ok, finish } = makeCounter();
 
 if (!hasV50) {
@@ -95,7 +96,8 @@ ok("v5.0 legacy rows keep the v4 row shape", legacy.details.includes("- `git sta
 const many = panelSandbox(Array.from({ length: 20 }, (_, index) => ({
   key: "k" + index, icon: "💻", label: "exec", detail: "cmd" + index, count: 1, callIds: [], failed: 0, running: 0, durationMs: 0
 })), { total: 20 });
-ok("v5.0 a long panel folds the tail", many.details.includes("… 其余 4 行已折叠"));
+ok("v5.0 a long panel folds the tail", many.details.includes(hasV53 ? "… 其余 4 次调用已折叠" : "… 其余 4 行已折叠"));
+if (hasV53) ok("v5.3 the panel keeps the newest rows", many.details.includes("cmd19") && !many.details.includes("cmd0"));
 ok("v5.0 the folded panel still renders sixteen rows", (many.details.match(/^- /gm) || []).length === 16);
 
 const subagents = panelSandbox([
@@ -340,7 +342,7 @@ const foldSandbox = new Function(`
   let toolPhaseCompleted = true;
   let toolFailureCount = 0;
   const many = (n, label, offset) => Array.from({ length: n }, (_, i) => ({ key: label + i, icon: "x", label, detail: "c" + (offset + i), count: 1, startedAt: 0, endedAt: 0, durationMs: 0, running: 0, failed: 0, callIds: [] }));
-  let toolEvents = [...many(20, "exec", 0), ...many(2, "web_fetch", 100)];
+  let toolEvents = ${hasV53 ? '[...many(2, "web_fetch", 100), ...many(20, "exec", 0)]' : '[...many(20, "exec", 0), ...many(2, "web_fetch", 100)]'};
   const SUBAGENT_TOOL_LABELS = new Set(["sub_agent"]);
   const TOOL_PANEL_MAX_ROWS = 16;
   const TOOL_ROW_DURATION_MIN_MS = 500;
@@ -358,7 +360,7 @@ const foldSandbox = new Function(`
   return { body: buildDetailsContent("") };
 `)();
 ok("v5.0.2 a folded-away group prints no empty header",
-  !foldSandbox.body.includes("**网络**") && foldSandbox.body.includes("其余 6 行已折叠") && foldSandbox.body.includes("**命令 · exec**"));
+  !foldSandbox.body.includes("**网络**") && foldSandbox.body.includes(hasV53 ? "其余 6 次调用已折叠" : "其余 6 行已折叠") && foldSandbox.body.includes("**命令 · exec**"));
 
 // A merged row reports the sum of its own call durations, not the first-to-last span.
 const durationBox = new Function(`

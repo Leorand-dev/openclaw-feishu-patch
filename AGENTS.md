@@ -51,8 +51,8 @@ sha256: a8d6d9fab77b8ad8ab9545e14e38e9cc00a8ee5c4cfeb267639ea992c5c16781   # 202
 sha256: 343976b23d06fd98b08679cc8a9d3b04ecb4e4904312f0452b01cc33c007b0b1   # 2026.11.7
 sha256: 829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527   # 2026.11.9
 sha256: f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68   # 2026.11.10 / 2026.11.12
-sha256: 500a8f12033d62e8d57ec5b8a3460e7153366bb658dd5417917b851c34bf69c6   # 2026.11.13
-sha256: 8a45cae5d27aeaf3d5861083d1953329f8b60e40d643d78959bb659af4d52fb8   # 2026.12.1
+sha256: fd7382d4a6550efc62ea054f9ad4425364c74a315aec45eff41bccb19b3317f9   # 2026.11.13
+sha256: eab86f511548ed16d34464649a470e391727e5bc40034129bc429e24de43e2fa   # 2026.12.1
 ```
 
 Restart the OpenClaw gateway using the host's normal supervisor (for example
@@ -77,9 +77,10 @@ You can inspect state without changing files:
 ./install.sh --dry-run "$TARGET"
 ```
 
-Expected: `7/7 suites passed` with 289 assertions on the 2026.11.10/2026.11.12/
-2026.11.13 bundle; the v4.x- and v5.0-gated cases detect their build, so older builds
-run 181. On
+Expected: `8/8 suites passed, 0 failed` on the 2026.11.13/2026.12.1 bundle (360
+assertions executed); 2026.11.10/2026.11.12 run `6/8` with 275 assertions and two skipped
+suites, the older builds `5/8` with 181. `tools/check_docs.py` counts 356 assertions
+statically. On
 a pristine 11.1/11.2/11.3/11.5/11.6/11.7/11.9/11.10/11.12 target, `--check`
 reports `status=pristine`; after installation it reports `status=patched`.
 
@@ -96,11 +97,13 @@ python3 tools/check_docs.py
 ① markdown #content      answer only (no status line, no thinking)
 ② markdown #progress     one stable status line: 预热行（图标×文案随机组合）/ 🔧 N 个工具 · 12s /
                           ✍️ 生成回复中… / green ✅ 完成 · N 个工具 · 2m03s
-③ hr #divider            the only horizontal rule
-④ collapsible_panel      「🧾 过程记录 · N」, body #detailspanel_body
+③ markdown #notice       v5.3: folded outbound notices (💬 …), newest 4 lines;
+                          zero-width space until the first notice
+④ hr #divider            the only horizontal rule
+⑤ collapsible_panel      「🧾 过程记录 · N」, body #detailspanel_body
                           reasoning: 💭 思考; live: 🔧 执行中 + groups
                           close: final groups; no tools & no reasoning: deleted
-⑤ markdown #note         optional grey identity footer (no extra hr)
+⑥ markdown #note         optional grey identity footer (no extra hr)
 ```
 
 - Tool rows prefer the structured `onToolStart` name/args pair; single-tool
@@ -150,9 +153,10 @@ python3 tools/check_docs.py
   once (a repeated `end` event is ignored), `exit 1` is not a failure (grep/diff/find
   "no match"), and a row whose end event never arrives drops its `⏳` once the answer has
   started.
-- v5.0 panel folding: at most 16 rows are rendered, the rest becomes
-  `… 其余 N 行已折叠`. Subagent tools are rolled up as `🧩 子代理 N 个任务` in the panel
-  and as `N 子代理` in the waiting/completion lines.
+- v5.0 panel folding: at most 16 rows are rendered; since v5.3 the newest 16 rows are
+  kept and the folded ones are counted in calls (`… 其余 N 次调用已折叠`, older builds
+  keep the first rows and print `… 其余 N 行已折叠`). Subagent tools are rolled up as
+  `🧩 子代理 N 个任务` in the panel and as `N 子代理` in the waiting/completion lines.
 - v5.0 heartbeat: while tools run and no answer text exists, `#progress` is refreshed
   every 10 s with the elapsed time. `startToolHeartbeat`/`stopToolHeartbeat` own the
   timer; the timer is unref'd and cleared in `resetStreamingState`.
@@ -177,6 +181,26 @@ reply dispatcher. Since v5.1 that path uses the content heuristic instead of
 rich-text post, and `renderMode: "raw"` still never renders a card. The streaming card
 for the turn answer is unaffected.
 
+## Notice lane (v5.3)
+
+Non-answer text the channel sends on a notice lane (`sessions_yield` follow-ups,
+cron/announce notices, agent `message` sends) is folded into the turn's card. The channel
+bundle resolves the lane with `resolveFeishuNoticeLane(ctx)` (`block` → `progress`,
+`final` → `never`, an explicit `never` → `never`, otherwise `notice`) and asks
+`globalThis.__feishuNoticeBusV2` (protocol version 2) before sending; the monitor bundle
+answers only for lane `progress`/`notice`, so a v5.2 channel is never folded. Keys are
+normalized (`chat:oc_x` / `feishu:chat:oc_x` / `oc_x` → `oc_x`) and account-scoped, so a DM
+never folds into a group card and two accounts never share a card. Notices are written to
+the card's own `#notice` element (never over `#progress`), keep the newest four lines, and
+are redacted, HTML-escaped and capped at 800 characters. A closed card is reopened, written
+and closed again (`streaming_mode` ends `false`); an expired or discarded card passes the
+text through. Answers, media captions, TTS supplement text and anything with an explicit
+reply anchor or a comment target are never folded.
+
+A final payload that arrives after the turn's card was already closed continues the same
+card (`continueClosed`: reopen → write → close) instead of opening a second one; an
+over-budget answer, an expired card or a discarded card falls back to a new card.
+
 ## Guardrails
 
 - **Do not** apply this patch to a different plugin build. The installer will
@@ -199,8 +223,9 @@ for the turn answer is unaffected.
   newest pristine copy is never pruned), so keep an out-of-tree copy of the
   pristine bundle if you need a permanent rollback target.
 - A stale `.monitor-install.lock` is reclaimed automatically when its pid is gone
-  or it is older than 15 minutes; do not delete a lock that belongs to a running
-  install.
+  or it is older than 15 minutes; a lock directory that carries no pid file is only
+  treated as stale once the directory itself is older than 15 minutes. Do not delete a
+  lock that belongs to a running install.
 - A card's streaming window ends 10 minutes after the card is created: the first
   late write returns `200850` (`card streaming timeout`) and later ones `300309`
   (`streaming mode is closed`). On 2026.11.7 the card-write layer (`putElement()`)
@@ -228,9 +253,9 @@ systemctl --user restart openclaw-gateway.service
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | plugin build | `2026.11.1` | `2026.11.2`, `2026.11.3` | `2026.11.5` | `2026.11.6` | `2026.11.7` | `2026.11.9` | `2026.11.10` | `2026.11.12` | `2026.11.13` | `2026.12.1` |
 | pristine SHA-256 | `6dbfa74bcad154b68d206f7d54883b8679a3b308332954a29f2d0f91af7bddb7` | `44f6d50f1fe6dbfa9cfb12aef47e954589391929721d985deb2ecf976de4aab6` | `8d5cfbd6d9baf330da775a20850de522e62802d211d43f8af91f5063266d9e07` | `36a2c58e4e0b8887e372cf881321c4c0c876a35e9039f5b6b72326122d29517c` | `1bee687d4849b1628d536ee8490f66b6ae761d2bfc980fd24ffaa53a4259d74e` | `359a1e8eb4e072a0f6cccd3f0b7cb63a4cec4194d678e87c286737a4bab5b880` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327` | `edf7751f083494d54130cb2f0a8c53859e85bd0e28fa3348841cf599dbca2abf` |
-| patched SHA-256 | `a5664b511b5004199dba5cbe777c12d7c39fc4c7a70e585fd81236646ecf7a84` | `2472f7a1637391eeb07ba133c61d4acd190031ccf4c82a42551534216ded2864` | `9c88ab9bd55e443d38c6c7f6e5bcbe2c47b5847c459f37a768d00a01e1cb2032` | `a8d6d9fab77b8ad8ab9545e14e38e9cc00a8ee5c4cfeb267639ea992c5c16781` | `343976b23d06fd98b08679cc8a9d3b04ecb4e4904312f0452b01cc33c007b0b1` | `829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527` | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` | `500a8f12033d62e8d57ec5b8a3460e7153366bb658dd5417917b851c34bf69c6` | `8a45cae5d27aeaf3d5861083d1953329f8b60e40d643d78959bb659af4d52fb8` |
-| patch SHA-256 | `485950c853b37ede8fa02da5a53a8be064f119a212ff4e6294a11b9d1006c1dd` | `de564abef3ba8d746f33b39db41b6b22e1b38931f02a0dc6ca9445395a6a9348` | `8164c44d84f965d318285adaec2f95b68284b24dae33c52e3d2a60b74a24570c` | `83f827ed1f24bbb0785c80115a3423299f2a9768de69d070e87235575d2477ce` | `14095f5b37f955632e069385c5e657fb702d4a1fa826c81b08707bf58def5d9e` | `55e3f7ebafcd2f0d680bd278e205c27f54b2852d615dc8b3c1fc1d18040eb590` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `71c2157cedd5dcef6abf8630590989a5ad552e5a5ebf467dbe47792daae1b6e4` | `eec8303d8e8cd1d95a1fde78d9722ea298239afe165d48a5f899a06ae2afd262` |
-| patch hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 35 | 35 |
-| test assertions | 289 | 289 | 289 | 289 | 289 | 289 | 289 | 289 | 289 | 289 |
+| patched SHA-256 | `a5664b511b5004199dba5cbe777c12d7c39fc4c7a70e585fd81236646ecf7a84` | `2472f7a1637391eeb07ba133c61d4acd190031ccf4c82a42551534216ded2864` | `9c88ab9bd55e443d38c6c7f6e5bcbe2c47b5847c459f37a768d00a01e1cb2032` | `a8d6d9fab77b8ad8ab9545e14e38e9cc00a8ee5c4cfeb267639ea992c5c16781` | `343976b23d06fd98b08679cc8a9d3b04ecb4e4904312f0452b01cc33c007b0b1` | `829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527` | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` | `fd7382d4a6550efc62ea054f9ad4425364c74a315aec45eff41bccb19b3317f9` | `eab86f511548ed16d34464649a470e391727e5bc40034129bc429e24de43e2fa` |
+| patch SHA-256 | `485950c853b37ede8fa02da5a53a8be064f119a212ff4e6294a11b9d1006c1dd` | `de564abef3ba8d746f33b39db41b6b22e1b38931f02a0dc6ca9445395a6a9348` | `8164c44d84f965d318285adaec2f95b68284b24dae33c52e3d2a60b74a24570c` | `83f827ed1f24bbb0785c80115a3423299f2a9768de69d070e87235575d2477ce` | `14095f5b37f955632e069385c5e657fb702d4a1fa826c81b08707bf58def5d9e` | `55e3f7ebafcd2f0d680bd278e205c27f54b2852d615dc8b3c1fc1d18040eb590` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `78e553d52e33f24b6b265e5de6d9086c756e842bd4419d963f47e87525bbf5b1` | `bcaee769460750b63d2f3833ca110dfbf6abb1c4db318914a91c29dd1f160969` |
+| patch hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 41 | 41 |
+| test assertions | 356 | 356 | 356 | 356 | 356 | 356 | 356 | 356 | 356 | 356 |
 
 See `README.md` for behavior and limitations.
