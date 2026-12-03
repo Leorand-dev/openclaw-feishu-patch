@@ -46,9 +46,11 @@ def regen_channel(version, directory):
         return None
     if not (orig_path.is_file() and patched_path.is_file()):
         raise SystemExit(f"{version}: channel bundle pair is incomplete")
-    orig_text = orig_path.read_text(encoding="utf-8")
-    patched_text = patched_path.read_text(encoding="utf-8")
-    assert "\r\n" not in orig_text and "\r\n" not in patched_text
+    # read_bytes().decode() on purpose: read_text() normalises newlines,
+    # which would make the CRLF guard below dead code.
+    orig_text = orig_path.read_bytes().decode("utf-8")
+    patched_text = patched_path.read_bytes().decode("utf-8")
+    assert "\r\n" not in orig_text and "\r\n" not in patched_text, f"{version}: CRLF channel bundle"
     diff = difflib.unified_diff(
         orig_text.splitlines(), patched_text.splitlines(),
         fromfile="original.mjs", tofile="patched.mjs", lineterm="",
@@ -68,9 +70,11 @@ def regen(version):
     directory = PATCHES / version
     orig_path = directory / "original.mjs"
     patched_path = directory / "patched.mjs"
-    orig_text = orig_path.read_text(encoding="utf-8")
-    patched_text = patched_path.read_text(encoding="utf-8")
-    assert "\r\n" not in orig_text and "\r\n" not in patched_text
+    # read_bytes().decode() on purpose: read_text() normalises newlines,
+    # which would make the CRLF guard below dead code.
+    orig_text = orig_path.read_bytes().decode("utf-8")
+    patched_text = patched_path.read_bytes().decode("utf-8")
+    assert "\r\n" not in orig_text and "\r\n" not in patched_text, f"{version}: CRLF bundle"
     diff = difflib.unified_diff(
         orig_text.splitlines(), patched_text.splitlines(),
         fromfile="original.mjs", tofile="patched.mjs", lineterm="",
@@ -159,7 +163,7 @@ for entry in previous_patched:
 for entry in versions:
     by_sha[entry["patched_sha256"]] = {"version": entry["version"], "sha256": entry["patched_sha256"]}
 history["schema"] = 1
-history["patched"] = sorted(by_sha.values(), key=lambda e: version_key(e["version"]))[-20:]
+history["patched"] = sorted(by_sha.values(), key=lambda e: version_key(e["version"]))
 channel_seen = {}
 for entry in history.get("channel", []) or []:
     if entry.get("sha256") and entry.get("version"):
@@ -168,7 +172,7 @@ for entry in versions:
     channel = entry.get("channel")
     if channel:
         channel_seen[channel["patched_sha256"]] = {"version": entry["version"], "sha256": channel["patched_sha256"]}
-history["channel"] = sorted(channel_seen.values(), key=lambda e: version_key(e["version"]))[-20:]
+history["channel"] = sorted(channel_seen.values(), key=lambda e: version_key(e["version"]))
 HISTORY_PATH.write_text(
     json.dumps(history, ensure_ascii=False, indent=2) + "\n",
     encoding="utf-8", newline="\n",
@@ -180,7 +184,11 @@ current_channel_patched = {
 known_channel_patched = [
     e for e in history.get("channel", []) if e["sha256"] not in current_channel_patched
 ]
-print(f"history: {len(known_patched)} previous patched build(s) for in-place upgrade")
+print(
+    f"history: keeping {len(history['patched'])} patched entr(y/ies) and "
+    f"{len(history['channel'])} channel entr(y/ies); "
+    f"{len(known_patched)} previous patched build(s) for in-place upgrade"
+)
 
 manifest["versions"] = [
     {
@@ -290,9 +298,31 @@ sum_lines.append(f'{sha_bytes(HISTORY_PATH.read_bytes())}  HISTORY.json')
 sums_path = PATCHES / "SHA256SUMS"
 sums_path.write_text("\n".join(sum_lines) + "\n", encoding="utf-8", newline="\n")
 
-# ---- root SHA256SUMS (installer + metadata + every patch file) -----------
+# ---- README hunk count (internal copy; optional) --------------------------
+rd_path = ROOT / "README.md"
+if rd_path.is_file():
+    rd_raw = rd_path.read_bytes()
+    rd_newline = "\r\n" if b"\r\n" in rd_raw else "\n"
+    rd = rd_raw.decode("utf-8")
+    base_hunks = versions[-1]["hunks"]
+    rd, count = re.subn(r"The patch \(\d+ hunks\)", f"The patch ({base_hunks} hunks)", rd)
+    if count:
+        # preserve the file's existing newline style (the docs are CRLF)
+        rd_lf = rd.replace("\r\n", "\n")
+        rd_path.write_bytes(rd_lf.replace("\n", rd_newline).encode("utf-8"))
+
+# ---- root SHA256SUMS (installer + metadata + tooling + tests + CI + docs) --
 root_entries = [("install.sh", ROOT / "install.sh")]
-for rel in ("patches/MANIFEST.json", "patches/UPGRADES.json", "patches/HISTORY.json"):
+for rel in (
+    "patches/MANIFEST.json",
+    "patches/UPGRADES.json",
+    "patches/HISTORY.json",
+    "patches/SHA256SUMS",
+    ".github/workflows/verify.yml",
+    "README.md",
+    "AGENTS.md",
+    "VERIFICATION.md",
+):
     candidate = ROOT / rel
     if candidate.is_file():
         root_entries.append((rel, candidate))
@@ -303,20 +333,23 @@ for entry in versions:
     if channel:
         crel = f"patches/{channel['patch']}"
         root_entries.append((crel, ROOT / crel))
+for tool in sorted((ROOT / "tools").glob("*.py")):
+    root_entries.append((tool.relative_to(ROOT).as_posix(), tool))
+for test in sorted((ROOT / "tests").glob("*.mjs")):
+    root_entries.append((test.relative_to(ROOT).as_posix(), test))
+# deterministic: sorted by path, each file listed exactly once
+seen = set()
+unique_entries = []
+for rel, path in sorted(root_entries, key=lambda item: item[0]):
+    if rel in seen:
+        continue
+    seen.add(rel)
+    unique_entries.append((rel, path))
 root_sums_path = ROOT / "SHA256SUMS"
 root_sums_path.write_text(
-    "\n".join(f"{sha_bytes(path.read_bytes())}  {rel}" for rel, path in root_entries) + "\n",
+    "\n".join(f"{sha_bytes(path.read_bytes())}  {rel}" for rel, path in unique_entries) + "\n",
     encoding="utf-8", newline="\n",
 )
-
-# ---- README hunk count (internal copy; optional) --------------------------
-rd_path = ROOT / "README.md"
-if rd_path.is_file():
-    rd = rd_path.read_text(encoding="utf-8")
-    base_hunks = versions[-1]["hunks"]
-    rd, count = re.subn(r"The patch \(\d+ hunks\)", f"The patch ({base_hunks} hunks)", rd)
-    if count:
-        rd_path.write_text(rd, encoding="utf-8", newline="\n")
 
 # ---- consistency re-checks ------------------------------------------------
 sums = sums_path.read_text(encoding="utf-8")

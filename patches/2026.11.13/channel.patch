@@ -1,18 +1,30 @@
 --- original.mjs
 +++ patched.mjs
-@@ -933,6 +933,11 @@
+@@ -931,8 +931,22 @@
+ 		replyToMode: ctx.replyToMode
+ 	});
  }
++/** v5.3: only a lane the caller marked as a notice lane may fold into the turn card. */
++function resolveFeishuNoticeLane(ctx) {
++	const kind = ctx?.replyPayloadSendingHook?.kind;
++	if (kind === "block") return "progress";
++	if (kind === "final") return "never";
++	return ctx?.noticeLane === "never" ? "never" : "notice";
++}
  async function sendOutboundText(params) {
- 	const { cfg, to, text, accountId, replyToMessageId, replyInThread, onDeliveryResult } = params;
-+	const noticeBus = globalThis.__feishuNoticeBusV1;
-+	if (noticeBus?.version === 1 && typeof noticeBus.gate === "function") {
-+		const noticeResult = await noticeBus.gate({ to, text }).catch(() => null);
-+		if (noticeResult) return await reportFeishuOutboundDelivery(noticeResult, onDeliveryResult);
+-	const { cfg, to, text, accountId, replyToMessageId, replyInThread, onDeliveryResult } = params;
++	const { cfg, to, text, accountId, replyToMessageId, replyInThread, onDeliveryResult, noticeLane } = params;
++	if (noticeLane !== "never" && !replyToMessageId && !replyInThread) {
++		const noticeBus = globalThis.__feishuNoticeBusV2;
++		if (noticeBus?.version === 2 && typeof noticeBus.gate === "function") {
++			const noticeResult = await noticeBus.gate({ to, text, accountId, lane: noticeLane }).catch(() => null);
++			if (noticeResult) return await reportFeishuOutboundDelivery(noticeResult, onDeliveryResult);
++		}
 +	}
  	const commentResult = await sendCommentThreadReply({
  		cfg,
  		to,
-@@ -945,7 +950,12 @@
+@@ -945,7 +959,12 @@
  		cfg,
  		accountId
  	}).config?.renderMode ?? "auto";
@@ -26,3 +38,43 @@
  	const tableMode = resolveMarkdownTableMode({
  		cfg,
  		channel: "feishu"
+@@ -1042,6 +1061,7 @@
+ 		for (const chunk of chunkFeishuMarkdown(text, FEISHU_TEXT_CHUNK_LIMIT)) lastResult = await sendText({
+ 			...ctx,
+ 			text: chunk,
++			noticeLane: "never",
+ 			replyToId: nextReplyToId()
+ 		});
+ 	}
+@@ -1220,6 +1240,7 @@
+ 					return toFeishuOutboundResult(await sendOutboundText({
+ 						...sendParams,
+ 						text: await buildFeishuMediaFallbackText({}),
++						noticeLane: "never",
+ 						...deliveryOptions
+ 					}));
+ 				}
+@@ -1228,6 +1249,7 @@
+ 			if (parseFeishuCommentTarget(to)) return toFeishuOutboundResult(await sendOutboundText({
+ 				...sendParams,
+ 				text,
++				noticeLane: "never",
+ 				...deliveryOptions
+ 			}));
+ 			const card = readNativeFeishuCardJson(text);
+@@ -1246,6 +1268,7 @@
+ 					title,
+ 					template: "blue"
+ 				} : void 0,
++				noticeLane: resolveFeishuNoticeLane(ctx),
+ 				...deliveryOptions
+ 			}));
+ 		},
+@@ -1275,6 +1298,7 @@
+ 			const sendText = (value, replyMode = nextReplyMode()) => sendOutboundText({
+ 				...sendParams,
+ 				text: value,
++				noticeLane: "never",
+ 				...replyMode,
+ 				...deliveryOptions
+ 			});

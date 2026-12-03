@@ -43,6 +43,12 @@ def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def version_key(version: str):
+    """Semver-ish ordering, identical to tools/finalize.py: 2026.11.10 must sort
+    after 2026.11.9 (a plain string sort puts 11.10 first)."""
+    return tuple(int(part) for part in str(version).split("."))
+
+
 def parse_hunks(patch_text: str):
     lines = patch_text.splitlines()
     hunks = []
@@ -141,7 +147,7 @@ def update_manifest(manifest_path: pathlib.Path, entry, set_current: bool):
     manifest = load_manifest(manifest_path)
     versions = [v for v in manifest.get("versions", []) if v.get("version") != entry["version"]]
     versions.append(entry)
-    versions.sort(key=lambda v: v["version"])
+    versions.sort(key=lambda v: version_key(v["version"]))
     manifest["versions"] = versions
     if set_current:
         manifest["current"] = entry["version"]

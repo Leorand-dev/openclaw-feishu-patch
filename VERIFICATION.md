@@ -37,17 +37,17 @@ still on 10.10 must upgrade the plugin before installing.
 | `patches/2026.11.9/feishu-tool-aggregation.patch` | `55e3f7ebafcd2f0d680bd278e205c27f54b2852d615dc8b3c1fc1d18040eb590` |
 | `patches/2026.11.10/feishu-tool-aggregation.patch` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` |
 | `patches/2026.11.12/feishu-tool-aggregation.patch` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` |
-| `patches/2026.11.13/feishu-tool-aggregation.patch` | `71c2157cedd5dcef6abf8630590989a5ad552e5a5ebf467dbe47792daae1b6e4` |
-| `patches/2026.12.1/feishu-tool-aggregation.patch` | `eec8303d8e8cd1d95a1fde78d9722ea298239afe165d48a5f899a06ae2afd262` |
-| `patches/2026.12.1/channel.patch` | `b72f8a71a5078a2a230b12b74deab4b51a7b59512d86faa10432485ba26b9bf4` |
-| `patches/2026.11.13/channel.patch` | `b72f8a71a5078a2a230b12b74deab4b51a7b59512d86faa10432485ba26b9bf4` |
+| `patches/2026.11.13/feishu-tool-aggregation.patch` | `78e553d52e33f24b6b265e5de6d9086c756e842bd4419d963f47e87525bbf5b1` |
+| `patches/2026.12.1/feishu-tool-aggregation.patch` | `bcaee769460750b63d2f3833ca110dfbf6abb1c4db318914a91c29dd1f160969` |
+| `patches/2026.12.1/channel.patch` | `6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a0711379afd0` |
+| `patches/2026.11.13/channel.patch` | `6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a0711379afd0` |
 | pristine channel bundle, 2026.12.1 | `553a51b9493f22510ffa7d05ff187ce69c86878bd1a3c9aee620d44745395d78` |
-| patched channel bundle, 2026.12.1 | `43c110cd819fef007f13f73ff0964d62d45762849f937b1ced6050b5a6f7c382` |
+| patched channel bundle, 2026.12.1 | `57b05a0f06b33af6cd070e5a86ba1daae9ae0bb72f49b2465f80f068e77ce6b6` |
 | pristine channel bundle, 2026.11.13 | `cb2e5061d1215ce632b12136ae678966e490f4fed6847fc542ac133787728527` |
-| patched channel bundle, 2026.11.13 | `c8ca508eae3cfd0a93e73014d9039362b43a5db9e5fd6a52e1585fa61b71ac74` |
+| patched channel bundle, 2026.11.13 | `cbeb3da81659313a14ee03ed7d52bb8b435b54667d051218db5cc4bfec5a03c3` |
 | pristine bundle, 2026.11.1 | `6dbfa74bcad154b68d206f7d54883b8679a3b308332954a29f2d0f91af7bddb7` |
 | patched bundle, 2026.11.1 | `a5664b511b5004199dba5cbe777c12d7c39fc4c7a70e585fd81236646ecf7a84` |
-| `patches/HISTORY.json` (previous patched builds) | up to 20 entries; installer `KNOWN_PATCHED` block |
+| `patches/HISTORY.json` (previous patched builds) | every previous patched build; installer `KNOWN_PATCHED` block |
 | pristine bundle, 2026.11.2 | `44f6d50f1fe6dbfa9cfb12aef47e954589391929721d985deb2ecf976de4aab6` |
 | patched bundle, 2026.11.2 | `2472f7a1637391eeb07ba133c61d4acd190031ccf4c82a42551534216ded2864` |
 | pristine bundle, 2026.11.5 | `8d5cfbd6d9baf330da775a20850de522e62802d211d43f8af91f5063266d9e07` |
@@ -61,9 +61,9 @@ still on 10.10 must upgrade the plugin before installing.
 | pristine bundle, 2026.11.10 | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` |
 | pristine bundle, 2026.11.13 | `fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327` |
 | patched bundle, 2026.11.10 | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` |
-| patched bundle, 2026.11.13 | `500a8f12033d62e8d57ec5b8a3460e7153366bb658dd5417917b851c34bf69c6` |
+| patched bundle, 2026.11.13 | `fd7382d4a6550efc62ea054f9ad4425364c74a315aec45eff41bccb19b3317f9` |
 | pristine bundle, 2026.12.1 | `edf7751f083494d54130cb2f0a8c53859e85bd0e28fa3348841cf599dbca2abf` |
-| patched bundle, 2026.12.1 | `8a45cae5d27aeaf3d5861083d1953329f8b60e40d643d78959bb659af4d52fb8` |
+| patched bundle, 2026.12.1 | `eab86f511548ed16d34464649a470e391727e5bc40034129bc429e24de43e2fa` |
 
 The bundle files are not redistributed in the public release; hashes are
 reference values for the exact supported builds.
@@ -72,9 +72,9 @@ reference values for the exact supported builds.
 
 | item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 35 | 35 |
-| forward apply | `6dbfa74b…` -> `a5664b51…`, 31/31 anchors unique | `44f6d50f…` -> `2472f7a1…`, 31/31 anchors unique | `8d5cfbd6…` -> `9c88ab9b…`, 31/31 anchors unique | `36a2c58e…` -> `a8d6d9fa…`, 31/31 anchors unique | `1bee687d…` -> `343976b2…`, 32/32 anchors unique | `359a1e8e…` -> `829b2491…`, 32/32 anchors unique | `b2920958…` -> `5e133638…`, 32/32 anchors unique | `b2920958…` -> `5e133638…`, 32/32 anchors unique | `edf7751f…` -> `38414a34…`, 35/35 anchors unique |
-| reverse apply | `a5664b51…` -> `6dbfa74b…`, byte-exact | `2472f7a1…` -> `44f6d50f…`, byte-exact | `9c88ab9b…` -> `8d5cfbd6…`, byte-exact | `a8d6d9fa…` -> `36a2c58e…`, byte-exact | `343976b2…` -> `1bee687d…`, byte-exact | `829b2491…` -> `359a1e8e…`, byte-exact | `5e133638…` -> `b2920958…`, byte-exact | `5e133638…` -> `b2920958…`, byte-exact | `c24e1f78…` -> `fc492c8c…`, byte-exact | `38414a34…` -> `edf7751f…`, byte-exact |
+| hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 41 | 41 |
+| forward apply | `6dbfa74b…` -> `a5664b51…`, 31/31 anchors unique | `44f6d50f…` -> `2472f7a1…`, 31/31 anchors unique | `8d5cfbd6…` -> `9c88ab9b…`, 31/31 anchors unique | `36a2c58e…` -> `a8d6d9fa…`, 31/31 anchors unique | `1bee687d…` -> `343976b2…`, 32/32 anchors unique | `359a1e8e…` -> `829b2491…`, 32/32 anchors unique | `b2920958…` -> `5e133638…`, 32/32 anchors unique | `b2920958…` -> `5e133638…`, 32/32 anchors unique | `fc492c8c…` -> `8fe618b6…`, 41/41 anchors unique | `edf7751f…` -> `065ea3ef…`, 41/41 anchors unique |
+| reverse apply | `a5664b51…` -> `6dbfa74b…`, byte-exact | `2472f7a1…` -> `44f6d50f…`, byte-exact | `9c88ab9b…` -> `8d5cfbd6…`, byte-exact | `a8d6d9fa…` -> `36a2c58e…`, byte-exact | `343976b2…` -> `1bee687d…`, byte-exact | `829b2491…` -> `359a1e8e…`, byte-exact | `5e133638…` -> `b2920958…`, byte-exact | `5e133638…` -> `b2920958…`, byte-exact | `8fe618b6…` -> `fc492c8c…`, byte-exact | `065ea3ef…` -> `edf7751f…`, byte-exact |
 
 - `tools/verify_patch.py --all=patches` -> forward and reverse byte-exact for
   the 2026.11.1, 2026.11.2, 2026.11.5, 2026.11.6, 2026.11.7, 2026.11.9 and
@@ -350,22 +350,24 @@ reply.
 
 ## Test results
 
-`tests/run-all.mjs` -> **7/7 suites, 0 failed, 289 assertions** against the
-2026.11.10 bundle; the v4.1- and v5.0-gated cases detect their build, so the older
-patched bundles (2026.11.1, 2026.11.2, 2026.11.5, 2026.11.6, 2026.11.7,
-2026.11.9) run 181 assertions each (the 2026.11.3 build carries the same bytes
-as 11.2, so the 11.2 result covers it):
+`tests/run-all.mjs` -> **8/8 suites, 0 failed, 356 assertions** (static count; the
+2026.11.13 / 2026.12.1 bundles execute 360, 2026.11.10 / 2026.11.12 execute 275 with the
+outbound-card and notice-lane suites skipped, and the older patched bundles
+(2026.11.1, 2026.11.2, 2026.11.5, 2026.11.6, 2026.11.7, 2026.11.9) execute 181 with three
+suites skipped; the 2026.11.3 build carries the same bytes as 11.2, so the 11.2 result
+covers it):
 
 | suite | assertions |
 | --- | --- |
 | parser/structured-details/content-only helpers | 62 |
 | aggregation/status/details (incl. prewarm) | 31 |
 | finalization/reliability (incl. api counter, answer-only content, payload lanes, reopen policy, tool-row drop) | 57 |
-| streaming-session shape (incl. window expiry/reopen, live shrink, write breaker) | 67 |
+| streaming-session shape (incl. window expiry/reopen, live shrink, write breaker, v5.3 replace-breaker probe) | 71 |
 | idle-hold behavior | 6 |
-| v5.0 tool outcomes/row chips/paging | 52 |
-| v5.1 outbound card policy | 14 |
-| **total** | **289** |
+| v5.0 tool outcomes/row chips/paging | 53 |
+| v5.1 outbound card policy (incl. v5.3 lane resolver) | 24 |
+| v5.3 notice lane/bus/continue-closed | 52 |
+| **total** | **356** |
 
 The two version-sensitive suites are branch-aware: `hasReopen` detects the 11.7
 `putElement()` layer, so 11.7 asserts the reopen/retry policy while the older
@@ -914,3 +916,35 @@ b72f8a71...). `install.sh` grew a `KNOWN_CHANNEL_PATCHED` block: a host
 that carries the previous channel patch restores the pristine `channel-*.mjs` from
 `.channel.backup-*.mjs` and patches forward, exactly like the monitor bundle.
 `tests/test-outbound-card-1111.mjs` now runs 14 assertions (7/7 suites, 289 total).
+
+## v5.3 — notice lane, continue-closed card and audit fixes
+
+Scope: the 2026.11.13 and 2026.12.1 bundles — monitor `fc492c8c…` -> `fd7382d4…` / `edf7751f…` -> `eab86f51…`, channel `cb2e5061…` -> `cbeb3da8…` / `553a51b9…` -> `57b05a0f…`, monitor patch `78e553d5…` / `bcaee769…`, channel patch `6d5d04ae…` (7 hunks, byte-identical for both builds).
+
+- Notice lane: `resolveFeishuNoticeLane(ctx)` in the channel bundle pins answers, media
+  captions, TTS supplement text and comment-target sends to `never`, sends `block`
+  payloads on the `progress` lane and everything else on the `notice` lane; the monitor's bus v2
+  (`__feishuNoticeBusV2`, `version: 2`) answers only for those two lanes, so a v5.2
+  channel is never folded. Keys are normalized (`chat:oc_x` / `feishu:chat:oc_x` / `oc_x`
+  collapse to `oc_x`) and account-scoped (`default` and an unnamed account share a key).
+- Notices land in a dedicated `#notice` element, keep the newest four lines, and are
+  redacted, HTML-escaped and capped at 800 characters; a closed card is reopened, written
+  and closed again (`streaming_mode` ends `false`), and an expired or discarded card passes
+  the text through. A notice that could not be written leaves the buffer untouched, so a
+  later card in the same turn never shows a line the user did not receive.
+- A final payload that arrives after the card was closed continues the same card
+  (`continueClosed`); an over-budget answer, an expired card or a discarded card falls back
+  to a new card.
+- Audit fixes: five redaction gaps closed (`curl -u user:pass`, `?key=…`,
+  `mysql -pSECRET`, `the password is …`, `认证 token 是 …`), a generic
+  tool-summary fallback (`` `ls -la` `` becomes a tool row), detail backticks stripped, the
+  panel keeps the newest 16 rows and counts the folded calls, per-element write coalescing,
+  error-level logging for undelivered panel writes, a 15 s cooldown probe for the
+  content-replace breaker, and an expired card that cannot be deleted is closed instead of
+  being left streaming.
+- Verified locally: `bash -n install.sh`; `python tools/verify_patch.py --all=patches`
+  (forward and reverse byte-exact, monitor and channel); `node tests/run-all.mjs` ->
+  `8/8 suites passed, 0 failed` on 2026.11.13 and 2026.12.1, `6/8` on 2026.11.10 /
+  2026.11.12 and `5/8` on 2026.11.1 (skipped suites are reported, never counted as
+  passes); `python tools/check_docs.py` -> release checks OK; `sha256sum -c` on both
+  `SHA256SUMS` files.
