@@ -31,6 +31,8 @@ the progress line instead of leaking into the answer.
 > This repository ships the patch, installer and tests. It does not redistribute
 > the upstream plugin bundle.
 
+Current patch version: **v5.4** (target build 2026.12.3).
+
 ## Supported builds
 
 | item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 | 2026.12.3 |

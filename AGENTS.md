@@ -4,6 +4,8 @@ This repository installs a build-pinned patch for the OpenClaw Feishu channel
 plugin. Use these steps when a user asks you to install, verify or roll back the
 patch.
 
+Current patch version: **v5.4** (target build 2026.12.3).
+
 ## Preconditions
 
 - Target plugin build must be **`@openclaw/feishu@2026.11.1`**,
