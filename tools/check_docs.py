@@ -40,6 +40,7 @@ DOC_COLUMNS = [
     ("2026.11.12",),
     ("2026.11.13",),
     ("2026.12.1",),
+    ("2026.12.3",),
 ]
 
 
@@ -251,6 +252,7 @@ for rel in (
     "README.md",
     "AGENTS.md",
     "VERIFICATION.md",
+    "FUNCTION-REFERENCE.md",
 ):
     if (ROOT / rel).is_file():
         expected_root.append(rel)
