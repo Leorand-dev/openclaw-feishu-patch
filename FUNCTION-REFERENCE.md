@@ -1,7 +1,7 @@
 # OpenClaw 飞书补丁 · 功能备查（v5.4）
 
 > 面向运维/排障的速查文档。权威数据以 `patches/MANIFEST.json`、`patches/SHA256SUMS`、`SHA256SUMS` 为准；本文记录**当前行为**与**常用操作**。
-> 最近更新：v5.4（六台主机已部署，GitHub `main` 已发布，CI 绿）。
+> 最近更新：v5.4 补丁 re-anchor 到 2026.12.3（六台主机已部署，GitHub `main` 已发布，CI 绿）。
 
 ---
 
@@ -206,7 +206,7 @@ sha256sum -c SHA256SUMS && (cd patches && sha256sum -c SHA256SUMS)
   `openclaw-feishu-dc69f44688__openclaw-generation__g-<hash>`（真正加载的副本），
   只有 `openclaw plugins list --json` 解析出来的那份生效；部署脚本已改为按该路径定位，
   找不到时回退到“generation 目录 + 已知哈希”扫描。
-- GitHub：`Leorand-dev/openclaw-feishu-patch` `main` = `pending`（CI run pending）
+- GitHub：`Leorand-dev/openclaw-feishu-patch` `main` 已包含 2026.12.3 发布提交 `599ba39`（CI run 47536863217 success）
 - 公开仓库**不含 bundle**（只有 docs / install.sh / patches(json+patch) / tests / tools / workflow）
 
 ---
