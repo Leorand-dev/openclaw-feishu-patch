@@ -354,6 +354,8 @@ failure marks the session `expired`, every later write returns `false` before
 touching the network, and close deletes the frozen card and reports no visible
 reply.
 
+Current patch version: **v5.4** (target build 2026.12.3).
+
 ## Test results
 
 `tests/run-all.mjs` -> **9/9 suites, 0 failed, 419 assertions** (static count; the

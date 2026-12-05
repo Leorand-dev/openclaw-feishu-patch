@@ -58,6 +58,12 @@ supported = [v for v in manifest.get("versions", []) if v.get("status") == "supp
 if not supported:
     fail("MANIFEST has no supported versions")
 
+# ---- patch version (distinct from the plugin build versions) ---------------
+patch_version = str(manifest.get("patch_version") or "").strip()
+if not re.fullmatch(r"\d+\.\d+", patch_version):
+    fail(f"MANIFEST.patch_version is missing or malformed: {patch_version!r}")
+canonical_version_line = f"Current patch version: **v{patch_version}**"
+
 installer = INSTALLER.read_text(encoding="utf-8")
 present_docs = [p for p in DOCS if p.exists()]
 
@@ -79,6 +85,8 @@ for entry in supported:
 blocks = re.findall(r"# BEGIN GENERATED VERSIONS(.*?)# END GENERATED VERSIONS", installer, re.S)
 if len(blocks) != 1:
     fail(f"install.sh must have exactly one generated VERSIONS block, found {len(blocks)}")
+if f'PATCH_VERSION="{patch_version}"' not in blocks[0]:
+    fail(f'install.sh generated block must declare PATCH_VERSION="{patch_version}"')
 for entry in supported:
     expected = f'{entry["version"]} {entry["original_sha256"]} {entry["patched_sha256"]} {entry["patch_sha256"]}'
     if expected not in blocks[0]:
@@ -205,6 +213,10 @@ assertion_total = sum(suite_counts.values())
 
 for doc in present_docs:
     text = doc.read_text(encoding="utf-8")
+    if canonical_version_line not in text:
+        fail(f"{doc.name} must state {canonical_version_line!r}")
+    if f"## v{patch_version} " not in text and doc.name == "VERIFICATION.md":
+        fail(f"{doc.name} needs a \"## v{patch_version} \u2014 ...\" section heading")
     if doc.name == "VERIFICATION.md":
         if hunk_row_verification not in text:
             fail(f"{doc.name} hunk row must read {hunk_row_verification}")
@@ -287,5 +299,5 @@ print(
     f"release checks OK: {len(supported)} supported version(s), {len(upgrades)} upgrade(s), "
     f"{len(known)} previous patched build(s), hunks "
     f"{', '.join(f'{version}={count}' for version, count in sorted(hunks.items()))}, "
-    f"{assertion_total} assertions, {len(present_docs)} docs"
+    f"{assertion_total} assertions, {len(present_docs)} docs, patch v{patch_version}"
 )

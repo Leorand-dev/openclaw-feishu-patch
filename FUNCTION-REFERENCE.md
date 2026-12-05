@@ -2,6 +2,8 @@
 
 > 面向运维/排障的速查文档。权威数据以 `patches/MANIFEST.json`、`patches/SHA256SUMS`、`SHA256SUMS` 为准；本文记录**当前行为**与**常用操作**。
 > 最近更新：v5.4 补丁 re-anchor 到 2026.12.3（六台主机已部署，GitHub `main` 已发布，CI 绿）。
+>
+> Current patch version: **v5.4** (target build 2026.12.3).
 
 ---
 
