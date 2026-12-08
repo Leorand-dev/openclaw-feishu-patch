@@ -65,6 +65,10 @@ still on 10.10 must upgrade the plugin before installing.
 | pristine bundle, 2026.12.1 | `edf7751f083494d54130cb2f0a8c53859e85bd0e28fa3348841cf599dbca2abf` |
 | patched bundle, 2026.12.1 | `3a03e6b6a5d2a62725e9d8b29f4ee72b4035f58292172bfd6770a9110fa3e0e1` |
 | `patches/2026.12.3/feishu-tool-aggregation.patch` | `0e428a6a75fecc433d4fc4d8a6f68842e415477135e968c6b9b79c33384adbad` |
+| `patches/2026.12.4/feishu-tool-aggregation.patch` | `0e428a6a75fecc433d4fc4d8a6f68842e415477135e968c6b9b79c33384adbad` |
+| `patches/2026.12.4/channel.patch` | `6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a0711379afd0` |
+| pristine bundle, 2026.12.4 | `40bb788ef026b58e6f6a9f5e99f31a5a6d0ba3c3df1b5434fd19acac705db6d6` |
+| patched bundle, 2026.12.4 | `12af77d78b137dfe3289b1e65cc51d0f9b2557a336aee0cc279ea92d15858574` |
 | `patches/2026.12.3/channel.patch` | `6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a0711379afd0` |
 | pristine channel bundle, 2026.12.3 | `c5abbbb12076e5b2a22ad5e08d36141bc3c77f80790929d480cf570bedf60abb` |
 | patched channel bundle, 2026.12.3 | `21850018f85569fe415a5985c638c9f938b02d8bd9130b30ec23184591b5f05c` |
@@ -76,7 +80,7 @@ reference values for the exact supported builds.
 
 ## Patch shape
 
-| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 | 2026.12.3 |
+| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 | 2026.12.3 / 2026.12.4 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 41 | 41 | 41 |
 | forward apply | `6dbfa74b…` -> `a5664b51…`, 32/32 anchors unique | `44f6d50f…` -> `2472f7a1…`, 32/32 anchors unique | `8d5cfbd6…` -> `9c88ab9b…`, 31/31 anchors unique | `36a2c58e…` -> `a8d6d9fa…`, 31/31 anchors unique | `1bee687d…` -> `343976b2…`, 32/32 anchors unique | `359a1e8e…` -> `829b2491…`, 32/32 anchors unique | `b2920958…` -> `f9a3dabb…`, 35/35 anchors unique | `b2920958…` -> `f9a3dabb…`, 35/35 anchors unique | `fc492c8c…` -> `5ce6e1cc…`, 41/41 anchors unique | `edf7751f…` -> `3a03e6b6…`, 41/41 anchors unique | `40bb788e…` -> `12af77d7…`, 41/41 anchors unique |
@@ -354,7 +358,7 @@ failure marks the session `expired`, every later write returns `false` before
 touching the network, and close deletes the frozen card and reports no visible
 reply.
 
-Current patch version: **v5.4** (target build 2026.12.3).
+Current patch version: **v5.4** (target build 2026.12.4).
 
 ## Test results
 
