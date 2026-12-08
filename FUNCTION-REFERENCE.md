@@ -213,7 +213,7 @@ sha256sum -c SHA256SUMS && (cd patches && sha256sum -c SHA256SUMS)
   `openclaw-feishu-dc69f44688__openclaw-generation__g-<hash>`（真正加载的副本），
   只有 `openclaw plugins list --json` 解析出来的那份生效；找不到 CLI 时（90 没有 `openclaw` 可执行文件）
   改用网关 state DB 里记录的 generation 目录（`strings openclaw.sqlite | grep generation` 出现次数最多的那个）
-- GitHub：`Leorand-dev/openclaw-feishu-patch` `main` = `pending`（CI run pending）
+- GitHub：`Leorand-dev/openclaw-feishu-patch` `main` 已包含 2026.12.4 发布提交 `099d3b1`（CI run 48017524990 success）
 - 公开仓库**不含 bundle**（只有 docs / install.sh / patches(json+patch) / tests / tools / workflow）
 
 ---
