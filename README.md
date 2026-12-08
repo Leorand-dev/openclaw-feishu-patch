@@ -9,6 +9,8 @@
 
 Current patch version: **v5.4** (target build 2026.12.4).
 
+Developed by **微智实验室** using **MiniMax M4**.
+
 </div>
 
 ---
