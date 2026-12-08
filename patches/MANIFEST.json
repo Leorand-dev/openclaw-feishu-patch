@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "current": "2026.12.4",
+  "current": "2026.12.5",
   "versions": [
     {
       "version": "2026.11.1",
@@ -159,7 +159,24 @@
         "patch": "2026.12.4/channel.patch",
         "hunks": 7
       }
+    },
+    {
+      "version": "2026.12.5",
+      "original_sha256": "f7b7a4e088c0ed9678281655c9ac6939dfa202ccdb4b2f7a82a116687160a972",
+      "patched_sha256": "518bb75affe05e193677a81dfc6a31b3f438bb7014f63f4318ceb8769e1d0384",
+      "patch_sha256": "6000858ab9852ad11aefb7d1702d999026decf22d8bc196b9e91864b0465157b",
+      "patch": "2026.12.5/feishu-tool-aggregation.patch",
+      "tests": "tests/run-all.mjs",
+      "adapter": "anchor-rebase-v1",
+      "status": "supported",
+      "channel": {
+        "original_sha256": "45eee7f09b95ee346a2f42643638998d8d06c1c6ce6beb8af435330887d08e77",
+        "patched_sha256": "e19b57cfd6416fba0610a41e51cc6c79d321cf853be88eddf0a27d3884d5a1c9",
+        "patch_sha256": "6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a0711379afd0",
+        "patch": "2026.12.5/channel.patch",
+        "hunks": 7
+      }
     }
   ],
-  "patch_version": "5.4"
+  "patch_version": "5.5"
 }

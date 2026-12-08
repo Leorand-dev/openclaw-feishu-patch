@@ -7,7 +7,7 @@
 [![verify-patch](https://github.com/Leorand-dev/openclaw-feishu-patch/actions/workflows/verify.yml/badge.svg)](https://github.com/Leorand-dev/openclaw-feishu-patch/actions/workflows/verify.yml)
 &nbsp;·&nbsp; **English** · [简体中文](README.zh-CN.md)
 
-Current patch version: **v5.4** (target build 2026.12.4).
+Current patch version: **v5.5** (target build 2026.12.5).
 
 Developed by **微智实验室** using **MiniMax M4**.
 
@@ -81,18 +81,20 @@ and restores the backup if anything fails. `--check` never touches the target.
 
 The installer selects a patch by the target's **SHA-256** — never by the version string.
 
-| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 | 2026.12.3 / 2026.12.4 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| plugin build | `2026.11.1` | `2026.11.2`, `2026.11.3` | `2026.11.5` | `2026.11.6` | `2026.11.7` | `2026.11.9` | `2026.11.10` | `2026.11.12` | `2026.11.13` | `2026.12.1` | `2026.12.3`, `2026.12.4` |
-| pristine SHA-256 | `6dbfa74bcad154b68d206f7d54883b8679a3b308332954a29f2d0f91af7bddb7` | `44f6d50f1fe6dbfa9cfb12aef47e954589391929721d985deb2ecf976de4aab6` | `8d5cfbd6d9baf330da775a20850de522e62802d211d43f8af91f5063266d9e07` | `36a2c58e4e0b8887e372cf881321c4c0c876a35e9039f5b6b72326122d29517c` | `1bee687d4849b1628d536ee8490f66b6ae761d2bfc980fd24ffaa53a4259d74e` | `359a1e8eb4e072a0f6cccd3f0b7cb63a4cec4194d678e87c286737a4bab5b880` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327` | `edf7751f083494d54130cb2f0a8c53859e85bd0e28fa3348841cf599dbca2abf` | `40bb788ef026b58e6f6a9f5e99f31a5a6d0ba3c3df1b5434fd19acac705db6d6` |
-| patched SHA-256 | `a5664b511b5004199dba5cbe777c12d7c39fc4c7a70e585fd81236646ecf7a84` | `2472f7a1637391eeb07ba133c61d4acd190031ccf4c82a42551534216ded2864` | `9c88ab9bd55e443d38c6c7f6e5bcbe2c47b5847c459f37a768d00a01e1cb2032` | `a8d6d9fab77b8ad8ab9545e14e38e9cc00a8ee5c4cfeb267639ea992c5c16781` | `343976b23d06fd98b08679cc8a9d3b04ecb4e4904312f0452b01cc33c007b0b1` | `829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527` | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` | `5ce6e1cc63400b49da12e725c8cd29521600dda65da60370d636bcb44b7bb548` | `3a03e6b6a5d2a62725e9d8b29f4ee72b4035f58292172bfd6770a9110fa3e0e1` | `12af77d78b137dfe3289b1e65cc51d0f9b2557a336aee0cc279ea92d15858574` |
-| patch SHA-256 | `485950c853b37ede8fa02da5a53a8be064f119a212ff4e6294a11b9d1006c1dd` | `de564abef3ba8d746f33b39db41b6b22e1b38931f02a0dc6ca9445395a6a9348` | `8164c44d84f965d318285adaec2f95b68284b24dae33c52e3d2a60b74a24570c` | `83f827ed1f24bbb0785c80115a3423299f2a9768de69d070e87235575d2477ce` | `14095f5b37f955632e069385c5e657fb702d4a1fa826c81b08707bf58def5d9e` | `55e3f7ebafcd2f0d680bd278e205c27f54b2852d615dc8b3c1fc1d18040eb590` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `d27f414f3f39ab625781b1d148d04d2758256ae558ade0d3a3eaac1c3f0aff0a` | `043718c00aeaa46fe6bb795c658013c85bee02020d81359e9603ae79387a70a8` | `0e428a6a75fecc433d4fc4d8a6f68842e415477135e968c6b9b79c33384adbad` |
-| patch hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 41 | 41 | 41 |
-| test assertions | 419 | 419 | 419 | 419 | 419 | 419 | 419 | 419 | 419 | 419 | 419 |
+| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 | 2026.12.3 / 2026.12.4 | 2026.12.5 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| plugin build | `2026.11.1` | `2026.11.2`, `2026.11.3` | `2026.11.5` | `2026.11.6` | `2026.11.7` | `2026.11.9` | `2026.11.10` | `2026.11.12` | `2026.11.13` | `2026.12.1` | `2026.12.3`, `2026.12.4` | `2026.12.5` |
+| pristine SHA-256 | `6dbfa74bcad154b68d206f7d54883b8679a3b308332954a29f2d0f91af7bddb7` | `44f6d50f1fe6dbfa9cfb12aef47e954589391929721d985deb2ecf976de4aab6` | `8d5cfbd6d9baf330da775a20850de522e62802d211d43f8af91f5063266d9e07` | `36a2c58e4e0b8887e372cf881321c4c0c876a35e9039f5b6b72326122d29517c` | `1bee687d4849b1628d536ee8490f66b6ae761d2bfc980fd24ffaa53a4259d74e` | `359a1e8eb4e072a0f6cccd3f0b7cb63a4cec4194d678e87c286737a4bab5b880` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327` | `edf7751f083494d54130cb2f0a8c53859e85bd0e28fa3348841cf599dbca2abf` | `40bb788ef026b58e6f6a9f5e99f31a5a6d0ba3c3df1b5434fd19acac705db6d6` | `f7b7a4e088c0ed9678281655c9ac6939dfa202ccdb4b2f7a82a116687160a972` |
+| patched SHA-256 | `a5664b511b5004199dba5cbe777c12d7c39fc4c7a70e585fd81236646ecf7a84` | `2472f7a1637391eeb07ba133c61d4acd190031ccf4c82a42551534216ded2864` | `9c88ab9bd55e443d38c6c7f6e5bcbe2c47b5847c459f37a768d00a01e1cb2032` | `a8d6d9fab77b8ad8ab9545e14e38e9cc00a8ee5c4cfeb267639ea992c5c16781` | `343976b23d06fd98b08679cc8a9d3b04ecb4e4904312f0452b01cc33c007b0b1` | `829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527` | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` | `f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68` | `5ce6e1cc63400b49da12e725c8cd29521600dda65da60370d636bcb44b7bb548` | `3a03e6b6a5d2a62725e9d8b29f4ee72b4035f58292172bfd6770a9110fa3e0e1` | `12af77d78b137dfe3289b1e65cc51d0f9b2557a336aee0cc279ea92d15858574` | `518bb75affe05e193677a81dfc6a31b3f438bb7014f63f4318ceb8769e1d0384` |
+| patch SHA-256 | `485950c853b37ede8fa02da5a53a8be064f119a212ff4e6294a11b9d1006c1dd` | `de564abef3ba8d746f33b39db41b6b22e1b38931f02a0dc6ca9445395a6a9348` | `8164c44d84f965d318285adaec2f95b68284b24dae33c52e3d2a60b74a24570c` | `83f827ed1f24bbb0785c80115a3423299f2a9768de69d070e87235575d2477ce` | `14095f5b37f955632e069385c5e657fb702d4a1fa826c81b08707bf58def5d9e` | `55e3f7ebafcd2f0d680bd278e205c27f54b2852d615dc8b3c1fc1d18040eb590` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `27c6ea00403f778421b28e154f2bb4b7aa5c289848f457b3e80b496ff6797d40` | `d27f414f3f39ab625781b1d148d04d2758256ae558ade0d3a3eaac1c3f0aff0a` | `043718c00aeaa46fe6bb795c658013c85bee02020d81359e9603ae79387a70a8` | `0e428a6a75fecc433d4fc4d8a6f68842e415477135e968c6b9b79c33384adbad` | `6000858ab9852ad11aefb7d1702d999026decf22d8bc196b9e91864b0465157b` |
+| patch hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 41 | 41 | 41 | 41 |
+| test assertions | 419 | 419 | 419 | 419 | 419 | 419 | 419 | 419 | 419 | 419 | 419 | 419 |
 
 - `2026.11.2` and `2026.11.3` share one bundle; `2026.11.12` reuses the `2026.11.10` patch
   bytes; `2026.12.4` ships byte-identical monitor **and** channel bundles to `2026.12.3` and
-  reuses those patch bytes in its own version directory; `2026.11.8` is not vendored.
+  reuses those patch bytes in its own version directory; `2026.12.5` ships its own bundle
+  (renamed chunks plus the 12.4 comment-thread `senderReplyText` fix) and carries its own
+  re-anchored patch; `2026.11.8` is not vendored.
 - **In-place upgrade.** A host that still carries an older patched bundle is upgraded from
   the newest `.monitor.backup-*.mjs` whose hash equals the pristine build
   (`patches/HISTORY.json` → the installer's `KNOWN_PATCHED` block). If no pristine backup is
@@ -193,6 +195,15 @@ consumed by the channel bundle, so it spans both patched files.
   (monitor and channel), `--restart` restarts the gateway with a health probe, `--version`
   prints the patch version, and `tools/selftest_install.sh` runs the whole install matrix.
 
+### v5.5 — re-anchored to 2026.12.5
+
+`@openclaw/feishu@2026.12.5` is the same change set on a moved bundle: upstream renamed the
+content-hashed chunks, replaced the `parentPeer` ternary with a `peerId` variable, added
+`parentId` to the ingress access context and started passing `senderReplyText` for comment
+threads (the 12.4 comment bug). None of those lines touches a patch anchor, so the 41 monitor
+hunks re-anchor uniquely and the 7 channel hunks are byte-identical to 12.4. The card, notice,
+tool-panel and delivery paths are unchanged.
+
 ## Version notes
 
 | build | what upstream changed | effect on the patch |
@@ -210,17 +221,18 @@ consumed by the channel bundle, so it spans both patched files.
 | `2026.12.1` | message-content helpers moved into the delivery chunk, `sendPostReply` → `sendTextReply` | every anchor shifted 77 lines, same 41 + 7 hunks |
 | `2026.12.3` | topic-context hydration extracted, `resolveGroupName()` → `resolveGroupMetadata()`, inbound `turnAdoptionLifecycle` admission | all outside the hunks — re-anchored unchanged, 41 + 7 |
 | `2026.12.4` | byte-identical monitor and channel bundles to 12.3 | same patch bytes, own version directory |
+| `2026.12.5` | chunk renames, `peerId`/`parentPeer` refactor, `parentId`, comment-thread `senderReplyText` | all outside the hunks — re-anchored unchanged, 41 + 7 |
 
 ## Verification
 
 ```sh
 sha256sum -c SHA256SUMS
-cd tests && node run-all.mjs ../patches/2026.12.4/patched.mjs
+cd tests && node run-all.mjs ../patches/2026.12.5/patched.mjs
 python3 tools/check_docs.py
 python3 tools/verify_patch.py --all=patches
 ```
 
-Expected: `9/9 suites passed, 0 failed` on the 2026.12.4 / 2026.12.3 / 2026.12.1 /
+Expected: `9/9 suites passed, 0 failed` on the 2026.12.5 / 2026.12.3 / 2026.12.1 /
 2026.11.13 bundles. `2026.11.10` / `2026.11.12` run `6/9` with three skipped suites (no channel
 bundle next to a pre-v5.3 monitor bundle); the older builds run `5/9`. `tools/check_docs.py`
 counts 419 assertions statically and re-checks every documented hash, hunk count and

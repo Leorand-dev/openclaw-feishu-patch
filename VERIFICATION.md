@@ -1,6 +1,8 @@
-# Verification — openclaw-feishu-patch 2026.11.1 / 2026.11.2 / 2026.11.3 / 2026.11.5 / 2026.11.6 / 2026.11.7 / 2026.11.9 / 2026.11.10 / 2026.11.12 / 2026.11.13 / 2026.12.1
+# Verification — openclaw-feishu-patch 2026.11.1 / 2026.11.2 / 2026.11.3 / 2026.11.5 / 2026.11.6 / 2026.11.7 / 2026.11.9 / 2026.11.10 / 2026.11.12 / 2026.11.13 / 2026.12.1 / 2026.12.3 / 2026.12.4 / 2026.12.5
 
-Current supported builds: **`@openclaw/feishu@2026.12.1`** (current),
+Current supported builds: **`@openclaw/feishu@2026.12.5`** (current),
+**`@openclaw/feishu@2026.12.4`**, **`@openclaw/feishu@2026.12.3`**,
+**`@openclaw/feishu@2026.12.1`**,
 **`@openclaw/feishu@2026.11.13`**,
 **`@openclaw/feishu@2026.11.12`**,
 **`@openclaw/feishu@2026.11.10`**, **`@openclaw/feishu@2026.11.9`**,
@@ -74,17 +76,23 @@ still on 10.10 must upgrade the plugin before installing.
 | patched channel bundle, 2026.12.3 | `21850018f85569fe415a5985c638c9f938b02d8bd9130b30ec23184591b5f05c` |
 | pristine bundle, 2026.12.3 | `40bb788ef026b58e6f6a9f5e99f31a5a6d0ba3c3df1b5434fd19acac705db6d6` |
 | patched bundle, 2026.12.3 | `12af77d78b137dfe3289b1e65cc51d0f9b2557a336aee0cc279ea92d15858574` |
+| `patches/2026.12.5/feishu-tool-aggregation.patch` | `6000858ab9852ad11aefb7d1702d999026decf22d8bc196b9e91864b0465157b` |
+| `patches/2026.12.5/channel.patch` | `6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a0711379afd0` |
+| pristine channel bundle, 2026.12.5 | `45eee7f09b95ee346a2f42643638998d8d06c1c6ce6beb8af435330887d08e77` |
+| patched channel bundle, 2026.12.5 | `e19b57cfd6416fba0610a41e51cc6c79d321cf853be88eddf0a27d3884d5a1c9` |
+| pristine bundle, 2026.12.5 | `f7b7a4e088c0ed9678281655c9ac6939dfa202ccdb4b2f7a82a116687160a972` |
+| patched bundle, 2026.12.5 | `518bb75affe05e193677a81dfc6a31b3f438bb7014f63f4318ceb8769e1d0384` |
 
 The bundle files are not redistributed in the public release; hashes are
 reference values for the exact supported builds.
 
 ## Patch shape
 
-| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 | 2026.12.3 / 2026.12.4 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 41 | 41 | 41 |
-| forward apply | `6dbfa74b…` -> `a5664b51…`, 32/32 anchors unique | `44f6d50f…` -> `2472f7a1…`, 32/32 anchors unique | `8d5cfbd6…` -> `9c88ab9b…`, 31/31 anchors unique | `36a2c58e…` -> `a8d6d9fa…`, 31/31 anchors unique | `1bee687d…` -> `343976b2…`, 32/32 anchors unique | `359a1e8e…` -> `829b2491…`, 32/32 anchors unique | `b2920958…` -> `f9a3dabb…`, 35/35 anchors unique | `b2920958…` -> `f9a3dabb…`, 35/35 anchors unique | `fc492c8c…` -> `5ce6e1cc…`, 41/41 anchors unique | `edf7751f…` -> `3a03e6b6…`, 41/41 anchors unique | `40bb788e…` -> `12af77d7…`, 41/41 anchors unique |
-| reverse apply | `a5664b51…` -> `6dbfa74b…`, byte-exact | `2472f7a1…` -> `44f6d50f…`, byte-exact | `9c88ab9b…` -> `8d5cfbd6…`, byte-exact | `a8d6d9fa…` -> `36a2c58e…`, byte-exact | `343976b2…` -> `1bee687d…`, byte-exact | `829b2491…` -> `359a1e8e…`, byte-exact | `f9a3dabb…` -> `b2920958…`, byte-exact | `f9a3dabb…` -> `b2920958…`, byte-exact | `5ce6e1cc…` -> `fc492c8c…`, byte-exact | `3a03e6b6…` -> `edf7751f…`, byte-exact | `12af77d7…` -> `40bb788e…`, byte-exact |
+| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 | 2026.12.3 / 2026.12.4 | 2026.12.5 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 41 | 41 | 41 | 41 |
+| forward apply | `6dbfa74b…` -> `a5664b51…`, 32/32 anchors unique | `44f6d50f…` -> `2472f7a1…`, 32/32 anchors unique | `8d5cfbd6…` -> `9c88ab9b…`, 31/31 anchors unique | `36a2c58e…` -> `a8d6d9fa…`, 31/31 anchors unique | `1bee687d…` -> `343976b2…`, 32/32 anchors unique | `359a1e8e…` -> `829b2491…`, 32/32 anchors unique | `b2920958…` -> `f9a3dabb…`, 35/35 anchors unique | `b2920958…` -> `f9a3dabb…`, 35/35 anchors unique | `fc492c8c…` -> `5ce6e1cc…`, 41/41 anchors unique | `edf7751f…` -> `3a03e6b6…`, 41/41 anchors unique | `40bb788e…` -> `12af77d7…`, 41/41 anchors unique | `f7b7a4e0…` -> `518bb75a…`, 41/41 anchors unique |
+| reverse apply | `a5664b51…` -> `6dbfa74b…`, byte-exact | `2472f7a1…` -> `44f6d50f…`, byte-exact | `9c88ab9b…` -> `8d5cfbd6…`, byte-exact | `a8d6d9fa…` -> `36a2c58e…`, byte-exact | `343976b2…` -> `1bee687d…`, byte-exact | `829b2491…` -> `359a1e8e…`, byte-exact | `f9a3dabb…` -> `b2920958…`, byte-exact | `f9a3dabb…` -> `b2920958…`, byte-exact | `5ce6e1cc…` -> `fc492c8c…`, byte-exact | `3a03e6b6…` -> `edf7751f…`, byte-exact | `12af77d7…` -> `40bb788e…`, byte-exact | `518bb75a…` -> `f7b7a4e0…`, byte-exact |
 
 - `tools/verify_patch.py --all=patches` -> forward and reverse byte-exact for
   the 2026.11.1, 2026.11.2, 2026.11.5, 2026.11.6, 2026.11.7, 2026.11.9 and
@@ -358,7 +366,7 @@ failure marks the session `expired`, every later write returns `false` before
 touching the network, and close deletes the frozen card and reports no visible
 reply.
 
-Current patch version: **v5.4** (target build 2026.12.4).
+Current patch version: **v5.5** (target build 2026.12.5).
 
 ## Test results
 
@@ -1004,3 +1012,21 @@ and reverse byte-exact, monitor and channel); `node tests/run-all.mjs` -> `9/9 s
 2026.11.1 (skipped suites are reported, never counted as passes);
 `python tools/check_docs.py` -> release checks OK; `sha256sum -c` on both `SHA256SUMS` files;
 `bash tools/selftest_install.sh` -> every supported version passes.
+
+## v5.5 — re-anchor to 2026.12.5
+
+`@openclaw/feishu@2026.12.5` moves the upstream bundle and leaves this release's change set
+untouched. Upstream renamed the content-hashed chunks, replaced the `parentPeer` ternary with
+a `peerId` variable, added `parentId` to the ingress access context and started passing
+`senderReplyText` for comment threads (the 12.4 comment bug). None of those lines touches a
+patch anchor: the 41 monitor hunks re-anchor uniquely and the 7 channel hunks are
+byte-identical to 12.4 (`6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a0711379afd0`).
+
+| bundle | pristine | patched |
+| --- | --- | --- |
+| `monitor.account-1R42d3MO.mjs` | `f7b7a4e088c0ed9678281655c9ac6939dfa202ccdb4b2f7a82a116687160a972` | `518bb75affe05e193677a81dfc6a31b3f438bb7014f63f4318ceb8769e1d0384` |
+| `channel-A_vY4gTn.mjs` | `45eee7f09b95ee346a2f42643638998d8d06c1c6ce6beb8af435330887d08e77` | `e19b57cfd6416fba0610a41e51cc6c79d321cf853be88eddf0a27d3884d5a1c9` |
+
+`tools/verify_patch.py --all=patches` passes forward and reverse for all fourteen builds,
+`tools/selftest_install.sh` passes 17/17, and `tests/run-all.mjs` runs 9/9 suites on the
+2026.12.5 patched bundle.
