@@ -1,9 +1,9 @@
-# OpenClaw 飞书补丁 · 功能备查（v5.4）
+# OpenClaw 飞书补丁 · 功能备查（v5.5）
 
 > 面向运维/排障的速查文档。权威数据以 `patches/MANIFEST.json`、`patches/SHA256SUMS`、`SHA256SUMS` 为准；本文记录**当前行为**与**常用操作**。
-> 最近更新：v5.4 补丁已覆盖 2026.12.4（六台主机已部署，GitHub `main` 已发布，CI 绿）。
+> 最近更新：v5.5 补丁已覆盖 2026.12.5，12.4 及更早 build 仍受支持。
 >
-> Current patch version: **v5.4** (target build 2026.12.4).
+> Current patch version: **v5.5** (target build 2026.12.5).
 
 ---
 
@@ -27,18 +27,20 @@
 
 ## 2. 支持版本与产物
 
-- 支持 13 个版本：`2026.11.1 / 11.2 / 11.3 / 11.5 / 11.6 / 11.7 / 11.9 / 11.10 / 11.12 / 11.13 / 12.1 / 12.3 / 12.4`
+- 支持 14 个版本：`2026.11.1 / 11.2 / 11.3 / 11.5 / 11.6 / 11.7 / 11.9 / 11.10 / 11.12 / 11.13 / 12.1 / 12.3 / 12.4 / 12.5`
   - 11.2 与 11.3 共用同一 bundle；11.12 复用 11.10 的 patch 字节；
-    **12.4 的 monitor 与 channel bundle 与 12.3 字节完全相同**，直接复用 12.3 的 patch 字节；**11.8 未收录**
+    **12.4 的 monitor 与 channel bundle 与 12.3 字节完全相同**，直接复用 12.3 的 patch 字节；
+    12.5 换了上游 bundle（chunk 重命名、`parentId`、评论线程 `senderReplyText`），但补丁锚点全部命中，重新锚定后 41 + 7 hunks；**11.8 未收录**
   - 未收录/未知哈希：安装器直接拒绝（不会"尽力打补丁"）
 - 每个版本目录 `patches/<ver>/`：
   - monitor：`original.mjs`（纯净）、`patched.mjs`（打完后）、`feishu-tool-aggregation.patch`
-  - channel（仅 11.13 / 12.1 / 12.3 / 12.4）：`channel.original.mjs`、`channel.patched.mjs`、`channel.patch`
-- 当前三个 build 的哈希（v5.4，12.4 为当前 build）：
+  - channel（仅 11.13 / 12.1 / 12.3 / 12.4 / 12.5）：`channel.original.mjs`、`channel.patched.mjs`、`channel.patch`
+- 当前三个 build 的哈希（v5.5，12.5 为当前 build）：
 
 | 版本 | monitor pristine → patched | monitor patch | channel pristine → patched | channel patch |
 |---|---|---|---|---|
-| **2026.12.4 / 2026.12.3** | `40bb788e…` → `12af77d7…` | `0e428a6a…`（41 hunks） | `c5abbbb1…` → `21850018…` | `6d5d04ae…`（7 hunks） |
+| **2026.12.5** | `f7b7a4e0…` → `518bb75a…` | `6000858a…`（41 hunks） | `45eee7f0…` → `e19b57cf…` | `6d5d04ae…`（7 hunks） |
+| 2026.12.4 / 2026.12.3 | `40bb788e…` → `12af77d7…` | `0e428a6a…`（41 hunks） | `c5abbbb1…` → `21850018…` | `6d5d04ae…`（7 hunks） |
 | 2026.12.1 | `edf7751f…` → `3a03e6b6…` | `043718c0…`（41 hunks） | `553a51b9…` → `57b05a0f…` | `6d5d04ae…`（7 hunks） |
 | 2026.11.13 | `fc492c8c…` → `5ce6e1cc…` | `d27f414f…`（41 hunks） | `cb2e5061…` → `cbeb3da8…` | `6d5d04ae…`（7 hunks） |
 
