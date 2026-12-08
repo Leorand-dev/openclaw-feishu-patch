@@ -179,7 +179,7 @@
     {
       "version": "2026.12.5",
       "sha256": "518bb75affe05e193677a81dfc6a31b3f438bb7014f63f4318ceb8769e1d0384",
-      "deployed": false
+      "deployed": true
     }
   ],
   "channel": [
@@ -225,7 +225,7 @@
     {
       "version": "2026.12.5",
       "sha256": "e19b57cfd6416fba0610a41e51cc6c79d321cf853be88eddf0a27d3884d5a1c9",
-      "deployed": false
+      "deployed": true
     }
   ]
 }
