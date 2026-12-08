@@ -344,6 +344,7 @@ for rel in (
     "patches/HISTORY.json",
     "patches/SHA256SUMS",
     "README.md",
+    "README.zh-CN.md",
     "AGENTS.md",
     "VERIFICATION.md",
     "FUNCTION-REFERENCE.md",

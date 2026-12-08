@@ -17,7 +17,10 @@ PATCHES = ROOT / "patches"
 MANIFEST = PATCHES / "MANIFEST.json"
 HISTORY = PATCHES / "HISTORY.json"
 INSTALLER = ROOT / "install.sh"
-DOCS = [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "VERIFICATION.md"]
+DOCS = [ROOT / "README.md", ROOT / "README.zh-CN.md", ROOT / "AGENTS.md", ROOT / "VERIFICATION.md"]
+# README.zh-CN.md mirrors README.md in Chinese; it states the same facts with
+# localized row captions, so the same checks run against localized patterns.
+ZH_DOCS = {"README.zh-CN.md"}
 TESTS = ROOT / "tests"
 
 # v5.4: the suite list lives in tests/suites.json and is shared with run-all.mjs.
@@ -202,6 +205,8 @@ for column in DOC_COLUMNS:
     column_hunks.append(values.pop())
 hunk_row_readme = "| patch hunks | " + " | ".join(str(value) for value in column_hunks) + " |"
 hunk_row_verification = "| hunks | " + " | ".join(str(value) for value in column_hunks) + " |"
+hunk_row_zh = "| 补丁 hunk 数 | " + " | ".join(str(value) for value in column_hunks) + " |"
+version_line_zh = f"当前补丁版本：**v{patch_version}**"
 
 suite_counts = {}
 for label, filename in SUITE_LABELS:
@@ -210,11 +215,18 @@ for label, filename in SUITE_LABELS:
         fail(f"test suite missing: {test_path}")
     suite_counts[label] = len(re.findall(r'\bok\("', test_path.read_text(encoding="utf-8")))
 assertion_total = sum(suite_counts.values())
+assertion_row_zh = f"| 测试断言 | {assertion_total} | {assertion_total} |"
+assertion_text_zh = f"{assertion_total} 条断言"
 
 for doc in present_docs:
     text = doc.read_text(encoding="utf-8")
-    if canonical_version_line not in text:
-        fail(f"{doc.name} must state {canonical_version_line!r}")
+    zh = doc.name in ZH_DOCS
+    version_line = version_line_zh if zh else canonical_version_line
+    hunk_row = hunk_row_zh if zh else hunk_row_readme
+    assertion_row = assertion_row_zh if zh else f"| test assertions | {assertion_total} | {assertion_total} |"
+    assertion_text = assertion_text_zh if zh else f"{assertion_total} assertions"
+    if version_line not in text:
+        fail(f"{doc.name} must state {version_line!r}")
     if f"## v{patch_version} " not in text and doc.name == "VERIFICATION.md":
         fail(f"{doc.name} needs a \"## v{patch_version} \u2014 ...\" section heading")
     if doc.name == "VERIFICATION.md":
@@ -228,12 +240,12 @@ for doc in present_docs:
         if f"**{len(suite_counts)}/{len(suite_counts)} suites, 0 failed, {assertion_total} assertions**" not in text:
             fail(f"{doc.name} test summary must state {assertion_total} assertions")
     else:
-        if hunk_row_readme not in text:
-            fail(f"{doc.name} patch-hunk row must read {hunk_row_readme}")
-        if f"| test assertions | {assertion_total} | {assertion_total} |" not in text:
-            fail(f"{doc.name} assertion row must read | test assertions | {assertion_total} | {assertion_total} |")
-        if f"{assertion_total} assertions" not in text:
-            fail(f"{doc.name} must state {assertion_total} assertions")
+        if hunk_row not in text:
+            fail(f"{doc.name} patch-hunk row must read {hunk_row}")
+        if assertion_row not in text:
+            fail(f"{doc.name} assertion row must read {assertion_row}")
+        if assertion_text not in text:
+            fail(f"{doc.name} must state {assertion_text}")
 
 # ---- SHA256SUMS files match the tree --------------------------------------
 listed_root = []
@@ -262,6 +274,7 @@ for rel in (
     "patches/HISTORY.json",
     "patches/SHA256SUMS",
     "README.md",
+    "README.zh-CN.md",
     "AGENTS.md",
     "VERIFICATION.md",
     "FUNCTION-REFERENCE.md",
