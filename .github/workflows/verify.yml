@@ -51,6 +51,9 @@ jobs:
           - plugin_version: "2026.12.4"
             patch: "patches/2026.12.4/feishu-tool-aggregation.patch"
             channel_patch: "patches/2026.12.4/channel.patch"
+          - plugin_version: "2026.12.5"
+            patch: "patches/2026.12.5/feishu-tool-aggregation.patch"
+            channel_patch: "patches/2026.12.5/channel.patch"
 
     env:
       PLUGIN_VERSION: ${{ matrix.plugin_version }}
