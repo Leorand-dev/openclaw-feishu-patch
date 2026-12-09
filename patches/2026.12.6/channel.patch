@@ -1,0 +1,80 @@
+--- original.mjs
++++ patched.mjs
+@@ -1023,8 +1023,22 @@
+ 		replyToMode: ctx.replyToMode
+ 	});
+ }
++/** v5.3: only a lane the caller marked as a notice lane may fold into the turn card. */
++function resolveFeishuNoticeLane(ctx) {
++	const kind = ctx?.replyPayloadSendingHook?.kind;
++	if (kind === "block") return "progress";
++	if (kind === "final") return "never";
++	return ctx?.noticeLane === "never" ? "never" : "notice";
++}
+ async function sendOutboundText(params) {
+-	const { cfg, to, text, accountId, replyToMessageId, replyInThread, onDeliveryResult } = params;
++	const { cfg, to, text, accountId, replyToMessageId, replyInThread, onDeliveryResult, noticeLane } = params;
++	if (noticeLane !== "never" && !replyToMessageId && !replyInThread) {
++		const noticeBus = globalThis.__feishuNoticeBusV2;
++		if (noticeBus?.version === 2 && typeof noticeBus.gate === "function") {
++			const noticeResult = await noticeBus.gate({ to, text, accountId, lane: noticeLane }).catch(() => null);
++			if (noticeResult) return await reportFeishuOutboundDelivery(noticeResult, onDeliveryResult);
++		}
++	}
+ 	const commentResult = await sendCommentThreadReply({
+ 		cfg,
+ 		to,
+@@ -1037,7 +1051,12 @@
+ 		cfg,
+ 		accountId
+ 	}).config?.renderMode ?? "auto";
+-	const useCard = (renderMode === "card" || renderMode === "auto" && shouldUseFeishuCard(text)) && withinCardTableLimit(text);
++	// v5.1: renderMode "card" used to turn every outbound text into its own card —
++	// a yielded status line, a cron/announce notice or a message-tool send each became
++	// a separate card. Card-worthy content (fenced code or a markdown table) keeps the
++	// card; plain text and short status lines go out as rich-text posts, exactly like
++	// renderMode "auto". "raw" still never renders a card.
++	const useCard = renderMode !== "raw" && shouldUseFeishuCard(text) && withinCardTableLimit(text);
+ 	const tableMode = resolveMarkdownTableMode({
+ 		cfg,
+ 		channel: "feishu"
+@@ -1134,6 +1153,7 @@
+ 		for (const chunk of chunkFeishuMarkdown(text, FEISHU_TEXT_CHUNK_LIMIT)) lastResult = await sendText({
+ 			...ctx,
+ 			text: chunk,
++			noticeLane: "never",
+ 			replyToId: nextReplyToId()
+ 		});
+ 	}
+@@ -1312,6 +1332,7 @@
+ 					return toFeishuOutboundResult(await sendOutboundText({
+ 						...sendParams,
+ 						text: await buildFeishuMediaFallbackText({}),
++						noticeLane: "never",
+ 						...deliveryOptions
+ 					}));
+ 				}
+@@ -1320,6 +1341,7 @@
+ 			if (parseFeishuCommentTarget(to)) return toFeishuOutboundResult(await sendOutboundText({
+ 				...sendParams,
+ 				text,
++				noticeLane: "never",
+ 				...deliveryOptions
+ 			}));
+ 			const card = readNativeFeishuCardJson(text);
+@@ -1338,6 +1360,7 @@
+ 					title,
+ 					template: "blue"
+ 				} : void 0,
++				noticeLane: resolveFeishuNoticeLane(ctx),
+ 				...deliveryOptions
+ 			}));
+ 		},
+@@ -1367,6 +1390,7 @@
+ 			const sendText = (value, replyMode = nextReplyMode()) => sendOutboundText({
+ 				...sendParams,
+ 				text: value,
++				noticeLane: "never",
+ 				...replyMode,
+ 				...deliveryOptions
+ 			});
