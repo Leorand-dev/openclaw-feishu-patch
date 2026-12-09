@@ -4,7 +4,7 @@ This repository installs a build-pinned patch for the OpenClaw Feishu channel
 plugin. Use these steps when a user asks you to install, verify or roll back the
 patch.
 
-Current patch version: **v5.5** (target build 2026.12.5).
+Current patch version: **v5.6** (target build 2026.12.5).
 
 ## Preconditions
 
@@ -257,6 +257,14 @@ answer paging covers three pages (66 KB).
   the frozen card is deleted at close and the answer is delivered as a normal
   message. Do not add further retries for these two codes — one reopen per closed
   window is the supported budget.
+
+## Releases
+
+Every change ships as a release: bump `patch_version`, run the gates, publish to `main`,
+then tag `v<version>` and write a GitHub Release with the supported-builds hash table and
+the install commands. The full checklist, the release-note requirements and the deploy
+rails live in [`RELEASING.md`](RELEASING.md); a published tag is never moved — a fix is a
+new version.
 
 ## Rollback
 

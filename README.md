@@ -7,7 +7,7 @@
 [![verify-patch](https://github.com/Leorand-dev/openclaw-feishu-patch/actions/workflows/verify.yml/badge.svg)](https://github.com/Leorand-dev/openclaw-feishu-patch/actions/workflows/verify.yml)
 &nbsp;·&nbsp; **English** · [简体中文](README.zh-CN.md)
 
-Current patch version: **v5.5** (target build 2026.12.5).
+Current patch version: **v5.6** (target build 2026.12.5).
 
 Developed by **微智实验室** using **MiniMax M4**.
 
@@ -331,6 +331,8 @@ when no pristine backup exists.
 | [`AGENTS.md`](AGENTS.md) | agent-facing runbook: preconditions, install, verify, guardrails |
 | [`VERIFICATION.md`](VERIFICATION.md) | verification record: hashes, hunk counts, suite results, release notes |
 | [`FUNCTION-REFERENCE.md`](FUNCTION-REFERENCE.md) | 中文功能备查：生命周期、常量、通知总线、排障 |
+| [`RELEASING.md`](RELEASING.md) | 发布约定：版本号、门禁、tag + GitHub Release、部署纪律 |
+| [`RELEASING.md`](RELEASING.md) | release conventions: versioning, gates, tag + GitHub Release, deploy rails |
 | [`README.zh-CN.md`](README.zh-CN.md) | 简体中文版说明 |
 
 ## License

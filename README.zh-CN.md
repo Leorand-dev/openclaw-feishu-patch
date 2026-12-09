@@ -7,7 +7,7 @@
 [![verify-patch](https://github.com/Leorand-dev/openclaw-feishu-patch/actions/workflows/verify.yml/badge.svg)](https://github.com/Leorand-dev/openclaw-feishu-patch/actions/workflows/verify.yml)
 &nbsp;·&nbsp; [English](README.md) · **简体中文**
 
-当前补丁版本：**v5.5**（目标 build 2026.12.5）。
+当前补丁版本：**v5.6**（目标 build 2026.12.5）。
 
 由 **微智实验室** 使用 **MiniMax M4** 开发。
 

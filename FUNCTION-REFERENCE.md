@@ -1,9 +1,9 @@
-# OpenClaw 飞书补丁 · 功能备查（v5.5）
+# OpenClaw 飞书补丁 · 功能备查（v5.6）
 
 > 面向运维/排障的速查文档。权威数据以 `patches/MANIFEST.json`、`patches/SHA256SUMS`、`SHA256SUMS` 为准；本文记录**当前行为**与**常用操作**。
-> 最近更新：v5.5 补丁已覆盖 2026.12.5，12.4 及更早 build 仍受支持。
+> 最近更新：v5.6 为发布约定文档版（补丁字节与 v5.5 相同，覆盖 2026.12.5）。发布流程见 `RELEASING.md`。
 >
-> Current patch version: **v5.5** (target build 2026.12.5).
+> Current patch version: **v5.6** (target build 2026.12.5).
 
 ---
 
