@@ -1030,3 +1030,24 @@ byte-identical to 12.4 (`6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a07
 `tools/verify_patch.py --all=patches` passes forward and reverse for all fourteen builds,
 `tools/selftest_install.sh` passes 17/17, and `tests/run-all.mjs` runs 9/9 suites on the
 2026.12.5 patched bundle.
+
+## Fleet deployment (2026-12-09, 12.5)
+
+All six hosts moved to `@openclaw/feishu@2026.12.5` (`OpenClaw 2026.12.5`, build `7dea2a3`) and
+were re-patched to v5.5. The five Linux hosts (18/19/43/75/79) were patched and restarted on
+2026-12-08; the macOS host 90 followed on 2026-12-09, after its own plugin upgrade had wiped
+`dist/` and left the pristine 12.5 bundle (`f7b7a4e0…`). Every host now resolves the generation
+directory `g-3caf9a2be998d6e5` and matches the release pair exactly:
+
+| host | monitor | channel | service | health |
+| --- | --- | --- | --- | --- |
+| 18 / 19 / 43 / 75 / 79 (Linux) | `518bb75a…` | `e19b57cf…` | systemd `active`, `NRestarts=0` | 200 |
+| 90 (macOS, bun 1.4.4) | `518bb75a…` | `e19b57cf…` | launchd `state=running` | 200 |
+
+Each host ran `tests/run-all.mjs` against its installed bundle (9/9 suites, 0 failed, 423
+assertions), passed `sha256sum -c SHA256SUMS` (50/50), and keeps one pristine
+`.monitor.backup-*.mjs` plus `.channel.backup-*.mjs` pair for rollback. Host 90 restarted through
+`launchctl kickstart -k gui/$(id -u)/ai.openclaw.gateway` and logged
+`starting feishu[default] (mode: websocket)`, a resolved bot `open_id` and
+`WebSocket client started`; the Linux hosts returned health 200 with `NRestarts=0` after their
+systemd restart.
