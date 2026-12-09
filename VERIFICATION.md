@@ -1,6 +1,7 @@
-# Verification — openclaw-feishu-patch 2026.11.1 / 2026.11.2 / 2026.11.3 / 2026.11.5 / 2026.11.6 / 2026.11.7 / 2026.11.9 / 2026.11.10 / 2026.11.12 / 2026.11.13 / 2026.12.1 / 2026.12.3 / 2026.12.4 / 2026.12.5
+# Verification — openclaw-feishu-patch 2026.11.1 / 2026.11.2 / 2026.11.3 / 2026.11.5 / 2026.11.6 / 2026.11.7 / 2026.11.9 / 2026.11.10 / 2026.11.12 / 2026.11.13 / 2026.12.1 / 2026.12.3 / 2026.12.4 / 2026.12.5 / 2026.12.6
 
-Current supported builds: **`@openclaw/feishu@2026.12.5`** (current),
+Current supported builds: **`@openclaw/feishu@2026.12.6`** (current),
+**`@openclaw/feishu@2026.12.5`**,
 **`@openclaw/feishu@2026.12.4`**, **`@openclaw/feishu@2026.12.3`**,
 **`@openclaw/feishu@2026.12.1`**,
 **`@openclaw/feishu@2026.11.13`**,
@@ -82,17 +83,23 @@ still on 10.10 must upgrade the plugin before installing.
 | patched channel bundle, 2026.12.5 | `e19b57cfd6416fba0610a41e51cc6c79d321cf853be88eddf0a27d3884d5a1c9` |
 | pristine bundle, 2026.12.5 | `f7b7a4e088c0ed9678281655c9ac6939dfa202ccdb4b2f7a82a116687160a972` |
 | patched bundle, 2026.12.5 | `518bb75affe05e193677a81dfc6a31b3f438bb7014f63f4318ceb8769e1d0384` |
+| `patches/2026.12.6/feishu-tool-aggregation.patch` | `4be211888580fc2316c3a05cca7dd292eb15fb8c229e022383bac5b81b45a88a` |
+| `patches/2026.12.6/channel.patch` | `ab3eb23866ac0f065fd922533f0fd35c64756de7490148ecdb1868636a8581c2` |
+| pristine channel bundle, 2026.12.6 | `5888794d3e49e605aad1b9c35bf7e72b5c945f0e4dcd11cae628d9d570bba60d` |
+| patched channel bundle, 2026.12.6 | `72192aa537179b20e901ee06a34ae0830b426e442d7558e825a8ba5d28eb98a3` |
+| pristine bundle, 2026.12.6 | `ef377fc23399b307d57e4857a7c7710409a62772ad8886dc45676666bda0671e` |
+| patched bundle, 2026.12.6 | `154051ba2eec34ccb18dd4844f5aba03d0a7c102d61801e34d51eab497f854a6` |
 
 The bundle files are not redistributed in the public release; hashes are
 reference values for the exact supported builds.
 
 ## Patch shape
 
-| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 | 2026.12.3 / 2026.12.4 | 2026.12.5 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 41 | 41 | 41 | 41 |
-| forward apply | `6dbfa74b…` -> `a5664b51…`, 32/32 anchors unique | `44f6d50f…` -> `2472f7a1…`, 32/32 anchors unique | `8d5cfbd6…` -> `9c88ab9b…`, 31/31 anchors unique | `36a2c58e…` -> `a8d6d9fa…`, 31/31 anchors unique | `1bee687d…` -> `343976b2…`, 32/32 anchors unique | `359a1e8e…` -> `829b2491…`, 32/32 anchors unique | `b2920958…` -> `f9a3dabb…`, 35/35 anchors unique | `b2920958…` -> `f9a3dabb…`, 35/35 anchors unique | `fc492c8c…` -> `5ce6e1cc…`, 41/41 anchors unique | `edf7751f…` -> `3a03e6b6…`, 41/41 anchors unique | `40bb788e…` -> `12af77d7…`, 41/41 anchors unique | `f7b7a4e0…` -> `518bb75a…`, 41/41 anchors unique |
-| reverse apply | `a5664b51…` -> `6dbfa74b…`, byte-exact | `2472f7a1…` -> `44f6d50f…`, byte-exact | `9c88ab9b…` -> `8d5cfbd6…`, byte-exact | `a8d6d9fa…` -> `36a2c58e…`, byte-exact | `343976b2…` -> `1bee687d…`, byte-exact | `829b2491…` -> `359a1e8e…`, byte-exact | `f9a3dabb…` -> `b2920958…`, byte-exact | `f9a3dabb…` -> `b2920958…`, byte-exact | `5ce6e1cc…` -> `fc492c8c…`, byte-exact | `3a03e6b6…` -> `edf7751f…`, byte-exact | `12af77d7…` -> `40bb788e…`, byte-exact | `518bb75a…` -> `f7b7a4e0…`, byte-exact |
+| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 | 2026.12.3 / 2026.12.4 | 2026.12.5 | 2026.12.6 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 41 | 41 | 41 | 41 | 41 |
+| forward apply | `6dbfa74b…` -> `a5664b51…`, 32/32 anchors unique | `44f6d50f…` -> `2472f7a1…`, 32/32 anchors unique | `8d5cfbd6…` -> `9c88ab9b…`, 31/31 anchors unique | `36a2c58e…` -> `a8d6d9fa…`, 31/31 anchors unique | `1bee687d…` -> `343976b2…`, 32/32 anchors unique | `359a1e8e…` -> `829b2491…`, 32/32 anchors unique | `b2920958…` -> `f9a3dabb…`, 35/35 anchors unique | `b2920958…` -> `f9a3dabb…`, 35/35 anchors unique | `fc492c8c…` -> `5ce6e1cc…`, 41/41 anchors unique | `edf7751f…` -> `3a03e6b6…`, 41/41 anchors unique | `40bb788e…` -> `12af77d7…`, 41/41 anchors unique | `f7b7a4e0…` -> `518bb75a…`, 41/41 anchors unique | `ef377fc2…` -> `154051ba…`, 41/41 anchors unique |
+| reverse apply | `a5664b51…` -> `6dbfa74b…`, byte-exact | `2472f7a1…` -> `44f6d50f…`, byte-exact | `9c88ab9b…` -> `8d5cfbd6…`, byte-exact | `a8d6d9fa…` -> `36a2c58e…`, byte-exact | `343976b2…` -> `1bee687d…`, byte-exact | `829b2491…` -> `359a1e8e…`, byte-exact | `f9a3dabb…` -> `b2920958…`, byte-exact | `f9a3dabb…` -> `b2920958…`, byte-exact | `5ce6e1cc…` -> `fc492c8c…`, byte-exact | `3a03e6b6…` -> `edf7751f…`, byte-exact | `12af77d7…` -> `40bb788e…`, byte-exact | `518bb75a…` -> `f7b7a4e0…`, byte-exact | `154051ba…` -> `ef377fc2…`, byte-exact |
 
 - `tools/verify_patch.py --all=patches` -> forward and reverse byte-exact for
   the 2026.11.1, 2026.11.2, 2026.11.5, 2026.11.6, 2026.11.7, 2026.11.9 and
@@ -366,7 +373,7 @@ failure marks the session `expired`, every later write returns `false` before
 touching the network, and close deletes the frozen card and reports no visible
 reply.
 
-Current patch version: **v5.6** (target build 2026.12.5).
+Current patch version: **v5.7** (target build 2026.12.6).
 
 ## Test results
 
@@ -1013,6 +1020,37 @@ and reverse byte-exact, monitor and channel); `node tests/run-all.mjs` -> `9/9 s
 `python tools/check_docs.py` -> release checks OK; `sha256sum -c` on both `SHA256SUMS` files;
 `bash tools/selftest_install.sh` -> every supported version passes.
 
+## v5.7 — re-anchor to 2026.12.6
+
+`@openclaw/feishu@2026.12.6` refactors the reply dispatcher, so twelve of the reviewed
+anchors moved for the first time since 12.1. The upstream delta is 364 changed lines in the
+monitor bundle and 214 in the channel bundle:
+
+- `delivery` is no longer an inline property of the factory's return value but a
+  `const delivery = { … }` declared before it (one nesting level shallower), and the
+  message-tool reply path now calls `delivery.deliver(...)` directly;
+- the streaming-start backoff map and `activeFeishuReplySenders` moved into the channel
+  chunk (the monitor imports them);
+- `replyOptions` gained `onPreparedAgentRunStart` and `onAgentRunTerminalOutcome` before
+  `onModelSelected`, and `createFeishuReplyDispatcher` params gained `sourceTarget`;
+- the delivery result now carries a `finalization` promise resolved by the dispatcher.
+
+Nine anchors were adjusted by hand for this build — the streaming-card prelude (backoff map
+imported now), the six hunks inside `delivery.deliver` (dedented one level), the
+`replyOptions` insertion (anchored on `disableBlockStreaming` instead of `onModelSelected`)
+and the `noticeTargets` insertion (`sourceTarget` now sits between them). The remaining 32
+anchors matched byte-exactly, and the applied change set is identical to v5.5: 1622 added
+and 82 removed lines, zero symmetric difference.
+
+| bundle | pristine | patched |
+| --- | --- | --- |
+| `monitor.account-CeJ5a_s-.mjs` | `ef377fc23399b307d57e4857a7c7710409a62772ad8886dc45676666bda0671e` | `154051ba2eec34ccb18dd4844f5aba03d0a7c102d61801e34d51eab497f854a6` |
+| `channel-qiGUqsxN.mjs` | `5888794d3e49e605aad1b9c35bf7e72b5c945f0e4dcd11cae628d9d570bba60d` | `72192aa537179b20e901ee06a34ae0830b426e442d7558e825a8ba5d28eb98a3` |
+
+Verified: `node --check` on both bundles, `tests/run-all.mjs` 9/9 (423 assertions),
+`tools/verify_patch.py --all=patches` forward/reverse byte-exact, `tools/selftest_install.sh`
+17/17 and `tools/check_docs.py` OK with 15 supported builds.
+
 ## v5.6 — release conventions documented
 
 Documentation-only release: `RELEASING.md` now states the standing rule that every change
@@ -1061,3 +1099,16 @@ assertions), passed `sha256sum -c SHA256SUMS` (50/50), and keeps one pristine
 `starting feishu[default] (mode: websocket)`, a resolved bot `open_id` and
 `WebSocket client started`; the Linux hosts returned health 200 with `NRestarts=0` after their
 systemd restart.
+
+## Fleet deployment (2026-12-09, 12.6)
+
+Five Linux hosts moved to `OpenClaw 2026.12.6` (`d2bdde9`) and were re-patched to v5.7:
+monitor `154051ba…`, channel `72192aa5…`, health `200`, `NRestarts=0`, Feishu WebSocket
+reconnected after the restart. Hosts 18/19/43/79 resolve the generation copy
+`…__openclaw-generation__g-ea0ec4a299c9242e`; host 75 now loads the plugin from
+`~/.openclaw/extensions/feishu`, so the installer resolves the extensions copy (the deploy
+script gained the `extensions/*` layout) and patched it in place. Remote `tests/run-all.mjs` is
+9/9 (423 assertions) on every host, `sha256sum -c SHA256SUMS` passes 53/53, and each host keeps
+a pristine `.monitor.backup-*.mjs` / `.channel.backup-*.mjs` pair. macOS host 90 stays on
+2026.12.5 with the v5.5/v5.6 bytes (`518bb75a…` / `e19b57cf…`); the 2026.12.6 entry is ready
+for its upgrade.
