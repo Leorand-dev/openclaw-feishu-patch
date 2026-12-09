@@ -279,6 +279,7 @@ for rel in (
     "AGENTS.md",
     "VERIFICATION.md",
     "FUNCTION-REFERENCE.md",
+    "RELEASING.md",
 ):
     if (ROOT / rel).is_file():
         expected_root.append(rel)

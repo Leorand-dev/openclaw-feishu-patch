@@ -366,7 +366,7 @@ failure marks the session `expired`, every later write returns `false` before
 touching the network, and close deletes the frozen card and reports no visible
 reply.
 
-Current patch version: **v5.5** (target build 2026.12.5).
+Current patch version: **v5.6** (target build 2026.12.5).
 
 ## Test results
 
@@ -1012,6 +1012,16 @@ and reverse byte-exact, monitor and channel); `node tests/run-all.mjs` -> `9/9 s
 2026.11.1 (skipped suites are reported, never counted as passes);
 `python tools/check_docs.py` -> release checks OK; `sha256sum -c` on both `SHA256SUMS` files;
 `bash tools/selftest_install.sh` -> every supported version passes.
+
+## v5.6 — release conventions documented
+
+Documentation-only release: `RELEASING.md` now states the standing rule that every change
+ships as a tagged release, with the versioning scheme, the gate checklist, the required
+release-note contents, the tag rules and the deploy rails. `AGENTS.md` points to it, the
+READMEs list it, and `tools/finalize.py` / `tools/check_docs.py` cover it in the root
+`SHA256SUMS`. No bundle changed: the pristine/patched pairs, patch bytes and hunk counts
+are byte-identical to v5.5 (monitor `f7b7a4e0…` -> `518bb75a…`, channel `45eee7f0…` ->
+`e19b57cf…`, 41 + 7 hunks), so a host already on v5.5 needs no re-install.
 
 ## v5.5 — re-anchor to 2026.12.5
 

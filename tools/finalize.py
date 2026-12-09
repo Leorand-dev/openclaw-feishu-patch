@@ -348,6 +348,7 @@ for rel in (
     "AGENTS.md",
     "VERIFICATION.md",
     "FUNCTION-REFERENCE.md",
+    "RELEASING.md",
 ):
     candidate = ROOT / rel
     if candidate.is_file():
