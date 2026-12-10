@@ -1,9 +1,9 @@
-# OpenClaw 飞书补丁 · 功能备查（v5.7）
+# OpenClaw 飞书补丁 · 功能备查（v5.8）
 
 > 面向运维/排障的速查文档。权威数据以 `patches/MANIFEST.json`、`patches/SHA256SUMS`、`SHA256SUMS` 为准；本文记录**当前行为**与**常用操作**。
-> 最近更新：v5.7 已覆盖 2026.12.6（回复调度器重构，9 个锚点手工调整）。发布流程见 `RELEASING.md`。
+> 最近更新：v5.8 已覆盖 2026.12.7（chunk 合并 + 授权捕获，零锚点调整）。发布流程见 `RELEASING.md`。
 >
-> Current patch version: **v5.7** (target build 2026.12.6).
+> Current patch version: **v5.8** (target build 2026.12.7).
 
 ---
 
@@ -27,19 +27,20 @@
 
 ## 2. 支持版本与产物
 
-- 支持 15 个版本：`2026.11.1 / 11.2 / 11.3 / 11.5 / 11.6 / 11.7 / 11.9 / 11.10 / 11.12 / 11.13 / 12.1 / 12.3 / 12.4 / 12.5 / 12.6`
+- 支持 16 个版本：`2026.11.1 / 11.2 / 11.3 / 11.5 / 11.6 / 11.7 / 11.9 / 11.10 / 11.12 / 11.13 / 12.1 / 12.3 / 12.4 / 12.5 / 12.6 / 12.7`
   - 11.2 与 11.3 共用同一 bundle；11.12 复用 11.10 的 patch 字节；
     **12.4 的 monitor 与 channel bundle 与 12.3 字节完全相同**，直接复用 12.3 的 patch 字节；
     12.5 换了上游 bundle（chunk 重命名、`parentId`、评论线程 `senderReplyText`），但补丁锚点全部命中，重新锚定后 41 + 7 hunks；**11.8 未收录**
   - 未收录/未知哈希：安装器直接拒绝（不会"尽力打补丁"）
 - 每个版本目录 `patches/<ver>/`：
   - monitor：`original.mjs`（纯净）、`patched.mjs`（打完后）、`feishu-tool-aggregation.patch`
-  - channel（仅 11.13 / 12.1 / 12.3 / 12.4 / 12.5 / 12.6）：`channel.original.mjs`、`channel.patched.mjs`、`channel.patch`
-- 当前三个 build 的哈希（v5.7，12.6 为当前 build）：
+  - channel（仅 11.13 / 12.1 / 12.3 / 12.4 / 12.5 / 12.6 / 12.7）：`channel.original.mjs`、`channel.patched.mjs`、`channel.patch`
+- 当前三个 build 的哈希（v5.8，12.7 为当前 build）：
 
 | 版本 | monitor pristine → patched | monitor patch | channel pristine → patched | channel patch |
 |---|---|---|---|---|
-| **2026.12.6** | `ef377fc2…` → `154051ba…` | `4be21188…`（41 hunks） | `5888794d…` → `72192aa5…` | `ab3eb238…`（7 hunks） |
+| **2026.12.7** | `cf423ac5…` → `beb26538…` | `143b8984…`（41 hunks） | `25322483…` → `e62c578b…` | `b41ddb10…`（7 hunks） |
+| 2026.12.6 | `ef377fc2…` → `154051ba…` | `4be21188…`（41 hunks） | `5888794d…` → `72192aa5…` | `ab3eb238…`（7 hunks） |
 | 2026.12.5 | `f7b7a4e0…` → `518bb75a…` | `6000858a…`（41 hunks） | `45eee7f0…` → `e19b57cf…` | `6d5d04ae…`（7 hunks） |
 | 2026.12.4 / 2026.12.3 | `40bb788e…` → `12af77d7…` | `0e428a6a…`（41 hunks） | `c5abbbb1…` → `21850018…` | `6d5d04ae…`（7 hunks） |
 | 2026.12.1 | `edf7751f…` → `3a03e6b6…` | `043718c0…`（41 hunks） | `553a51b9…` → `57b05a0f…` | `6d5d04ae…`（7 hunks） |

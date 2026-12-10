@@ -1,6 +1,7 @@
-# Verification — openclaw-feishu-patch 2026.11.1 / 2026.11.2 / 2026.11.3 / 2026.11.5 / 2026.11.6 / 2026.11.7 / 2026.11.9 / 2026.11.10 / 2026.11.12 / 2026.11.13 / 2026.12.1 / 2026.12.3 / 2026.12.4 / 2026.12.5 / 2026.12.6
+# Verification — openclaw-feishu-patch 2026.11.1 / 2026.11.2 / 2026.11.3 / 2026.11.5 / 2026.11.6 / 2026.11.7 / 2026.11.9 / 2026.11.10 / 2026.11.12 / 2026.11.13 / 2026.12.1 / 2026.12.3 / 2026.12.4 / 2026.12.5 / 2026.12.6 / 2026.12.7
 
-Current supported builds: **`@openclaw/feishu@2026.12.6`** (current),
+Current supported builds: **`@openclaw/feishu@2026.12.7`** (current),
+**`@openclaw/feishu@2026.12.6`**,
 **`@openclaw/feishu@2026.12.5`**,
 **`@openclaw/feishu@2026.12.4`**, **`@openclaw/feishu@2026.12.3`**,
 **`@openclaw/feishu@2026.12.1`**,
@@ -89,17 +90,23 @@ still on 10.10 must upgrade the plugin before installing.
 | patched channel bundle, 2026.12.6 | `72192aa537179b20e901ee06a34ae0830b426e442d7558e825a8ba5d28eb98a3` |
 | pristine bundle, 2026.12.6 | `ef377fc23399b307d57e4857a7c7710409a62772ad8886dc45676666bda0671e` |
 | patched bundle, 2026.12.6 | `154051ba2eec34ccb18dd4844f5aba03d0a7c102d61801e34d51eab497f854a6` |
+| `patches/2026.12.7/feishu-tool-aggregation.patch` | `143b89841d9fd3d83caa39181983e21f3922a4f0d992547f5efb1410245f2cb2` |
+| `patches/2026.12.7/channel.patch` | `b41ddb1016ab0d3b4d626ecea8e54de0f0b9cd22c9a0b463d55682b4a88afa93` |
+| pristine channel bundle, 2026.12.7 | `25322483e98b380fc14e563abff8c8d6a5de951402a01941836657e743a53865` |
+| patched channel bundle, 2026.12.7 | `e62c578b86147821fdc99c8dc25647e62d29a231cb0cb2bf226bb29ab2e59065` |
+| pristine bundle, 2026.12.7 | `cf423ac5003f8af67e35dc996b0b32ec6d05e9b1b1a01c87a0841c3c8f5d29b0` |
+| patched bundle, 2026.12.7 | `beb265387d1cdd045a8967ef360a157e8addc78f761b147521f737129c78d3d2` |
 
 The bundle files are not redistributed in the public release; hashes are
 reference values for the exact supported builds.
 
 ## Patch shape
 
-| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 | 2026.12.3 / 2026.12.4 | 2026.12.5 | 2026.12.6 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 41 | 41 | 41 | 41 | 41 |
-| forward apply | `6dbfa74b…` -> `a5664b51…`, 32/32 anchors unique | `44f6d50f…` -> `2472f7a1…`, 32/32 anchors unique | `8d5cfbd6…` -> `9c88ab9b…`, 31/31 anchors unique | `36a2c58e…` -> `a8d6d9fa…`, 31/31 anchors unique | `1bee687d…` -> `343976b2…`, 32/32 anchors unique | `359a1e8e…` -> `829b2491…`, 32/32 anchors unique | `b2920958…` -> `f9a3dabb…`, 35/35 anchors unique | `b2920958…` -> `f9a3dabb…`, 35/35 anchors unique | `fc492c8c…` -> `5ce6e1cc…`, 41/41 anchors unique | `edf7751f…` -> `3a03e6b6…`, 41/41 anchors unique | `40bb788e…` -> `12af77d7…`, 41/41 anchors unique | `f7b7a4e0…` -> `518bb75a…`, 41/41 anchors unique | `ef377fc2…` -> `154051ba…`, 41/41 anchors unique |
-| reverse apply | `a5664b51…` -> `6dbfa74b…`, byte-exact | `2472f7a1…` -> `44f6d50f…`, byte-exact | `9c88ab9b…` -> `8d5cfbd6…`, byte-exact | `a8d6d9fa…` -> `36a2c58e…`, byte-exact | `343976b2…` -> `1bee687d…`, byte-exact | `829b2491…` -> `359a1e8e…`, byte-exact | `f9a3dabb…` -> `b2920958…`, byte-exact | `f9a3dabb…` -> `b2920958…`, byte-exact | `5ce6e1cc…` -> `fc492c8c…`, byte-exact | `3a03e6b6…` -> `edf7751f…`, byte-exact | `12af77d7…` -> `40bb788e…`, byte-exact | `518bb75a…` -> `f7b7a4e0…`, byte-exact | `154051ba…` -> `ef377fc2…`, byte-exact |
+| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 | 2026.12.3 / 2026.12.4 | 2026.12.5 | 2026.12.6 | 2026.12.7 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 41 | 41 | 41 | 41 | 41 | 41 |
+| forward apply | `6dbfa74b…` -> `a5664b51…`, 32/32 anchors unique | `44f6d50f…` -> `2472f7a1…`, 32/32 anchors unique | `8d5cfbd6…` -> `9c88ab9b…`, 31/31 anchors unique | `36a2c58e…` -> `a8d6d9fa…`, 31/31 anchors unique | `1bee687d…` -> `343976b2…`, 32/32 anchors unique | `359a1e8e…` -> `829b2491…`, 32/32 anchors unique | `b2920958…` -> `f9a3dabb…`, 35/35 anchors unique | `b2920958…` -> `f9a3dabb…`, 35/35 anchors unique | `fc492c8c…` -> `5ce6e1cc…`, 41/41 anchors unique | `edf7751f…` -> `3a03e6b6…`, 41/41 anchors unique | `40bb788e…` -> `12af77d7…`, 41/41 anchors unique | `f7b7a4e0…` -> `518bb75a…`, 41/41 anchors unique | `ef377fc2…` -> `154051ba…`, 41/41 anchors unique | `cf423ac5…` -> `beb26538…`, 41/41 anchors unique |
+| reverse apply | `a5664b51…` -> `6dbfa74b…`, byte-exact | `2472f7a1…` -> `44f6d50f…`, byte-exact | `9c88ab9b…` -> `8d5cfbd6…`, byte-exact | `a8d6d9fa…` -> `36a2c58e…`, byte-exact | `343976b2…` -> `1bee687d…`, byte-exact | `829b2491…` -> `359a1e8e…`, byte-exact | `f9a3dabb…` -> `b2920958…`, byte-exact | `f9a3dabb…` -> `b2920958…`, byte-exact | `5ce6e1cc…` -> `fc492c8c…`, byte-exact | `3a03e6b6…` -> `edf7751f…`, byte-exact | `12af77d7…` -> `40bb788e…`, byte-exact | `518bb75a…` -> `f7b7a4e0…`, byte-exact | `154051ba…` -> `ef377fc2…`, byte-exact | `beb26538…` -> `cf423ac5…`, byte-exact |
 
 - `tools/verify_patch.py --all=patches` -> forward and reverse byte-exact for
   the 2026.11.1, 2026.11.2, 2026.11.5, 2026.11.6, 2026.11.7, 2026.11.9 and
@@ -373,7 +380,7 @@ failure marks the session `expired`, every later write returns `false` before
 touching the network, and close deletes the frozen card and reports no visible
 reply.
 
-Current patch version: **v5.7** (target build 2026.12.6).
+Current patch version: **v5.8** (target build 2026.12.7).
 
 ## Test results
 
@@ -1020,6 +1027,28 @@ and reverse byte-exact, monitor and channel); `node tests/run-all.mjs` -> `9/9 s
 `python tools/check_docs.py` -> release checks OK; `sha256sum -c` on both `SHA256SUMS` files;
 `bash tools/selftest_install.sh` -> every supported version passes.
 
+## v5.8 — re-anchor to 2026.12.7
+
+`@openclaw/feishu@2026.12.7` restructures the chunks instead of the card code: the
+`reply-delivery-result-*.mjs` chunk is merged into `chat-*.mjs`, the remaining chunks are
+renamed (`channel-C3mooexS.mjs`, `monitor-Dbx-niQv.mjs`, `chat-BM45JnAp.mjs`), and a new
+send/read authority layer appears (`captureFeishuSendAuthority`,
+`captureChannelReadAuthority`, `resolveDirectPeerId`). The monitor bundle delta is nine
+import-header lines; the channel bundle delta is sixty-four lines in that authority path.
+
+Unlike 12.6, every anchor survives: the 41 monitor hunks and the 7 channel hunks matched
+uniquely with no manual adjustment, and the applied change set is byte-identical to v5.7
+(monitor 1622 added / 82 removed lines, channel 26 added lines, zero symmetric difference).
+
+| bundle | pristine | patched |
+| --- | --- | --- |
+| `monitor.account-DiAylZCv.mjs` | `cf423ac5003f8af67e35dc996b0b32ec6d05e9b1b1a01c87a0841c3c8f5d29b0` | `beb265387d1cdd045a8967ef360a157e8addc78f761b147521f737129c78d3d2` |
+| `channel-C3mooexS.mjs` | `25322483e98b380fc14e563abff8c8d6a5de951402a01941836657e743a53865` | `e62c578b86147821fdc99c8dc25647e62d29a231cb0cb2bf226bb29ab2e59065` |
+
+Verified: `node --check` on both bundles, `tests/run-all.mjs` 9/9 (423 assertions),
+`tools/verify_patch.py --all=patches` forward/reverse byte-exact, `tools/selftest_install.sh`
+19/19 and `tools/check_docs.py` OK with 16 supported builds.
+
 ## v5.7 — re-anchor to 2026.12.6
 
 `@openclaw/feishu@2026.12.6` refactors the reply dispatcher, so twelve of the reviewed
@@ -1112,3 +1141,15 @@ script gained the `extensions/*` layout) and patched it in place. Remote `tests/
 a pristine `.monitor.backup-*.mjs` / `.channel.backup-*.mjs` pair. macOS host 90 stays on
 2026.12.5 with the v5.5/v5.6 bytes (`518bb75a…` / `e19b57cf…`); the 2026.12.6 entry is ready
 for its upgrade.
+
+## Fleet deployment (2026-12-10, 12.7)
+
+All six hosts moved to `OpenClaw 2026.12.7` (`717efdc`) and were re-patched to v5.8:
+monitor `beb26538…`, channel `e62c578b…`, health `200`. The five Linux hosts
+(18/19/43/75/79) were patched and restarted through systemd (`NRestarts=0`); host 75 still
+resolves `~/.openclaw/extensions/feishu`, the others the generation copy
+`…__openclaw-generation__g-34f1ff71e167699d`. The macOS host 90 followed through
+`launchctl kickstart -k` (launchd `state=running`, bun 1.4.4) after its own 12.7 upgrade.
+Remote `tests/run-all.mjs` is 9/9 (423 assertions) on every host, `sha256sum -c SHA256SUMS`
+passes 56/56, and each host keeps a pristine `.monitor.backup-*.mjs` / `.channel.backup-*.mjs`
+pair for rollback.
