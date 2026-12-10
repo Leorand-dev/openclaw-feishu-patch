@@ -34,5 +34,9 @@
   {
     "label": "v5.4 CardKit contract",
     "file": "test-cardkit-contract-1111.mjs"
+  },
+  {
+    "label": "v5.9 reliability/failure injection",
+    "file": "test-v59-reliability-1111.mjs"
   }
 ]

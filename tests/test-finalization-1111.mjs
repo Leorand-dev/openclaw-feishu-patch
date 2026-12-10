@@ -147,7 +147,9 @@ ok("idle hold defers mid-tool idle close", src.includes("const CARD_IDLE_HOLD_MS
 ok("idle hold is bounded and re-checks tool activity", src.includes("idleHoldRenewals < CARD_IDLE_HOLD_MAX_RENEWALS") && src.includes("const stillHolding = aggregatedToolTotal > 0 && !streamText.trim() && streaming?.isActive();"));
 ok("activity refreshes an armed hold", src.includes("const refreshIdleHold = () => {") && src.includes("refreshIdleHold();"));
 ok("held close keeps tool counts and uses neutral line", src.includes("if (!heldClose) {") && src.includes(finalStatusCall));
-ok("cleanup cancels a pending hold", src.includes("clearIdleHold();\n\t\t\ttypingCallbacks?.onCleanup?.();"));
+ok("cleanup cancels a pending hold and the v5.9 timers", src.includes("clearIdleHold();")
+  && src.includes("if (typeof stopToolHeartbeat === \"function\") stopToolHeartbeat();")
+  && src.includes("clearTimeout(blockIdleGraceTimer);"));
 ok("tool phase completes when answer starts", (src.match(/toolPhaseCompleted = true;/g) || []).length >= 2);
 ok("close settings writes retry", src.includes("Close failed after retries"));
 ok("close writes completion line via finalStatusLine", src.includes(finalStatusCall) && (hasV4 ? src.includes("heldClose ? formatProgressLine(finalStatusLine) : formatDoneLine(finalStatusLine)") : src.includes("statusLine: formatProgressLine(finalStatusLine)")));
@@ -162,14 +164,17 @@ ok("recognized tool rows are built for the bundle's card policy", hasReopen
 ok("tool rows that cannot join a card never fall back to a message bubble", hasReopen
   ? !src.includes("if (parsedToolSummary && await aggregateToolSummary(parsedToolSummary)) return noVisibleFeishuReplyDelivery;")
   : !src.includes("if (parsedToolSummary) {"));
-ok("empty tool turn removes the details panel", src.includes('deleteElementForced("detailspanel")') && src.includes('deleteElementForced("divider")'));
+ok("empty tool turn removes the details panel", src.includes('deleteElementForcedNow("detailspanel")') && src.includes('deleteElementForcedNow("divider")'));
 ok("non-empty tool turn replaces details with column_set", hasV4 ? src.includes('putElementPayload("detailspanel", options.detailsElement, "replace")') : src.includes('putElementPayload("detailspanel_body", options.details, "replace")'));
 ok("discard path preserved", src.includes("if (disposition === \"discarded\") closed = await streamingToClose.discard();"));
 if (src.includes("CARD_ANSWER_MAX_BYTES")) {
   ok("v4.8 card capacity, not the text chunk limit, decides the discard",
-    src.includes("const CARD_ANSWER_MAX_BYTES = 26e3;")
-    && src.includes('Buffer.byteLength(text, "utf8") > CARD_ANSWER_MAX_BYTES')
+    src.includes("const CARD_ANSWER_MAX_BYTES = ")
+    && src.includes("cardContentJsonBytes(text) > CARD_ANSWER_MAX_BYTES")
     && !src.includes("text.length > textChunkLimit"));
+  ok("v5.9 the card budget is measured on the serialised element",
+    src.includes("const cardContentJsonBytes = (text) => Buffer.byteLength(JSON.stringify(String(text ?? \"\")), \"utf8\");")
+    && src.includes("const CARD_OTHER_ELEMENTS_RESERVE_BYTES = 4e3;"));
 }
 if (src.includes("BLOCK_IDLE_CLOSE_GRACE_MS")) {
   ok("v4.9 block streaming holds the card open for the late final payload",

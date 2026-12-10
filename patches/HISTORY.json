@@ -7,8 +7,18 @@
       "deployed": false
     },
     {
+      "version": "2026.11.1",
+      "sha256": "7a3f761d3e777d3ea7c0f85fea0387071e2c93f1b6f1c12e7e02c63f5e190385",
+      "deployed": false
+    },
+    {
       "version": "2026.11.3",
       "sha256": "2472f7a1637391eeb07ba133c61d4acd190031ccf4c82a42551534216ded2864",
+      "deployed": false
+    },
+    {
+      "version": "2026.11.3",
+      "sha256": "4b9cd5df544d7b61117ea8aa92d7acaf5ae61fe958868dafc020bfb4ccacf8bd",
       "deployed": false
     },
     {
@@ -17,8 +27,18 @@
       "deployed": false
     },
     {
+      "version": "2026.11.5",
+      "sha256": "1f8664856b41807d0cb6ea1e5fd723e8827f2671f6dd20d36cae1beba8511741",
+      "deployed": false
+    },
+    {
       "version": "2026.11.6",
       "sha256": "a8d6d9fab77b8ad8ab9545e14e38e9cc00a8ee5c4cfeb267639ea992c5c16781",
+      "deployed": false
+    },
+    {
+      "version": "2026.11.6",
+      "sha256": "26ec3d85305d4ef663a8e1eca21b0264d9c7066502cdd4036a0d3677b890bc70",
       "deployed": false
     },
     {
@@ -27,8 +47,18 @@
       "deployed": false
     },
     {
+      "version": "2026.11.7",
+      "sha256": "767edd9c76009cb3637a19d1ca9a464228230d67a43a2f20311677c345711c7f",
+      "deployed": false
+    },
+    {
       "version": "2026.11.9",
       "sha256": "829b2491e276ddd9c914c77be8e4f528a3a76b6cb5204e170c7c8f6d83e5f527",
+      "deployed": false
+    },
+    {
+      "version": "2026.11.9",
+      "sha256": "5950060f43f4c3a2940c934992c500d182a5119495a23a658fbaa3744589c3bd",
       "deployed": false
     },
     {
@@ -92,6 +122,11 @@
       "deployed": false
     },
     {
+      "version": "2026.11.12",
+      "sha256": "a6414dccf83a901c464e0403be0749e935ae8fc4432ce0e0e679a6e3209d1cfd",
+      "deployed": false
+    },
+    {
       "version": "2026.11.13",
       "sha256": "c24e1f7828e999b5794ef8fe3d5672fbf3217bb9b6573e525fd25a91d20fc9c5",
       "deployed": true
@@ -142,6 +177,11 @@
       "deployed": true
     },
     {
+      "version": "2026.11.13",
+      "sha256": "42d6eeff2298cc337cbdc9959f7541e540a2b6a9d20ce491b026727e709e39a7",
+      "deployed": false
+    },
+    {
       "version": "2026.12.1",
       "sha256": "38414a346e21e5668f59f460acf0dfe635a12f10a184832fd32f7f41e4a28c54",
       "deployed": true
@@ -172,9 +212,19 @@
       "deployed": true
     },
     {
+      "version": "2026.12.1",
+      "sha256": "c3e48c774467ca5cc973b2d68d34a3e6ce08d2996045cc794c98ef57264167f3",
+      "deployed": false
+    },
+    {
       "version": "2026.12.4",
       "sha256": "12af77d78b137dfe3289b1e65cc51d0f9b2557a336aee0cc279ea92d15858574",
       "deployed": true
+    },
+    {
+      "version": "2026.12.4",
+      "sha256": "8c44b42bbeb07fb5a267f837b0a4286095aa6f4c6a0014093b82ee0d0e96ddd5",
+      "deployed": false
     },
     {
       "version": "2026.12.5",
@@ -182,28 +232,46 @@
       "deployed": true
     },
     {
+      "version": "2026.12.5",
+      "sha256": "308234e3f75fc2c62fa28859584882a7c6f0abd6499edbf897b17401a3a9d49c",
+      "deployed": false
+    },
+    {
       "version": "2026.12.6",
       "sha256": "154051ba2eec34ccb18dd4844f5aba03d0a7c102d61801e34d51eab497f854a6",
       "deployed": true
     },
     {
+      "version": "2026.12.6",
+      "sha256": "d45c4543f8a478ae446c64bbc7108aee0b8fd8e830d1484f3a71f928adc917e8",
+      "deployed": false
+    },
+    {
       "version": "2026.12.7",
       "sha256": "beb265387d1cdd045a8967ef360a157e8addc78f761b147521f737129c78d3d2",
       "deployed": true
+    },
+    {
+      "version": "2026.12.7",
+      "sha256": "04805f04ecf49ce17f7ba06a132c717632efd7653c7286228c95be83b6052268",
+      "deployed": false
     }
   ],
   "channel": [
     {
       "version": "2026.11.13",
-      "sha256": "c8ca508eae3cfd0a93e73014d9039362b43a5db9e5fd6a52e1585fa61b71ac74"
+      "sha256": "c8ca508eae3cfd0a93e73014d9039362b43a5db9e5fd6a52e1585fa61b71ac74",
+      "deployed": false
     },
     {
       "version": "2026.11.13",
-      "sha256": "e1bbaba0d5a5fb3c05968e0553f3bd421064a7d462474caf831fa5db6b6db204"
+      "sha256": "e1bbaba0d5a5fb3c05968e0553f3bd421064a7d462474caf831fa5db6b6db204",
+      "deployed": false
     },
     {
       "version": "2026.11.13",
-      "sha256": "cf05375d661e33c62169767532e40d3063b2595cbc1e5aea438d23c7a775cb37"
+      "sha256": "cf05375d661e33c62169767532e40d3063b2595cbc1e5aea438d23c7a775cb37",
+      "deployed": false
     },
     {
       "version": "2026.11.13",
@@ -212,15 +280,18 @@
     },
     {
       "version": "2026.12.1",
-      "sha256": "43c110cd819fef007f13f73ff0964d62d45762849f937b1ced6050b5a6f7c382"
+      "sha256": "43c110cd819fef007f13f73ff0964d62d45762849f937b1ced6050b5a6f7c382",
+      "deployed": false
     },
     {
       "version": "2026.12.1",
-      "sha256": "65722611154b7940004e315b57d3aa49380cc2c7e92b5c85191308a3930d1e61"
+      "sha256": "65722611154b7940004e315b57d3aa49380cc2c7e92b5c85191308a3930d1e61",
+      "deployed": false
     },
     {
       "version": "2026.12.1",
-      "sha256": "5192b517894dc886a481e1cd08821623e08d62facd4cb9bd79d45673e51305f5"
+      "sha256": "5192b517894dc886a481e1cd08821623e08d62facd4cb9bd79d45673e51305f5",
+      "deployed": false
     },
     {
       "version": "2026.12.1",
