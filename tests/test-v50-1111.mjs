@@ -1,11 +1,12 @@
 // v5.0 feature suite — tool outcomes, row chips, panel folding, redaction, heartbeat,
 // completion-line metadata and second-card answer paging (2026.11.10 / .12 / .13 line).
 // The cases are gated: older supported builds carry the v4.x patch only.
-import { loadBundle, makeCounter, extractArrow, extractAsyncArrow, v50Prelude } from "./_harness.mjs";
+import { loadBundle, makeCounter, extractArrow, extractAsyncArrow, v50Prelude, cardJsonBudget, numericConst } from "./_harness.mjs";
 
 const src = loadBundle();
 // v5.4 raised the page cap from 2 to 3; read the build's own value instead of hard-coding it.
 const pageMaxCount = Number((src.match(/const ANSWER_PAGE_MAX_COUNT = (\d+);/) || [])[1] ?? 2);
+const pageMaxBytes = numericConst(src, "ANSWER_PAGE_MAX_BYTES", 22e3);
 const hasV50 = src.includes("ANSWER_PAGE_MAX_BYTES");
 const hasV53 = src.includes('const FEISHU_NOTICE_BUS_KEY = "__feishuNoticeBusV2";');
 const { ok, finish } = makeCounter();
@@ -148,23 +149,24 @@ const pageText = extractArrow(src, "answerPageText");
 const pageCut = extractArrow(src, "fitAnswerPageCut");
 const pageBox = new Function(`
   let answerPageOffset = 0;
-  const answerPageBytes = (text) => Buffer.byteLength(String(text ?? ""), "utf8");
+  ${cardJsonBudget(src)}
+  const answerPageBytes = (text) => cardContentJsonBytes(text);
   ${pageText}
   ${pageCut}
   return { text: answerPageText, bytes: answerPageBytes, cut: fitAnswerPageCut, setOffset: (v) => { answerPageOffset = v; } };
 `)();
 
 const wide = "汉".repeat(9000);
-const cut = pageBox.cut(wide, 22e3);
-ok("v5.0 the page cut respects the byte budget", pageBox.bytes(wide.slice(0, cut)) <= 22e3 && pageBox.bytes(wide.slice(0, cut + 1)) > 22e3);
+const cut = pageBox.cut(wide, pageMaxBytes);
+ok("v5.0 the page cut respects the byte budget", pageBox.bytes(wide.slice(0, cut)) <= pageMaxBytes && pageBox.bytes(wide.slice(0, cut + 1)) > pageMaxBytes);
 ok("v5.0 the page cut snaps forward to a line boundary", pageBox.cut("aaaa\nbbbbbbbb", 6) === 5 && pageBox.cut("abc", 6) === 3);
-ok("v5.0 short text is not cut", pageBox.cut("short answer", 22e3) === "short answer".length);
+ok("v5.0 short text is not cut", pageBox.cut("short answer", pageMaxBytes) === "short answer".length);
 pageBox.setOffset(5);
 ok("v5.0 a continuation card renders the remainder only", pageBox.text("abcdefghij") === "fghij");
 ok("v5.0 the first page renders the whole answer", (() => { pageBox.setOffset(0); return pageBox.text("abcdefghij") === "abcdefghij"; })());
 
 ok("v5.0 paging is wired into the card write path",
-  src.includes("const ANSWER_PAGE_MAX_BYTES = 22e3;")
+  /const ANSWER_PAGE_MAX_BYTES = \d+e\d+;/.test(src)
   && src.includes(`const ANSWER_PAGE_MAX_COUNT = ${pageMaxCount};`)
   && src.includes("await ensureAnswerPaging(combined);")
   && src.includes("const pageText = answerPageText(combined);")
@@ -172,12 +174,12 @@ ok("v5.0 paging is wired into the card write path",
 ok("v5.0 the first page says the answer continues",
   src.includes("第 ${answerPageIndex} 页 · 已续下一页"));
 ok("v5.0 a two-page answer keeps the streaming card",
-  src.includes("const pagedAnswerEligible = streamingEnabled && renderMode !== \"raw\" && Buffer.byteLength(text, \"utf8\") <= ANSWER_PAGE_MAX_BYTES * ANSWER_PAGE_MAX_COUNT;")
-  && src.includes("Buffer.byteLength(text, \"utf8\") > CARD_ANSWER_MAX_BYTES && !pagedAnswerEligible"));
+  src.includes("const pagedAnswerEligible = streamingEnabled && renderMode !== \"raw\" && cardContentJsonBytes(text) <= ANSWER_PAGE_MAX_BYTES * ANSWER_PAGE_MAX_COUNT;")
+  && src.includes("cardContentJsonBytes(text) > CARD_ANSWER_MAX_BYTES && !pagedAnswerEligible"));
 // The page-break state machine itself: close page 1 with the fitting prefix, open page 2,
 // write the remainder, and stop at ANSWER_PAGE_MAX_COUNT.
 const pageTextFn = extractArrow(src, "answerPageText");
-const pageBytesFn = "const answerPageBytes = (text) => Buffer.byteLength(String(text ?? \"\"), \"utf8\");";
+const pageBytesFn = "const answerPageBytes = (text) => cardContentJsonBytes(text);";
 const pageCutFn = extractArrow(src, "fitAnswerPageCut");
 const breakFn = extractAsyncArrow(src, "breakAnswerPage");
 const ensureFn = extractAsyncArrow(src, "ensureAnswerPaging");
@@ -192,8 +194,9 @@ const pagingBox = new Function(`
   let answerPageOffset = 0;
   let answerPagePending = false;
   let turnClosing = false;
-  const ANSWER_PAGE_MAX_BYTES = 22e3;
+  const ANSWER_PAGE_MAX_BYTES = ${pageMaxBytes};
   const ANSWER_PAGE_MAX_COUNT = ${pageMaxCount};
+  ${cardJsonBudget(src)}
   const agentId = "a1";
   const identity = {};
   const pages = [];

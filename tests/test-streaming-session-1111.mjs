@@ -1,5 +1,5 @@
 // 2026.11.1 batch6 — CardKit session shape: content + progress + divider + details panel.
-import { loadBundle, makeCounter, extractClass } from "./_harness.mjs";
+import { loadBundle, makeCounter, extractClass, cardJsonBudget, numericConst } from "./_harness.mjs";
 
 const src = loadBundle();
 const hasV4 = src.includes("const LAYOUT_V4 = true;");
@@ -31,6 +31,7 @@ const Session = new Function([
   "const CARD_CONTENT_WRITE_COOLDOWN_MS = 15e3;",
   "const CARD_CONTENT_REPLACE_COOLDOWN_MS = 15e3;",
   cardKitHelpers,
+  cardJsonBudget(src),
   "const delayMs = async () => {};",
   deadlineHelper,
   "const CARD_ELEMENT_WRITE_DEADLINE_MS = 25;",
@@ -253,7 +254,7 @@ ok("concurrent update before close keeps the final card", raceClosed.visibleRepl
 
 ok("every content writer honours the expired flag",
   src.includes("if (!this.state || this.closed || this.expired || !text) return;")
-  && src.includes("async deleteElementForced(elementId) {\n\t\tif (!this.state || this.expired) return false;"));
+  && src.includes("async deleteElementForcedNow(elementId) {\n\t\tif (!this.state || this.expired) return false;"));
 
 // ---- streaming window expiry (200850 card streaming timeout / 300309) ----
 // 2026.11.7 moved every card write onto `putElement()`, which reopens a closed
@@ -269,10 +270,9 @@ closedModeError.feishuCode = 300309;
 ok("card streaming timeout is classified as a closed window", isStreamingClosedError(timedOutError) && !isRetryableCardKitError(timedOutError));
 ok("closed streaming mode is classified as a closed window", isStreamingClosedError(closedModeError) && !isRetryableCardKitError(closedModeError));
 ok("plain network timeouts stay retryable", !isStreamingClosedError({ message: "request timeout" }) && isRetryableCardKitError({ message: "request timeout" }));
-ok("rate limit handling matches the build (v4.1+: single attempt)",
-  hasV41
-    ? !isRetryableCardKitError({ feishuCode: 429 }) && !isRetryableCardKitError({ httpStatus: 429, message: "Update card content failed with HTTP 429" })
-    : isRetryableCardKitError({ feishuCode: 429 }));
+ok("v5.9 a rate limit is terminal on every build",
+  !isRetryableCardKitError({ feishuCode: 429 })
+  && !isRetryableCardKitError({ httpStatus: 429, message: "Update card content failed with HTTP 429" }));
 
 // -- one closed-window error: reopen (11.7) or freeze (legacy) --
 calls.length = 0;

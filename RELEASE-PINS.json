@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "patch_version": "5.9",
+  "builds": {
+    "2026.11.1": {
+      "original_sha256": "6dbfa74bcad154b68d206f7d54883b8679a3b308332954a29f2d0f91af7bddb7",
+      "patched_sha256": "7a3f761d3e777d3ea7c0f85fea0387071e2c93f1b6f1c12e7e02c63f5e190385",
+      "patch_sha256": "eefa7bafcf3ef7c88ac88d57edfb6f72fdd56c45d51d94c74e8f7716bdc55205",
+      "patch": "2026.11.1/feishu-tool-aggregation.patch"
+    },
+    "2026.11.2": {
+      "original_sha256": "44f6d50f1fe6dbfa9cfb12aef47e954589391929721d985deb2ecf976de4aab6",
+      "patched_sha256": "4b9cd5df544d7b61117ea8aa92d7acaf5ae61fe958868dafc020bfb4ccacf8bd",
+      "patch_sha256": "4490aa98f77e8d079029bbf109c2b53368b700106887e5761c8c07831dc5d4a1",
+      "patch": "2026.11.2/feishu-tool-aggregation.patch"
+    },
+    "2026.11.3": {
+      "original_sha256": "44f6d50f1fe6dbfa9cfb12aef47e954589391929721d985deb2ecf976de4aab6",
+      "patched_sha256": "4b9cd5df544d7b61117ea8aa92d7acaf5ae61fe958868dafc020bfb4ccacf8bd",
+      "patch_sha256": "4490aa98f77e8d079029bbf109c2b53368b700106887e5761c8c07831dc5d4a1",
+      "patch": "2026.11.3/feishu-tool-aggregation.patch"
+    },
+    "2026.11.5": {
+      "original_sha256": "8d5cfbd6d9baf330da775a20850de522e62802d211d43f8af91f5063266d9e07",
+      "patched_sha256": "1f8664856b41807d0cb6ea1e5fd723e8827f2671f6dd20d36cae1beba8511741",
+      "patch_sha256": "bafa7710672a7d3365429c5156998c21446fa8dd8932e3e71663037139bfaf8b",
+      "patch": "2026.11.5/feishu-tool-aggregation.patch"
+    },
+    "2026.11.6": {
+      "original_sha256": "36a2c58e4e0b8887e372cf881321c4c0c876a35e9039f5b6b72326122d29517c",
+      "patched_sha256": "26ec3d85305d4ef663a8e1eca21b0264d9c7066502cdd4036a0d3677b890bc70",
+      "patch_sha256": "a555ec48ace3ca02bf5f34bc32a3f30fbcc5c40172f5c04d82b114e4d18ab9ec",
+      "patch": "2026.11.6/feishu-tool-aggregation.patch"
+    },
+    "2026.11.7": {
+      "original_sha256": "1bee687d4849b1628d536ee8490f66b6ae761d2bfc980fd24ffaa53a4259d74e",
+      "patched_sha256": "767edd9c76009cb3637a19d1ca9a464228230d67a43a2f20311677c345711c7f",
+      "patch_sha256": "e70e3b4b7b80f9e30021c1f021a20a46a70f1d0a275d368cfa3348dabcb7500e",
+      "patch": "2026.11.7/feishu-tool-aggregation.patch"
+    },
+    "2026.11.9": {
+      "original_sha256": "359a1e8eb4e072a0f6cccd3f0b7cb63a4cec4194d678e87c286737a4bab5b880",
+      "patched_sha256": "5950060f43f4c3a2940c934992c500d182a5119495a23a658fbaa3744589c3bd",
+      "patch_sha256": "c3306abdc9a480ea9d0eed450c201116ef94b9ba4a69c8378e8f1cc2bb71120d",
+      "patch": "2026.11.9/feishu-tool-aggregation.patch"
+    },
+    "2026.11.10": {
+      "original_sha256": "b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc",
+      "patched_sha256": "a6414dccf83a901c464e0403be0749e935ae8fc4432ce0e0e679a6e3209d1cfd",
+      "patch_sha256": "74e1d5d0d28a9e202af733eb495b887dcc03e61067ee943ded664c1756fc9f26",
+      "patch": "2026.11.10/feishu-tool-aggregation.patch"
+    },
+    "2026.11.12": {
+      "original_sha256": "b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc",
+      "patched_sha256": "a6414dccf83a901c464e0403be0749e935ae8fc4432ce0e0e679a6e3209d1cfd",
+      "patch_sha256": "74e1d5d0d28a9e202af733eb495b887dcc03e61067ee943ded664c1756fc9f26",
+      "patch": "2026.11.12/feishu-tool-aggregation.patch"
+    },
+    "2026.11.13": {
+      "original_sha256": "fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327",
+      "patched_sha256": "42d6eeff2298cc337cbdc9959f7541e540a2b6a9d20ce491b026727e709e39a7",
+      "patch_sha256": "eb0542d94e1568b3f55d27d62c70d8dcf5552c03190773199a92ceaad2d2f49a",
+      "patch": "2026.11.13/feishu-tool-aggregation.patch",
+      "channel": {
+        "original_sha256": "cb2e5061d1215ce632b12136ae678966e490f4fed6847fc542ac133787728527",
+        "patched_sha256": "cbeb3da81659313a14ee03ed7d52bb8b435b54667d051218db5cc4bfec5a03c3",
+        "patch_sha256": "6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a0711379afd0",
+        "patch": "2026.11.13/channel.patch"
+      }
+    },
+    "2026.12.1": {
+      "original_sha256": "edf7751f083494d54130cb2f0a8c53859e85bd0e28fa3348841cf599dbca2abf",
+      "patched_sha256": "c3e48c774467ca5cc973b2d68d34a3e6ce08d2996045cc794c98ef57264167f3",
+      "patch_sha256": "9c9d588eb6cc28b42494b56bbd266b944d445c987bd183e65fc4f162eeae87ec",
+      "patch": "2026.12.1/feishu-tool-aggregation.patch",
+      "channel": {
+        "original_sha256": "553a51b9493f22510ffa7d05ff187ce69c86878bd1a3c9aee620d44745395d78",
+        "patched_sha256": "57b05a0f06b33af6cd070e5a86ba1daae9ae0bb72f49b2465f80f068e77ce6b6",
+        "patch_sha256": "6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a0711379afd0",
+        "patch": "2026.12.1/channel.patch"
+      }
+    },
+    "2026.12.3": {
+      "original_sha256": "40bb788ef026b58e6f6a9f5e99f31a5a6d0ba3c3df1b5434fd19acac705db6d6",
+      "patched_sha256": "8c44b42bbeb07fb5a267f837b0a4286095aa6f4c6a0014093b82ee0d0e96ddd5",
+      "patch_sha256": "92c499761164500937cdc0c8a86ecd07d51860b4130528705599ef582672cffa",
+      "patch": "2026.12.3/feishu-tool-aggregation.patch",
+      "channel": {
+        "original_sha256": "c5abbbb12076e5b2a22ad5e08d36141bc3c77f80790929d480cf570bedf60abb",
+        "patched_sha256": "21850018f85569fe415a5985c638c9f938b02d8bd9130b30ec23184591b5f05c",
+        "patch_sha256": "6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a0711379afd0",
+        "patch": "2026.12.3/channel.patch"
+      }
+    },
+    "2026.12.4": {
+      "original_sha256": "40bb788ef026b58e6f6a9f5e99f31a5a6d0ba3c3df1b5434fd19acac705db6d6",
+      "patched_sha256": "8c44b42bbeb07fb5a267f837b0a4286095aa6f4c6a0014093b82ee0d0e96ddd5",
+      "patch_sha256": "92c499761164500937cdc0c8a86ecd07d51860b4130528705599ef582672cffa",
+      "patch": "2026.12.4/feishu-tool-aggregation.patch",
+      "channel": {
+        "original_sha256": "c5abbbb12076e5b2a22ad5e08d36141bc3c77f80790929d480cf570bedf60abb",
+        "patched_sha256": "21850018f85569fe415a5985c638c9f938b02d8bd9130b30ec23184591b5f05c",
+        "patch_sha256": "6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a0711379afd0",
+        "patch": "2026.12.4/channel.patch"
+      }
+    },
+    "2026.12.5": {
+      "original_sha256": "f7b7a4e088c0ed9678281655c9ac6939dfa202ccdb4b2f7a82a116687160a972",
+      "patched_sha256": "308234e3f75fc2c62fa28859584882a7c6f0abd6499edbf897b17401a3a9d49c",
+      "patch_sha256": "886d3b5735a53554361315008fa3a0201e615414f6df4463677af39be8e98e2e",
+      "patch": "2026.12.5/feishu-tool-aggregation.patch",
+      "channel": {
+        "original_sha256": "45eee7f09b95ee346a2f42643638998d8d06c1c6ce6beb8af435330887d08e77",
+        "patched_sha256": "e19b57cfd6416fba0610a41e51cc6c79d321cf853be88eddf0a27d3884d5a1c9",
+        "patch_sha256": "6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a0711379afd0",
+        "patch": "2026.12.5/channel.patch"
+      }
+    },
+    "2026.12.6": {
+      "original_sha256": "ef377fc23399b307d57e4857a7c7710409a62772ad8886dc45676666bda0671e",
+      "patched_sha256": "d45c4543f8a478ae446c64bbc7108aee0b8fd8e830d1484f3a71f928adc917e8",
+      "patch_sha256": "4bd9aee717044394820444a55c694e3f80f9f2536ed0dd805268ada743e64c38",
+      "patch": "2026.12.6/feishu-tool-aggregation.patch",
+      "channel": {
+        "original_sha256": "5888794d3e49e605aad1b9c35bf7e72b5c945f0e4dcd11cae628d9d570bba60d",
+        "patched_sha256": "72192aa537179b20e901ee06a34ae0830b426e442d7558e825a8ba5d28eb98a3",
+        "patch_sha256": "ab3eb23866ac0f065fd922533f0fd35c64756de7490148ecdb1868636a8581c2",
+        "patch": "2026.12.6/channel.patch"
+      }
+    },
+    "2026.12.7": {
+      "original_sha256": "cf423ac5003f8af67e35dc996b0b32ec6d05e9b1b1a01c87a0841c3c8f5d29b0",
+      "patched_sha256": "04805f04ecf49ce17f7ba06a132c717632efd7653c7286228c95be83b6052268",
+      "patch_sha256": "adbc528dcf741bae2b99e44bc7c140f2a88ecff076dae7ab93bdedea774742e2",
+      "patch": "2026.12.7/feishu-tool-aggregation.patch",
+      "channel": {
+        "original_sha256": "25322483e98b380fc14e563abff8c8d6a5de951402a01941836657e743a53865",
+        "patched_sha256": "e62c578b86147821fdc99c8dc25647e62d29a231cb0cb2bf226bb29ab2e59065",
+        "patch_sha256": "b41ddb1016ab0d3b4d626ecea8e54de0f0b9cd22c9a0b463d55682b4a88afa93",
+        "patch": "2026.12.7/channel.patch"
+      }
+    }
+  }
+}

@@ -121,6 +121,24 @@ export function count(src, needle) {
 }
 
 /**
+ * v5.9: the card capacity budget is measured on the *serialised* element, so every sandbox
+ * that evaluates card code needs the bundle's own helper instead of a raw byte length.
+ */
+export function cardJsonBudget(src) {
+  const line = src.match(/const cardContentJsonBytes = [^\n]+/);
+  return line
+    ? line[0]
+    : 'const cardContentJsonBytes = (text) => Buffer.byteLength(String(text ?? ""), "utf8");';
+}
+
+/** v5.9: read a numeric constant from the bundle so a sandbox can never drift from it. */
+export function numericConst(src, name, fallback) {
+  const match = src.match(new RegExp(`const ${name} = ([0-9][0-9.e+]*);`));
+  const value = match ? Number(match[1]) : NaN;
+  return Number.isFinite(value) ? value : fallback;
+}
+
+/**
  * v5.0 sandbox prelude. The 2026.11.10+ bundles carry the outcome/paging/heartbeat state; the
  * suites rebuild a synthetic scope around the extracted functions, so they need the same
  * declarations. Builds without v5.0 get an empty string and the suites stay unchanged.

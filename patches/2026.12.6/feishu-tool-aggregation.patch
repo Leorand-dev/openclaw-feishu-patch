@@ -9,7 +9,7 @@
  const STREAMING_SIGNIFICANT_DELTA_CHARS = 18;
  const FEISHU_STREAMING_TOKEN_DEFAULT_LIFETIME_SECONDS = 7200;
  const STREAMING_CLOSED_ERROR = /\(code=(200850|300309)\)$/;
-@@ -922,11 +922,53 @@
+@@ -922,11 +922,56 @@
  async function assertSuccessfulCardKitResponse(response, auditContext, action) {
  	if (!response.ok && response.status !== 400) {
  		cancelUnreadResponseBody(response);
@@ -25,7 +25,9 @@
 +	if (data.code !== 0) {
 +		const error = new Error(`${action} failed: ${data.msg ?? "unknown error"} (code=${String(data.code)})`);
 +		error.feishuCode = data.code;
-+		error.retryable = data.code === 429 || data.code === 99991400 || data.code === 99991403;
++		// v5.9: 429 / 99991400 / 99991403 are Feishu circuit-breaker codes. Retrying them only
++		// adds pressure to the per-card 10 req/s limit, so they fail fast like HTTP 429.
++		error.retryable = false;
 +		throw error;
 +	}
 +}
@@ -45,7 +47,8 @@
 +	const status = Number(error?.httpStatus);
 +	if (status === 408 || status >= 500) return true;
 +	const code = Number(error?.feishuCode ?? error?.code);
-+	if (code === 99991400 || code === 99991403) return true;
++	// v5.9: see assertSuccessfulCardKitResponse - breaker codes are terminal.
++	if (code === 429 || code === 99991400 || code === 99991403) return false;
 +	const message = String(error?.message ?? error ?? "");
 +	// v4.2: HTTP 429 fails fast instead of retrying into the per-card 10 req/s limit.
 +	return /\bHTTP (?:408|5\d\d)\b|timed? ?out|timeout|ECONN|fetch failed|network|socket|aborted/i.test(message);
@@ -66,7 +69,7 @@
  async function getToken(creds) {
  	const key = `${creds.domain ?? "feishu"}|${creds.appId}`;
  	const cached = tokenCache.get(key);
-@@ -971,22 +1013,461 @@
+@@ -971,22 +1016,474 @@
  	return clean.length <= max ? clean : sliceUtf16Safe(clean, 0, max - 3) + "...";
  }
  function shouldPushStreamingUpdate(previousText, nextText) {
@@ -99,7 +102,7 @@
 + * default, 1 KB on some hosts) and must not decide card capacity: crossing it deleted the
 + * card the user was already reading (a visible recall) and rechunked the answer.
 + */
-+const CARD_ANSWER_MAX_BYTES = 26e3;
++const CARD_ANSWER_MAX_BYTES = 24e3;
 +const CARD_ELEMENT_WRITE_DEADLINE_MS = 15e3;
 +/**
 + * v4.9: with core block streaming on, the reply goes idle after the block phase and the
@@ -113,7 +116,16 @@
 + * `ANSWER_PAGE_MAX_BYTES * ANSWER_PAGE_MAX_COUNT` the turn keeps the old fallback (drop the
 + * preview and deliver the answer as messages).
 + */
-+const ANSWER_PAGE_MAX_BYTES = 22e3;
++const ANSWER_PAGE_MAX_BYTES = 20e3;
++/**
++ * v5.9: Feishu caps a card near 30 KB of *JSON*, so the budgets above are JSON byte
++ * budgets, not raw text budgets: newlines, quotes, backslashes and control characters
++ * inflate the request body, and the status line, notice lane, divider, tool panel and
++ * note share the same card. `CARD_OTHER_ELEMENTS_RESERVE_BYTES` is what those elements
++ * may use.
++ */
++const CARD_OTHER_ELEMENTS_RESERVE_BYTES = 4e3;
++const cardContentJsonBytes = (text) => Buffer.byteLength(JSON.stringify(String(text ?? "")), "utf8");
 +const ANSWER_PAGE_MAX_COUNT = 3;
 +/** v5.0: a tool row shows its duration once the call took at least this long (ms). */
 +const TOOL_ROW_DURATION_MIN_MS = 500;
@@ -505,6 +517,10 @@
 +		this.noticeCount = 0;
 +		this.elementWrites = new Map();
  		this.queue = Promise.resolve();
++		// v5.9: one chain for the card entry points (notice / late answer / finalisation /
++		// element delete), so two of them can never interleave and dereference a state the
++		// other one cleared.
++		this.opLock = Promise.resolve();
  		this.closed = false;
 +		this.expired = false;
 +		this.contentReplaceBlocked = false;
@@ -531,7 +547,7 @@
  		const auditContext = `feishu.streaming-card.${operation}`;
  		const { response, release } = await fetchWithSsrFGuard({
  			url: `${resolveApiBase(this.creds.domain)}/cardkit/v1/cards${path}`,
-@@ -1015,9 +1496,25 @@
+@@ -1015,9 +1512,25 @@
  			tag: "markdown",
  			content: "",
  			element_id: "content"
@@ -558,7 +574,7 @@
  			elements.push({
  				tag: "markdown",
  				content: `<font color='grey'>${options.note}</font>`,
-@@ -1069,11 +1566,13 @@
+@@ -1069,11 +1582,13 @@
  			msgType: "interactive"
  		}, "Send card failed");
  		if (sendRes.code !== 0) throw new Error(`Send card failed: ${sendRes.msg}`);
@@ -572,7 +588,7 @@
  			currentText: "",
  			sentText: "",
  			hasNote: Boolean(options?.note)
-@@ -1083,41 +1582,188 @@
+@@ -1083,41 +1598,200 @@
  	async putElement(element, operation, action, body, token) {
  		const state = this.state;
  		const put = () => {
@@ -759,7 +775,19 @@
 +		if (!this.expired) this.log?.(`Element ${elementId} ${mode} failed after retries: ${String(error)}`);
 +		return false;
 +	}
++	/**
++	 * v5.9: serialise the card entry points on `opLock`. The `*Now` bodies must never be
++	 * re-entered through a wrapper from inside an operation (that would deadlock).
++	 */
++	enqueueSessionOp(run) {
++		const next = this.opLock.then(run, run);
++		this.opLock = next.then(() => void 0, () => void 0);
++		return next;
++	}
 +	async deleteElementForced(elementId) {
++		return this.enqueueSessionOp(() => this.deleteElementForcedNow(elementId));
++	}
++	async deleteElementForcedNow(elementId) {
 +		if (!this.state || this.expired) return false;
 +		const sequence = this.state.sequence += 1;
  		try {
@@ -780,7 +808,7 @@
  			return false;
  		}
  	}
-@@ -1144,16 +1790,17 @@
+@@ -1144,16 +1818,17 @@
  			if (!nextText) return;
  			this.pendingText = null;
  			if (nextText === this.state.sentText) return;
@@ -801,7 +829,7 @@
  		const now = Date.now();
  		if (!shouldForceUpdate && now - this.lastUpdateTime < this.updateThrottleMs) {
  			this.schedulePendingFlush();
-@@ -1163,7 +1810,7 @@
+@@ -1163,7 +1838,7 @@
  		await this.flushPendingUpdate();
  	}
  	async updateNoteContent(note) {
@@ -810,7 +838,7 @@
  		const token = await getToken(this.creds);
  		await this.putElement("note/content", "note-update", "Update card note", (sequence) => ({
  			content: `<font color='grey'>${note}</font>`,
-@@ -1171,41 +1818,239 @@
+@@ -1171,42 +1846,266 @@
  			uuid: `n_${this.state.cardId}_${sequence}`
  		}), token).catch((e) => this.log?.(`Note update failed: ${String(e)}`));
  	}
@@ -820,6 +848,9 @@
 +	 * again, so it never stays in streaming mode.
 +	 */
 +	async appendNotice(text, lane = "notice") {
++		return this.enqueueSessionOp(() => this.appendNoticeNow(text, lane));
++	}
++	async appendNoticeNow(text, lane = "notice") {
 +		const clean = sanitizeFeishuNoticeText(text);
 +		if (!clean) return false;
 +		const noticeLane = lane === "progress" ? "progress" : "notice";
@@ -858,7 +889,14 @@
 +			this.closed = true;
 +			return false;
 +		}
-+		await this.recloseAfterReopen();
++		// v5.9: a card that could not be closed again stays in streaming mode; report the
++		// failure so the caller falls back to a standalone message instead of losing the notice.
++		const reclosed = await this.recloseAfterReopen();
++		if (!reclosed) {
++			restore();
++			this.log?.("Re-close after reopen failed; the notice was not delivered");
++			return false;
++		}
 +		return true;
 +	}
 +	async updateNotice(text) {
@@ -899,10 +937,13 @@
 +	 * null when the card cannot be continued, so the caller falls back to a new card.
 +	 */
 +	async continueClosed(finalText, options) {
++		return this.enqueueSessionOp(() => this.continueClosedNow(finalText, options));
++	}
++	async continueClosedNow(finalText, options) {
 +		const saved = this.lastState;
 +		if (!saved || this.expired) return null;
 +		const text = String(finalText ?? "");
-+		if (!text.trim() || Buffer.byteLength(text, "utf8") > CARD_ANSWER_MAX_BYTES) return null;
++		if (!text.trim() || cardContentJsonBytes(text) > CARD_ANSWER_MAX_BYTES) return null;
 +		this.state = { ...saved, sentElements: new Map() };
 +		this.closed = false;
 +		try {
@@ -910,7 +951,7 @@
 +			// overwrite it — it is appended as a labelled supplement instead.
 +			const previous = String(this.state.sentText ?? "");
 +			const cardText = text.startsWith(previous) ? text : `${previous}${previous.trim() ? "\n\n---\n**\u{1F4CE} 补充**\n\n" : ""}${text}`;
-+			if (Buffer.byteLength(cardText, "utf8") > CARD_ANSWER_MAX_BYTES) {
++			if (cardContentJsonBytes(cardText) > CARD_ANSWER_MAX_BYTES) {
 +				this.state = null;
 +				this.closed = true;
 +				return null;
@@ -925,14 +966,20 @@
 +			this.state.currentText = cardText;
 +			if (options?.statusLine) await this.putElementPayload("progress", options.statusLine, "update");
 +			if (options?.detailsElement === "empty") {
-+				await this.deleteElementForced("detailspanel");
-+				await this.deleteElementForced("divider");
++				await this.deleteElementForcedNow("detailspanel");
++				await this.deleteElementForcedNow("divider");
 +			} else if (options?.detailsElement) {
 +				const replaced = await this.putElementPayload("detailspanel", options.detailsElement, "replace");
 +				if (!replaced && options.detailsFallback) await this.putElementPayload("detailspanel_body", options.detailsFallback, "update");
 +			}
 +			if (options?.note) await this.updateNoteContent(options.note);
-+			await this.recloseAfterReopen();
++			// v5.9: a card left streaming after a failed re-close must not be reported as a
++			// delivered reply; returning null lets the caller open a new card.
++			const reclosed = await this.recloseAfterReopen();
++			if (!reclosed) {
++				this.log?.("Continue closed card left streaming after a failed re-close");
++				return null;
++			}
 +			return {
 +				...createFeishuReplyDeliveryResult({
 +					results: [this.lastState],
@@ -984,11 +1031,16 @@
 +		return { visibleReplySent: false };
 +	}
  	async closeWithResult(finalText, options) {
++		return this.enqueueSessionOp(() => this.closeWithResultNow(finalText, options));
++	}
++	async closeWithResultNow(finalText, options) {
  		if (!this.state || this.closed) return { visibleReplySent: false };
 +		if (this.expired) return this.discardExpired();
  		this.closed = true;
  		this.clearFlushTimer();
  		await this.queue;
++		// v5.9: a state cleared while the queue drained must not be dereferenced.
++		if (!this.state) return { visibleReplySent: false };
  		const text = finalText ?? this.pendingText ?? this.state.currentText;
  		let visibleContentSent = Boolean(this.state.sentText.trim());
  		let finalWriteError;
@@ -1008,12 +1060,12 @@
  				this.state.sentText = text;
  				visibleContentSent = Boolean(text.trim());
  			}
-+		}
+ 		}
 +		if (options?.statusLine) {
-+			const hasAnswerText = Boolean(this.state.sentText.trim());
++			const hasAnswerText = Boolean(this.state?.sentText?.trim());
 +			const progressSent = hasAnswerText ? await this.putElementPayload("progress", options.statusLine, "update") : false;
 +			if (!progressSent) {
-+				const merged = [this.state.sentText, options.statusLine].filter(Boolean).join("\n\n");
++				const merged = [this.state?.sentText ?? "", options.statusLine].filter(Boolean).join("\n\n");
 +				const sent = await this.writeCardContent(merged, !merged.startsWith(this.state.sentText), () => {});
 +				if (sent && this.state) {
 +					this.state.sentText = merged;
@@ -1022,14 +1074,15 @@
 +			}
 +		}
 +		if (options?.detailsElement === "empty") {
-+			await this.deleteElementForced("detailspanel");
-+			await this.deleteElementForced("divider");
++			await this.deleteElementForcedNow("detailspanel");
++			await this.deleteElementForcedNow("divider");
 +		} else if (options?.detailsElement) {
 +			const replaced = await this.putElementPayload("detailspanel", options.detailsElement, "replace");
 +			if (!replaced && options.detailsFallback) await this.putElementPayload("detailspanel_body", options.detailsFallback, "update");
- 		}
++		}
  		if (options?.note) await this.updateNoteContent(options.note);
- 		const acceptedText = this.state.sentText;
+-		const acceptedText = this.state.sentText;
++		const acceptedText = this.state?.sentText ?? "";
  		let closeError;
 -		try {
 -			await this.updateSettings({
@@ -1057,12 +1110,16 @@
 +		if (closeError !== void 0) this.log?.(`Close failed after retries: ${String(closeError)}`);
  		const finalState = this.state;
  		this.state = null;
++		// v5.9: an expired/cleared card has nothing to report as a delivered result.
++		if (!finalState) return { visibleReplySent: visibleContentSent };
  		this.pendingText = null;
+-		this.log?.(`Closed streaming: cardId=${finalState.cardId}`);
 +		this.lastState = finalState;
- 		this.log?.(`Closed streaming: cardId=${finalState.cardId}`);
++		this.log?.(`Closed streaming: cardId=${finalState?.cardId ?? "unknown"}`);
  		const result = {
  			...createFeishuReplyDeliveryResult({
-@@ -1232,6 +2077,7 @@
+ 				results: [finalState],
+@@ -1232,6 +2131,7 @@
  		try {
  			const response = await this.client.im.message.delete({ path: { message_id: messageId } });
  			if (response.code !== void 0 && response.code !== 0) throw new Error(`Delete streaming card message failed: ${response.msg ?? response.code}`);
@@ -1070,7 +1127,7 @@
  			this.state = null;
  			this.pendingText = null;
  			this.log?.(`Discarded streaming card: cardId=${cardId}`);
-@@ -1247,14 +2093,6 @@
+@@ -1247,14 +2147,6 @@
  	}
  };
  // extensions/feishu/src/streaming-update.ts
@@ -1085,7 +1142,7 @@
  // extensions/feishu/src/typing-backoff.ts
  /** Feishu API codes that should trip the typing circuit breaker. */
  const FEISHU_BACKOFF_CODES = /* @__PURE__ */ new Set([
-@@ -1378,7 +2216,7 @@
+@@ -1378,7 +2270,7 @@
  }
  function createFeishuReplyDispatcher(params) {
  	const core = getFeishuRuntime();
@@ -1094,7 +1151,7 @@
  	const sendReplyToMessageId = skipReplyToInMessages ? void 0 : replyToMessageId;
  	const typingTargetMessageId = explicitTypingTargetMessageId?.trim() || replyToMessageId;
  	const threadReplyMode = threadReply === true;
-@@ -1396,6 +2234,11 @@
+@@ -1396,6 +2288,11 @@
  		accountId
  	});
  	let typingState = null;
@@ -1106,7 +1163,7 @@
  	const { typingCallbacks, responsePrefix, responsePrefixContextProvider, onModelSelected } = createChannelMessageReplyPipeline({
  		cfg,
  		agentId,
-@@ -1408,6 +2251,7 @@
+@@ -1408,6 +2305,7 @@
  				const messageCreateTimeMs = normalizeEpochMs(params.messageCreateTimeMs);
  				if (messageCreateTimeMs !== void 0 && Date.now() - messageCreateTimeMs > TYPING_INDICATOR_MAX_AGE_MS) return;
  				if (typingState?.reactionId) return;
@@ -1114,7 +1171,7 @@
  				typingState = await addTypingIndicator({
  					cfg,
  					messageId: typingTargetMessageId,
-@@ -1417,6 +2261,7 @@
+@@ -1417,6 +2315,7 @@
  			},
  			stop: async () => {
  				if (!typingState) return;
@@ -1122,7 +1179,7 @@
  				await removeTypingIndicator({
  					cfg,
  					state: typingState,
-@@ -1459,11 +2304,39 @@
+@@ -1459,11 +2358,39 @@
  	let previewBlockOffset = 0;
  	let reasoningText = "";
  	let statusLine = "";
@@ -1162,7 +1219,7 @@
  	let sentIndependentBlockText = false;
  	let partialUpdateQueue = Promise.resolve();
  	let streamingStartPromise = null;
-@@ -1475,30 +2348,484 @@
+@@ -1475,30 +2402,488 @@
  	let activeIdleSideEffectsPromise = null;
  	let idleRequestedForReply = false;
  	let replyLifecycleStateInitialized = false;
@@ -1537,12 +1594,12 @@
 +		if (answerPageOffset <= 0) return text;
 +		return text.length > answerPageOffset ? text.slice(answerPageOffset) : "";
 +	};
-+	const answerPageBytes = (text) => Buffer.byteLength(String(text ?? ""), "utf8");
++	const answerPageBytes = (text) => cardContentJsonBytes(text);
 +	const fitAnswerPageCut = (text, maxBytes) => {
 +		let bytes = 0;
 +		let cut = 0;
 +		for (const char of String(text ?? "")) {
-+			bytes += Buffer.byteLength(char, "utf8");
++			bytes += cardContentJsonBytes(char) - 2;
 +			if (bytes > maxBytes) break;
 +			cut += char.length;
 +		}
@@ -1560,15 +1617,19 @@
 +		answerPagePending = true;
 +		try {
 +			const pageText = rest.slice(0, cut);
-+			await session.closeWithResult(pageText, {
++			const pageClosed = await session.closeWithResult(pageText, {
 +				note: resolveCardNote(agentId, identity, responsePrefixContextProvider()),
 +				statusLine: formatProgressLine(`\u{1F4C4} 第 ${answerPageIndex} 页 · 已续下一页`),
 +				detailsElement: toolEvents.length === 0 ? String(reasoningText ?? "").trim() ? buildThinkingDetailsElement() : "empty" : buildDetailsElement(),
 +				detailsFallback: buildDetailsContent()
-+			}).catch((error) => {
++			}).then(() => true).catch((error) => {
 +				params.runtime.error?.(`feishu[${account.accountId}] answer page close failed: ${String(error)}`);
 +				return false;
 +			});
++			// v5.9: a page that could not be written must never advance the offset, otherwise its
++			// text is skipped for the rest of the turn. Stop paging and let the final delivery
++			// fall back for the remainder.
++			if (!pageClosed) return false;
 +			answerPageOffset += cut;
 +			answerPageIndex += 1;
 +			streaming = null;
@@ -1633,7 +1694,7 @@
 +			// content write breaker); the final fallback (discard + message) takes over instead.
 +			if (answerPageIndex >= ANSWER_PAGE_MAX_COUNT && answerPageBytes(pageText) > ANSWER_PAGE_MAX_BYTES) return;
 +			await session.update(pageText).catch((error) => params.runtime.error?.(`feishu[${account.accountId}] streaming update failed: ${String(error)}`));
-+		});
++		}).catch((error) => params.runtime.error?.(`feishu[${account.accountId}] streaming update chain reset: ${String(error)}`));
 +	};
 +	const applyPrewarmStatus = () => {
 +		if (streamText.trim() || reasoningText.trim() || aggregatedToolTotal > 0) return false;
@@ -1659,7 +1720,7 @@
  			if (previewText.startsWith(nextText, offset)) {
  				previewBlockOffset = offset + nextText.length;
  				return;
-@@ -1508,8 +2835,7 @@
+@@ -1508,8 +2893,7 @@
  			previewText = nextText;
  			streamText = `${snapshotBaseText}${nextText}`;
  		}
@@ -1669,7 +1730,7 @@
  	};
  	const startStreaming = () => {
  		if (!streamingEnabled || streamingStartPromise || streaming || isStreamingStartBackedOff(account.accountId)) return;
-@@ -1521,8 +2847,10 @@
+@@ -1521,8 +2905,10 @@
  				httpTimeoutMs: resolveConfiguredHttpTimeoutMs(account)
  			} : null;
  			if (!creds) return;
@@ -1681,7 +1742,7 @@
  			try {
  				const cardHeader = resolveCardHeader(agentId, identity);
  				const cardNote = resolveCardNote(agentId, identity, responsePrefixContextProvider());
-@@ -1535,6 +2863,10 @@
+@@ -1535,6 +2921,10 @@
  					note: cardNote
  				});
  				streamingStartBackoffUntilByAccount.delete(account.accountId);
@@ -1692,7 +1753,7 @@
  			} catch (error) {
  				streamingStartBackoffUntilByAccount.set(account.accountId, performance.now() + STREAMING_START_FAILURE_BACKOFF_MS);
  				params.runtime.error(`feishu[${account.accountId}]: streaming start failed; using non-streaming card fallback for ${STREAMING_START_FAILURE_BACKOFF_MS / 1e3}s: ${String(error)}`);
-@@ -1546,6 +2878,7 @@
+@@ -1546,6 +2936,7 @@
  		})();
  	};
  	const resetStreamingState = () => {
@@ -1700,7 +1761,7 @@
  		streaming = null;
  		streamingStartPromise = null;
  		partialUpdateQueue = Promise.resolve();
-@@ -1553,9 +2886,35 @@
+@@ -1553,9 +2944,35 @@
  		lastPartial = "";
  		reasoningText = "";
  		statusLine = "";
@@ -1736,7 +1797,7 @@
  	};
  	const performStreamingClose = async (disposition) => {
  		const streamingToClose = streaming;
-@@ -1567,6 +2926,15 @@
+@@ -1567,6 +2984,15 @@
  		const updateQueueToClose = partialUpdateQueue;
  		const finalizedAnswerText = streamText;
  		const finalizedReasoningText = reasoningText;
@@ -1752,7 +1813,7 @@
  		const outcome = {
  			disposition,
  			content: finalizedAnswerText
-@@ -1578,14 +2946,18 @@
+@@ -1578,14 +3004,18 @@
  			let result = noVisibleFeishuReplyDelivery;
  			let finalizationError;
  			if (streamingToClose?.isActive()) {
@@ -1774,7 +1835,7 @@
  					}
  				} catch (error) {
  					if (!isChannelPartialDeliveryError(error)) throw error;
-@@ -1593,6 +2965,7 @@
+@@ -1593,6 +3023,7 @@
  					finalizationError = error;
  				}
  				result = closed;
@@ -1782,7 +1843,7 @@
  				if (result.visibleReplySent) visibleReplySent = true;
  				if (disposition === "closed" && result.visibleReplySent && finalizedAnswerText && (finalizationError === void 0 || result.content === text)) deliveredFinalTexts.add(finalizedAnswerText);
  			}
-@@ -1607,6 +2980,8 @@
+@@ -1607,6 +3038,8 @@
  				result: noVisibleFeishuReplyDelivery,
  				error
  			};
@@ -1791,7 +1852,7 @@
  		}
  	};
  	const closeStreaming = (disposition = "closed") => {
-@@ -1643,8 +3018,17 @@
+@@ -1643,8 +3076,17 @@
  		statusLine = nextStatusLine;
  		if (!Boolean(streaming?.isActive() || streamingStartPromise) && (!startIfNeeded || renderMode !== "card")) return false;
  		startStreaming();
@@ -1810,7 +1871,7 @@
  	};
  	const sendChunkedTextReply = async (paramsLocal) => {
  		const header = paramsLocal.useCard ? resolveCardHeader(agentId, identity) : void 0;
-@@ -1674,6 +3058,7 @@
+@@ -1674,6 +3116,7 @@
  					text: chunk,
  					...mentions.length > 0 ? { mentions } : {}
  				};
@@ -1818,7 +1879,7 @@
  				const result = paramsLocal.useCard ? await sendStructuredCardFeishu({
  					...sendParams,
  					header,
-@@ -1907,6 +3292,7 @@
+@@ -1907,6 +3350,7 @@
  				replyLifecycleStateInitialized = true;
  				deliveredFinalTexts.clear();
  				lastStreamingSettlement = void 0;
@@ -1826,7 +1887,7 @@
  				sentIndependentBlockText = false;
  				idleRequestedForReply = false;
  				visibleReplySent = false;
-@@ -1915,9 +3301,31 @@
+@@ -1915,9 +3359,38 @@
  			if (previewStreamingEnabled && renderMode === "card") startStreaming();
  			await typingCallbacks?.onReplyStart?.();
  		},
@@ -1853,13 +1914,20 @@
 +		},
  		onCleanup: () => {
 +			clearIdleHold();
++			// v5.9: a turn that never reached the streaming close must not leak its tool heartbeat
++			// interval or the block-idle grace timer.
++			if (typeof stopToolHeartbeat === "function") stopToolHeartbeat();
++			if (typeof blockIdleGraceTimer !== "undefined" && blockIdleGraceTimer) {
++				clearTimeout(blockIdleGraceTimer);
++				blockIdleGraceTimer = null;
++			}
  			typingCallbacks?.onCleanup?.();
 +			const apiCalls = feishuApiCallCounts.card + feishuApiCallCounts.message + feishuApiCallCounts.reaction;
 +			params.runtime.log?.(`feishu[${account.accountId}] turn api calls: total=${apiCalls} card=${feishuApiCallCounts.card} message=${feishuApiCallCounts.message} reaction=${feishuApiCallCounts.reaction}`);
  		}
  	};
  	const handleDeliveryError = async (error, info) => {
-@@ -1941,6 +3349,20 @@
+@@ -1941,6 +3414,20 @@
  			};
  		},
  		deliver: async (inputPayload, info) => {
@@ -1880,7 +1948,7 @@
  			const prepared = await renderFeishuReplyPayload(inputPayload, {
  				to: sendTarget,
  				identity,
-@@ -1948,6 +3370,23 @@
+@@ -1948,6 +3435,23 @@
  			});
  			const rendered = consumeFeishuPresentationFallbackMarker(prepared.payload);
  			const payload = rendered.payload;
@@ -1904,7 +1972,7 @@
  			const presentationCard = prepared.card;
  			const hasPresentationFallback = rendered.presentationFallback?.hasVisibleContent === true;
  			const hasIndependentPresentation = presentationCard !== void 0 || hasPresentationFallback;
-@@ -1960,6 +3399,10 @@
+@@ -1960,6 +3464,10 @@
  			const text = info?.kind === "final" && !hasIndependentPresentation ? mergeStreamingFinalText(streamText, payload.isError ? reply.text : `${snapshotBaseText}${reply.text}`, payload.isError === true && hasStreamingFinalText) : reply.text;
  			const hasText = reply.hasText;
  			const hasMedia = reply.hasMedia;
@@ -1915,7 +1983,7 @@
  			const ttsSupplement = getReplyPayloadTtsSupplement(payload);
  			const ttsTextAlreadyVisible = ttsSupplement?.visibleTextAlreadyDelivered === true;
  			const hasVoiceMedia = hasMedia && reply.mediaUrls.some((mediaUrl) => shouldSuppressFeishuTextForVoiceMedia({
-@@ -1967,11 +3410,17 @@
+@@ -1967,11 +3475,17 @@
  				...payload.audioAsVoice === true ? { audioAsVoice: true } : {},
  				ttsSupplement
  			}));
@@ -1924,8 +1992,8 @@
 +			// stay in the card; keeping it in the card avoids the recall of the visible card.
 +			// v5.0: a turn that fits two pages keeps streaming (and keeps the visible card);
 +			// only an answer beyond both pages falls back to dropping the preview.
-+			const pagedAnswerEligible = streamingEnabled && renderMode !== "raw" && Buffer.byteLength(text, "utf8") <= ANSWER_PAGE_MAX_BYTES * ANSWER_PAGE_MAX_COUNT;
-+			const finalTextExceedsStreamingLimit = info?.kind === "final" && hasText && Buffer.byteLength(text, "utf8") > CARD_ANSWER_MAX_BYTES && !pagedAnswerEligible;
++			const pagedAnswerEligible = streamingEnabled && renderMode !== "raw" && cardContentJsonBytes(text) <= ANSWER_PAGE_MAX_BYTES * ANSWER_PAGE_MAX_COUNT;
++			const finalTextExceedsStreamingLimit = info?.kind === "final" && hasText && cardContentJsonBytes(text) > CARD_ANSWER_MAX_BYTES && !pagedAnswerEligible;
  			const cardRenderingRequested = renderMode === "card" || info?.kind === "block" && coreBlockStreamingEnabled && renderMode !== "raw" || renderMode === "auto" && shouldUseFeishuCard(text);
  			const useStaticCard = hasText && cardRenderingRequested && withinCardTableLimit(text);
  			const useStreamingCard = hasText && streamingEnabled && !finalTextExceedsStreamingLimit && (info?.kind === "final" || cardRenderingRequested);
@@ -1935,7 +2003,7 @@
  			const shouldDeliverText = hasText && (!hasVoiceMedia || hasPresentationFallback) && !skipTextForDuplicateFinal;
  			const shouldDiscardStreamingPreview = info?.kind === "final" && !(hasIndependentPresentation && payload.isError === true && hasStreamingFinalText) && (hasIndependentPresentation || finalTextExceedsStreamingLimit || hasMedia && (hasVoiceMedia && !shouldDeliverText && !ttsTextAlreadyVisible || skipTextForDuplicateFinal));
  			const priorClosedStreamingSettlement = info?.kind === "final" && hasText && skipTextForDuplicateFinal && lastStreamingSettlement?.content === text ? lastStreamingSettlement : void 0;
-@@ -2022,6 +3471,28 @@
+@@ -2022,6 +3536,28 @@
  					return mergeFeishuReplyDeliveryResults(deliveredResults, text);
  				}
  				const matchingClosingStream = inFlightStreamingClose !== void 0 && closingStreamingText === text;
@@ -1964,7 +2032,7 @@
  				if (!matchingClosingStream && (info?.kind === "block" || info?.kind === "final" && useStreamingCard)) {
  					startStreaming();
  					if (streamingStartPromise) await streamingStartPromise;
-@@ -2032,7 +3503,7 @@
+@@ -2032,7 +3568,7 @@
  						if (info?.kind === "final") {
  							streamText = text;
  							hasStreamingFinalText = true;
@@ -1973,7 +2041,7 @@
  						}
  					}
  					if (hasMedia) try {
-@@ -2096,6 +3567,13 @@
+@@ -2096,6 +3632,13 @@
  				if (activeReplyKey && activeFeishuReplySenders.get(activeReplyKey) === sendMessageToolReply) activeFeishuReplySenders.delete(activeReplyKey);
  			},
  			onModelSelected,
@@ -1987,7 +2055,7 @@
  			disableBlockStreaming: !coreBlockStreamingEnabled,
  			preserveProgressCallbackStartOrder: previewStreamingEnabled ? true : void 0,
  			onPartialReply: previewStreamingEnabled ? (payload) => {
-@@ -2105,30 +3583,68 @@
+@@ -2105,30 +3648,68 @@
  					trim: "both"
  				});
  				if (!cleaned) return false;
@@ -2059,7 +2127,7 @@
  				const statusLineLocal = formatChannelProgressDraftLineForEntry(account.config, {
  					event: "item",
  					itemKind,
-@@ -2142,11 +3658,33 @@
+@@ -2142,11 +3723,33 @@
  				lastPartial = "";
  				previewText = "";
  				previewBlockOffset = 0;
@@ -2096,7 +2164,7 @@
  		},
  		ensureNoVisibleReplyFallback
  	};
-@@ -3003,6 +4541,7 @@
+@@ -3003,6 +4606,7 @@
  			chatId: ctx.chatId,
  			sendTarget: feishuReplyTarget,
  			sourceTarget: feishuTo,
@@ -2104,7 +2172,7 @@
  			replyToMessageId: replyTargetMessageId,
  			typingTargetMessageId,
  			skipReplyToInMessages: !isGroup && !directThreadReply,
-@@ -3105,7 +4644,8 @@
+@@ -3105,7 +4709,8 @@
  						agentId,
  						allowReasoningPreview,
  						identity: resolveAgentOutboundIdentity(cfg, agentId),

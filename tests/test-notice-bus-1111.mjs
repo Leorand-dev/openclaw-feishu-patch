@@ -1,6 +1,6 @@
 // v5.3 notice lane: dedicated #notice element, lane-aware bus, continue-closed card.
 // Self-skips on bundles that predate v5.3 (no __feishuNoticeBusV2).
-import { loadBundle, makeCounter, extractClass } from "./_harness.mjs";
+import { loadBundle, makeCounter, extractClass, cardJsonBudget, numericConst } from "./_harness.mjs";
 
 const src = loadBundle();
 const { ok, finish } = makeCounter();
@@ -38,8 +38,9 @@ const Sandbox = new Function([
   "const CARD_CONTENT_REPLACE_MAX_FAILURES = 2;",
   "const CARD_CONTENT_WRITE_MAX_FAILURES = 3;",
   "const CARD_CONTENT_WRITE_COOLDOWN_MS = 15e3;",
-  "const CARD_ANSWER_MAX_BYTES = 26 * 1024;",
+  `const CARD_ANSWER_MAX_BYTES = ${numericConst(src, "CARD_ANSWER_MAX_BYTES", 26e3)};`,
   cardKitHelpers,
+  cardJsonBudget(src),
   redaction,
   busBlock,
   "const delayMs = async () => {};",
