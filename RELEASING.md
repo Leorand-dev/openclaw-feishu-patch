@@ -9,7 +9,7 @@ bumped patch version, a `v<version>` tag, a GitHub Release, a green CI run, and
 
 - `patches/MANIFEST.json` -> `patch_version` is `major.minor` and is the release
   identity. It is independent of the supported upstream builds (`2026.11.1` …
-  `2026.12.5`).
+  `2026.12.10`).
 - Bump `minor` for every release (`5.5` -> `5.6` -> `5.7`). Bump `major` only when
   a previously supported build is dropped or the install path changes
   incompatibly.

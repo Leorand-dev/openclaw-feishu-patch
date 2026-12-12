@@ -274,16 +274,17 @@ lines, 26 channel lines).
 
 ```sh
 sha256sum -c SHA256SUMS
-cd tests && node run-all.mjs ../patches/2026.12.7/patched.mjs
+cd tests && node run-all.mjs ../patches/2026.12.10/patched.mjs
 python3 tools/check_docs.py
 python3 tools/verify_patch.py --all=patches
 ```
 
-Expected: `10/10 suites passed, 0 failed` on the 2026.12.7 / 2026.12.3 / 2026.12.1 /
-2026.11.13 bundles. `2026.11.10` / `2026.11.12` run `6/9` with three skipped suites (no channel
-bundle next to a pre-v5.3 monitor bundle); the older builds run `5/9`. `tools/check_docs.py`
-counts 442 assertions statically and re-checks every documented hash, hunk count and
-generated installer block.
+Expected: `10/10 suites passed, 0 failed` on the 2026.12.10 / 2026.12.7 / 2026.12.6 /
+2026.12.5 / 2026.12.3 / 2026.12.1 / 2026.11.13 bundles (442 assertions executed).
+`2026.11.10` / `2026.11.12` run `7/10` with 442 assertions and three skipped suites (no channel
+bundle next to a pre-v5.3 monitor bundle); the older builds run `6/10` with 191.
+`tools/check_docs.py` counts 442 assertions statically and re-checks every documented hash,
+hunk count and generated installer block.
 
 CI (`.github/workflows/verify.yml`) fetches the pristine `@openclaw/feishu` tarball from npm
 for every supported build, applies the patch forward and in reverse, compares the patched

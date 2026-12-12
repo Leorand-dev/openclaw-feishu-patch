@@ -391,12 +391,12 @@ Current patch version: **v5.10** (target build 2026.12.10).
 
 ## Test results
 
-`tests/run-all.mjs` -> **10/10 suites, 0 failed, 442 assertions** (static count; the
-2026.11.13 / 2026.12.1 bundles execute 423, 2026.11.10 / 2026.11.12 execute 275 with the
-outbound-card, notice-lane and CardKit-contract suites skipped, and the older patched
-bundles (2026.11.1, 2026.11.2, 2026.11.5, 2026.11.6, 2026.11.7, 2026.11.9) execute 181 with
-four suites skipped; the 2026.11.3 build carries the same bytes as 11.2, so the 11.2
-result covers it):
+`tests/run-all.mjs` -> **10/10 suites, 0 failed, 442 assertions** (static count; every build
+from 2026.11.13 up — including 2026.12.1, 2026.12.3/12.4, 2026.12.5, 2026.12.6, 2026.12.7 and
+2026.12.10 — executes 445, 2026.11.10 / 2026.11.12 execute 290 with the outbound-card,
+notice-lane and CardKit-contract suites skipped, and the older patched bundles (2026.11.1,
+2026.11.2, 2026.11.5, 2026.11.6, 2026.11.7, 2026.11.9) execute 191 with four suites skipped;
+the 2026.11.3 build carries the same bytes as 11.2, so the 11.2 result covers it):
 
 | suite | assertions |
 | --- | --- |
@@ -1055,7 +1055,7 @@ declaration block — so the reviewed v5.9 change set was rebased by hand:
   import lines outside every hunk.
 
 Verified: `node --check` on both patched bundles, `tests/run-all.mjs` 10/10 suites and
-0 failed (455 assertions executed) on the 2026.12.10 bundle, `tools/verify_patch.py --all`
+0 failed (445 assertions executed) on the 2026.12.10 bundle, `tools/verify_patch.py --all`
 forward and reverse byte-exact, `tools/check_docs.py` OK, `tools/selftest_install.sh` green.
 
 ## v5.9 — failure paths stop reporting success
@@ -1086,7 +1086,7 @@ touches failure handling plus the installer and the release gates.
   is an out-of-tree trust anchor that `tools/finalize.py` never writes, and
   `tools/verify_patch.py` asserts the supported set against `patches/MANIFEST.json`.
 
-Verified: `node --check` on all 15 bundles, `tests/run-all.mjs` 10/10 on 2026.11.13 and
+Verified: `node --check` on all 17 bundles, `tests/run-all.mjs` 10/10 on 2026.11.13 and
 later (445 assertions executed), 7/10 on 2026.11.10/2026.11.12, 6/10 on 2026.11.1 – 2026.11.9,
 `tools/verify_patch.py --all=patches` forward/reverse byte-exact, `tools/check_docs.py` OK
 with the new pins, `bash tools/selftest_install.sh` green.

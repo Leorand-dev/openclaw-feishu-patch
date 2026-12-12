@@ -25,16 +25,16 @@ if (helperStart < 0 || helperEnd < 0) throw new Error("helper block missing");
 const h = new Function(`${src.slice(helperStart, helperEnd)}
   return { abbreviateUserPath, summarizeToolDetailValue, toolDetailFromArgs, sanitizeToolDetail, formatToolDetailForLine };`)();
 
-ok("v5.0 home prefix is abbreviated", h.abbreviateUserPath("/home/vmser/review/app.js") === "~/review/app.js"
+ok("v5.0 home prefix is abbreviated", h.abbreviateUserPath("/home/alice/review/app.js") === "~/review/app.js"
   && h.abbreviateUserPath("/Users/liaox/work/a.js") === "~/work/a.js" && h.abbreviateUserPath("/root/x/y") === "~/x/y");
-ok("v5.0 a deep path keeps only its last two segments", h.abbreviateUserPath("/home/vmser/a/b/c/d.ts") === "…/c/d.ts");
+ok("v5.0 a deep path keeps only its last two segments", h.abbreviateUserPath("/home/alice/a/b/c/d.ts") === "…/c/d.ts");
 ok("v5.0 paths outside a home prefix are untouched", h.abbreviateUserPath("/var/log/syslog") === "/var/log/syslog");
 ok("v5.0 write/edit rows show the file name only",
-  h.toolDetailFromArgs("write", { path: "/home/vmser/proj/docs/plan.md" }) === "plan.md"
+  h.toolDetailFromArgs("write", { path: "/home/alice/proj/docs/plan.md" }) === "plan.md"
   && h.toolDetailFromArgs("edit", { path: "/Users/liaox/a/b/index.ts" }) === "index.ts");
-ok("v5.0 read rows keep the abbreviated path", h.toolDetailFromArgs("read", { path: "/home/vmser/proj/src/app.ts" }) === "…/src/app.ts"
-  && h.toolDetailFromArgs("read", { path: "/home/vmser/notes.md" }) === "~/notes.md");
-ok("v5.0 commands are not path-rewritten", h.toolDetailFromArgs("exec", { command: "cat /home/vmser/a.txt" }) === "cat /home/vmser/a.txt");
+ok("v5.0 read rows keep the abbreviated path", h.toolDetailFromArgs("read", { path: "/home/alice/proj/src/app.ts" }) === "…/src/app.ts"
+  && h.toolDetailFromArgs("read", { path: "/home/alice/notes.md" }) === "~/notes.md");
+ok("v5.0 commands are not path-rewritten", h.toolDetailFromArgs("exec", { command: "cat /home/alice/a.txt" }) === "cat /home/alice/a.txt");
 
 // ------------------------------------------------------------ row chips (B + C)
 const detailsStart = src.indexOf("const TOOL_GROUP_ORDER");
