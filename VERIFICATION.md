@@ -1228,7 +1228,14 @@ The tree of every release is unchanged; only commit hashes moved, so each `v5.x`
 the rewritten commit with the same content and subject. The pre-scrub history is archived as a git
 bundle outside this repository for reference.
 
-Verified after the rewrite: `git log --all -G` finds no remaining match for the identifier set, the
-commit count is unchanged, the `HEAD` tree hash is identical (`63132f78…`), and every tag is an
-ancestor of `main`. The tags were recreated in that same operation, under the single documented
-exception in [`RELEASING.md`](RELEASING.md).
+Verified after the rewrite: `git log --all -G` finds no remaining match for the identifier set (no
+commit tree, no commit message, no working-tree file), every tag still points at the commit that
+carries the same release content and is an ancestor of `main`, the patches and their hashes are
+byte-identical, and `tools/check_docs.py` passes on the resulting tree. Test fixtures that used the
+old home directory now carry neutral names (`/home/alice`, `/Users/alice`); the abbreviation
+assertions are unchanged in count and still pass. The tags were recreated in that same operation,
+under the single documented exception in [`RELEASING.md`](RELEASING.md).
+
+Note that a rewritten commit can stay reachable by its old SHA until GitHub garbage-collects the
+dangling objects; the pre-scrub history is preserved as a bundle outside this repository, so nothing
+is lost for reference.
