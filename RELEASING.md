@@ -26,8 +26,8 @@ bumped patch version, a `v<version>` tag, a GitHub Release, a green CI run, and
    then the channel pair into `patches/<build>/channel.*` and re-run `tools/finalize.py`
    so the `channel` sub-entry is regenerated from the file pair.
 2. **Bump** `patch_version` in `patches/MANIFEST.json`.
-3. **Docs.** Update `README.md` / `README.zh-CN.md` (regenerate with
-   `review-wayE/_write_readmes.py`), `AGENTS.md`, `VERIFICATION.md` (needs a
+3. **Docs.** Update `README.md` / `README.zh-CN.md` (regenerate them with the helper
+   script kept outside this repository), `AGENTS.md`, `VERIFICATION.md` (needs a
    `## v<version> — …` section), `FUNCTION-REFERENCE.md`. Hashes, hunk counts and
    assertion counts are checked mechanically.
 4. **Finalize.** `python tools/finalize.py` — it regenerates the installer blocks
@@ -37,12 +37,12 @@ bumped patch version, a `v<version>` tag, a GitHub Release, a green CI run, and
 5. **Gates** (all green before publishing):
    - `python tools/check_docs.py` -> `release checks OK`
    - `python tools/verify_patch.py --all=patches` -> `ALL_VERSIONS_APPLY_REVERSE_PASS: True`
-   - `bash tools/selftest_install.sh` -> `SELFTEST ok=17 failed=0`
-   - `node tests/run-all.mjs "$PWD/patches/<current>/patched.mjs"` -> `9/9 suites passed`
+   - `bash tools/selftest_install.sh` -> `SELFTEST ok=28 failed=0`
+   - `node tests/run-all.mjs "$PWD/patches/<current>/patched.mjs"` -> `10/10 suites passed`
    - `bash -n install.sh` and `bash install.sh --version` shows the new version
-6. **Publish.** `python review-wayE/publish_github_b8.py --release fixed-batch6-11.1 --message "<release message>"`.
-   The script validates both sums files and `check_docs.py` against the public
-   tree before pushing, and polls CI until the run finishes.
+6. **Publish.** Run the release pipeline (kept outside this repository): it builds the
+   public tree from this one, validates both sums files and `check_docs.py` against that
+   tree, pushes `main` and polls CI until the run finishes.
 7. **Tag and Release.** After CI is green:
    `gh release create v<version> --target main --title "v<version> — <headline>" --notes-file <notes.md>`
    The tag is `v<patch_version>` and points at the release commit.
@@ -62,7 +62,10 @@ The GitHub Release body must contain:
 - install commands (`--check`, plain install, `--restart`, `--rollback`,
   `--version`);
 - verification commands and the gate results for this release;
-- fleet status;
+- deployment status **without host identifiers**: the build, the monitor/channel hashes,
+  the service state and the gate results are fine; host numbers and hostnames, IPs,
+  per-host paths, generation-directory hashes and per-host deploy dates are not.  Per-host
+  detail belongs in the internal deploy record, not in a Release;
 - a Chinese summary (`中文摘要`).
 
 ## Tags
@@ -87,6 +90,10 @@ The GitHub Release body must contain:
 ## Safety rails
 
 - Never put the GitHub PAT in command text; read it from the local secret file.
+- Release notes, tags, commit messages and repo docs must not contain local host information:
+  scan them before publishing (see the workspace conventions document).  Fixing a
+  published body with `gh release edit <tag> --notes-file <clean.md>` never moves the tag, so
+  a bad body is corrected in place instead of re-tagging.
 - `install.sh` must stay bash 3.2 compatible (macOS `/bin/bash`).
 - Docs are CRLF, bundles are LF; `tools/finalize.py` fails on a CRLF bundle.
 - A target whose SHA-256 is unknown is refused, never patched on a best-effort
@@ -98,5 +105,6 @@ The GitHub Release body must contain:
   推 `main` → 打 `v<版本>` tag 并写 Release → 部署 → 在 `HISTORY.json` 标记已部署。
 - 只改文档/工具时补丁字节与上一版相同，Release 里写明“字节未变”，不要静默改 `main`。
 - tag 一旦发布不再移动；发现问题就涨版本重发。
-- Release 说明必须含：变更说明、各 build 哈希表、安装命令、验证命令与结果、车队状态、中文摘要。
+- Release 说明必须含：变更说明、各 build 哈希表、安装命令、验证命令与结果、部署结论（不含主机标识）、
+  中文摘要。
 - 部署只打网关实际加载的那个 generation 目录；有回合在进行时不要重启；每台都要留 pristine 备份。

@@ -271,7 +271,7 @@ subagent delivery, closed card), and then fell through to the normal text path a
 one `post` message each. The follow-up fix keeps the parsed-tool branch terminal:
 when a row cannot join a card it is dropped, so the final reply still arrives but no
 bare tool row can become its own bubble. The patch is re-hashed as `343976b2…`
-(same 32 hunks) and all six fleet hosts were re-deployed with it.
+(same 32 hunks) and all fleet hosts were re-deployed with it.
 
 ### Why 2026.11.5 re-anchors instead of mirroring
 
@@ -348,7 +348,7 @@ Feishu ends a card's streaming window **10 minutes** after the card is created.
 The first write after that returns code `200850` (`ErrMsg: card streaming
 timeout`) and every later one `300309` (`ErrMsg: streaming mode is closed`).
 
-Observed before the fix, on a 15-minute turn (host 79, 2026-11-09):
+Observed before the fix, on a 15-minute turn (2026-11-09):
 
 | time | event |
 | --- | --- |
@@ -359,7 +359,7 @@ Observed before the fix, on a 15-minute turn (host 79, 2026-11-09):
 | 17:05:03 | `Discarded streaming card` |
 
 So roughly half of that turn's 396 card calls were wasted on a card that could
-no longer accept writes. The same failure hit the 2026.11.6 build on host 90 on
+no longer accept writes. The same failure hit the 2026.11.6 build on
 2026-11-23: a 14-minute turn made 155 card calls, the card expired exactly 600 s
 after creation on a `#progress` write, the turn ended at 07:10:59 and the frozen
 card was dropped at 07:11:00, so the answer arrived as a plain message.
@@ -446,8 +446,8 @@ streaming-session suite locates the upstream module boundary by the bare path
 
 ## Fleet deployment (2026-11-21)
 
-The 2026.11.6 patch was installed on the production fleet (five Linux hosts and
-one macOS host, all on `OpenClaw 2026.11.6`, build `06afb10`). Every host reports
+The 2026.11.6 patch was installed on the production fleet (Linux and macOS hosts,
+all on `OpenClaw 2026.11.6`, build `06afb10`). Every host reports
 `status=patched version=2026.11.6`, keeps one pristine `.monitor.backup-*.mjs`
 (`36a2c58e…`) for rollback, passes `5/5` suites, and returns `200` from the
 gateway health endpoint after the restart; the plugin log shows
@@ -455,10 +455,10 @@ gateway health endpoint after the restart; the plugin log shows
 
 ## Fleet deployment (2026-11-23)
 
-The 2026.11.7 patch was deployed to the five Linux hosts (all on
+The 2026.11.7 patch was deployed to the Linux hosts (all on
 `OpenClaw 2026.11.7`, build `e31bbf0`, plugin `@openclaw/feishu@2026.11.7`)
 after the plugin upgrade had reset their monitor bundles to pristine. The
-rollout was canaried on one host before the other four. Every host reports
+rollout was canaried on one host before the rest. Every host reports
 `status=patched version=2026.11.7` with bundle SHA-256 `343976b2…` (279915
 bytes), keeps one pristine `.monitor.backup-*.mjs` (`1bee687d…`) for rollback,
 passes `5/5` suites (181 assertions), and returns `200` from the gateway health
@@ -466,10 +466,10 @@ endpoint after the restart; the plugin log shows
 `starting feishu[default] (mode: websocket)` plus a resolved bot `open_id` and
 `WebSocket client started`.
 
-The macOS host followed on 2026-11-24 (`OpenClaw 2026.11.7`, build `393b8ff`,
+The macOS hosts followed on 2026-11-24 (`OpenClaw 2026.11.7`, build `393b8ff`,
 bun runtime 1.4.4): it also reports `status=patched version=2026.11.7`, bundle
 `343976b2…` (279915 bytes), one pristine backup (`1bee687d…`), `5/5` suites
-(181 assertions), health `200` and `launchd state=running`. All six fleet hosts
+(181 assertions), health `200` and `launchd state=running`. All fleet hosts
 run the 11.7 patch; the tool-row suppression follow-up was re-deployed to all of
 them. In-place upgrades leave two backups on each host (the previous `d85f3070…`
 patch and the pristine `1bee687d…` copy); `install.sh --check` prints the
@@ -478,7 +478,7 @@ the reopen path still awaits its first real >10-minute turn.
 
 ## Fleet deployment (2026-11-25)
 
-The 2026.11.9 patch was deployed to all six hosts (five Linux, one macOS, all on
+The 2026.11.9 patch was deployed to the fleet (Linux and macOS, all on
 `OpenClaw 2026.11.9`, build `0032b1d`, plugin `@openclaw/feishu@2026.11.9`) after
 the plugin upgrade had reset their monitor bundles to pristine `359a1e8e…`
 (244682 bytes). The rollout was canaried on one host first. Every host reports
@@ -497,7 +497,7 @@ completion and red failure line, code-span tool rows and no extra dividers.
 Every host moved from the v3 11.9 build (`67d9af33…`) in place via the pristine
 backup and reports `status=patched version=2026.11.9` with the v4 bundle.
 
-Real-turn check (layout v4, host 90, 2026-11-25 12:06-12:13 local): the v4
+Real-turn check (layout v4, 2026-11-25 12:06-12:13 local): the v4
 gateway (started 12:06:33) served a `/new` command through one streaming card
 (`Started streaming` 12:12:29 -> `Closed streaming` 12:12:32, prewarm line
 present) and opened the health-check turn as a single streaming card at
@@ -582,16 +582,16 @@ SHA-256 `dd53eab8fdfc71859634ffb3c1b13daf1668039e40013baed975da3296c1447d`.
 - `tools/check_docs.py` -> release checks OK (216 assertions, 3 docs).
 - `tests/run-all.mjs` -> **6/6 suites, 0 failed, 275 assertions** against the
   v4.2 bundle (v4.x-gated cases detect their build; older bundles run 181).
-- Fleet rollout 23:0x-23:1x local: 79/75/18/19/43 each upgraded in place from
+- Fleet rollout 23:0x-23:1x local: every deployed host upgraded in place from
   `983a3cc5…` to `5e133638…` (`--check` reports `status=patched`,
   no `outdated` flag), remote run-all 5/5 with 201 assertions, gateway
   restarted outside any open turn, health `200`, `NRestarts=0`, feishu
-  websocket reconnects confirmed. Host 90 (iMac, plugin 2026.11.9) still needs
-  the 11.10 plugin upgrade before this patch applies.
+  websocket reconnects confirmed. A macOS host still needs the 11.10 plugin
+  upgrade before this patch applies.
 
 ## 2026-11-25 v4.3 Knowledge fix (per-turn standalone tool messages)
 
-While exercising the fleet, the 23:41 local turn on 79 emitted 12 messages
+While exercising the fleet, one 23:41 local turn emitted 12 messages
 (`total=100 card=86 message=12`): the stock openclaw **knowledge** extension
 (tools `knowledge_record` "Knowledge Record" / `knowledge_remember`
 "Knowledge Remember") was never on `BARE_TOOL_LABELS`, so its tool summaries
@@ -627,8 +627,8 @@ unchanged. Same 32 hunks, patched SHA-256
 `90f6b9d8bf3244da903fe13529350e5d07f092424437554110e8099e35b3423b`, patch
 SHA-256 `dd53eab8fdfc71859634ffb3c1b13daf1668039e40013baed975da3296c1447d`,
 216 assertions (adds per-turn pick + set-membership checks). Fleet rolled
-`3ba2f9c2…` -> `c7d2f94b…` on 75/79/18/19/43, remote run-all 5/5 with 216
-assertions, health 200 (75 on its usual second probe), `NRestarts=0`.
+`3ba2f9c2…` -> `c7d2f94b…` on every deployed host, remote run-all 5/5 with 216
+assertions, health 200 on the second probe, `NRestarts=0`.
 
 ## 2026-11-26 v4.5 prewarm icon rotation
 
@@ -641,12 +641,12 @@ hunks, patched SHA-256
 `90f6b9d8bf3244da903fe13529350e5d07f092424437554110e8099e35b3423b`, patch
 SHA-256 `dd53eab8fdfc71859634ffb3c1b13daf1668039e40013baed975da3296c1447d`,
 216 assertions (the two prewarm assertions now pin the icon/text arrays and the
-combined pick). Fleet rolled `c7d2f94b…` -> `90f6b9d8…` on 75/79/18/19/43,
-remote run-all 5/5, health 200 (75 on its usual second probe), `NRestarts=0`.
+combined pick). Fleet rolled `c7d2f94b…` -> `90f6b9d8…` on every deployed host,
+remote run-all 5/5, health 200 on the second probe, `NRestarts=0`.
 
 ## 2026-11-26 v4.6 no standalone tool bubbles
 
-Host 18 reported every tool call as its own chat bubble. Forensics on the real
+One host reported every tool call as its own chat bubble. Forensics on the real
 message stream (tenant token, `im/v1/messages` by create time) found **29
 interactive messages** in one turn while the gateway logged only **four**
 `Started streaming` lines: the 25 extra messages were static cards
@@ -669,10 +669,10 @@ Two changes, both compiled into the patch (no new Feishu config keys):
 `1553e9c3af64aece2b0fb39f50793c40b83ea9a9345ca9d2dd3ec11612971772`, patch
 SHA-256 `cb66538bb0bbf720e12989456a1cfe8e130087edcb020d138e84c754d2a035be`,
 218 assertions (two version-aware buffering checks in the aggregation suite, two
-source checks for the suppression flag and the replay helper). Canary on 18,
-then fleet rolled `90f6b9d8…` -> `fafe0a71…` on 75/79/19/43 (18 already at the
+source checks for the suppression flag and the replay helper). Canary on one host,
+then fleet rolled `90f6b9d8…` -> `fafe0a71…` on the rest (the canary was already at the
 target build), remote run-all 5/5 with 218 assertions per host, `sha256sum -c`
-12/12, health 200 (75 on its usual second probe), `NRestarts=0`. The deploy
+12/12, health 200 on the second probe, `NRestarts=0`. The deploy
 guard also gained a five-minute freshness window: a card left open by an earlier
 restart no longer stalls the restart step.
 
@@ -703,13 +703,13 @@ standalone cards.
 33 hunks, patched SHA-256
 `1553e9c3af64aece2b0fb39f50793c40b83ea9a9345ca9d2dd3ec11612971772`, patch
 SHA-256 `cb66538bb0bbf720e12989456a1cfe8e130087edcb020d138e84c754d2a035be`,
-220 assertions. Fleet rolled `fafe0a71…` -> `2aacc800…` on all five hosts
-(18 first), remote run-all 5/5 with 220 assertions per host, `sha256sum -c`
-12/12, health 200 (75 on its usual second probe), `NRestarts=0`.
+220 assertions. Fleet rolled `fafe0a71…` -> `2aacc800…` on every deployed host
+(canary first), remote run-all 5/5 with 220 assertions per host, `sha256sum -c`
+12/12, health 200 on the second probe, `NRestarts=0`.
 
 ## 2026-11-26 v4.8 no recalled card before the answer
 
-Host 18 showed a card that was then withdrawn right before the answer arrived.
+One host showed a card that was then withdrawn right before the answer arrived.
 The gateway log named it: `Discarded streaming card: cardId=…` at 21:06:50,
 21:09:15, 21:10:59 and 21:20:06. The discard is deliberate code:
 `finalTextExceedsStreamingLimit` compared the final answer against
@@ -726,19 +726,19 @@ The answer now stays in the streaming card up to a card-sized budget:
 34 hunks, patched SHA-256
 `1553e9c3af64aece2b0fb39f50793c40b83ea9a9345ca9d2dd3ec11612971772`, patch
 SHA-256 `cb66538bb0bbf720e12989456a1cfe8e130087edcb020d138e84c754d2a035be`,
-223 assertions. Fleet rolled `2aacc800…` -> `d40ad4e1…` on all five hosts
-(18 first), remote run-all 5/5 with 223 assertions per host, `sha256sum -c`
-12/12, health 200 (75 on its usual second probe), `NRestarts=0`; the new
+223 assertions. Fleet rolled `2aacc800…` -> `d40ad4e1…` on every deployed host
+(canary first), remote run-all 5/5 with 223 assertions per host, `sha256sum -c`
+12/12, health 200 on the second probe, `NRestarts=0`; the new
 fingerprints read `card_answer_budget=2`, `chunk_limit_discard=0`.
 
-User-verified on host 18 with a real tool turn after the rollout: one card for the
+User-verified with a real tool turn on a deployed host after the rollout: one card for the
 whole turn, tool rows inside `🧾 过程记录`, no standalone tool bubbles, no recalled
 card before the answer.
 
 ## 2026-11-26 v4.9 one card on block-streaming hosts
 
-Host 19 answered with two cards on every reply. Its `channels.feishu.streaming` carried
-`block.enabled: true` (the other four hosts do not), and the log showed two streaming
+One host answered with two cards on every reply. Its `channels.feishu.streaming` carried
+`block.enabled: true` (the other hosts do not), and the log showed two streaming
 sessions per turn:
 
 ```
@@ -764,8 +764,8 @@ streaming behaves like the others:
 34 hunks, patched SHA-256
 `1553e9c3af64aece2b0fb39f50793c40b83ea9a9345ca9d2dd3ec11612971772`, patch
 SHA-256 `cb66538bb0bbf720e12989456a1cfe8e130087edcb020d138e84c754d2a035be`,
-223 assertions. Fleet is on `1553e9c3…` (75/79/18/19/43), remote run-all 5/5 with 223
-assertions per host, `sha256sum -c` 12/12, health 200 (75 on its usual second probe),
+223 assertions. Fleet is on `1553e9c3…`, remote run-all 5/5 with 223
+assertions per host, `sha256sum -c` 12/12, health 200 on the second probe,
 `NRestarts=0`; fingerprints `idle_grace=2`, `settlement_dedupe=2`.
 
 ### 2026.11.12 rollout (OpenClaw 2026.11.12, build d8f98b6)
@@ -786,10 +786,10 @@ depends on are still present in 2026.11.12
   passes with 9 supported versions.
 - Verified locally: `5/5 suites passed, 0 failed`, 223 assertions on the
   2026.11.12 bundle.
-- Fleet rollout (canary 43, then 75/79/18/19, then macOS 90): each host reports
+- Fleet rollout (Linux canary first, then the rest, then macOS): each host reports
   `status=patched version=2026.11.12`, bundle
   `1553e9c3af64aece2b0fb39f50793c40b83ea9a9345ca9d2dd3ec11612971772`, remote
-  run-all `5/5` with 223 assertions, gateway `active` (90: LaunchAgent
+  run-all `5/5` with 223 assertions, gateway `active` (macOS: LaunchAgent
   `running`), health 200 and `NRestarts=0`.
 
 ### 2026.11.13 rollout (OpenClaw 2026.11.13, build 4325eea)
@@ -815,13 +815,13 @@ so no review block needed rewriting.
   lines and reproduces `c24e1f78…` from `fc492c8c…`.
 - Verified locally: `5/5 suites passed, 0 failed`, 223 assertions on the
   2026.11.13 bundle.
-- Fleet rollout (canary 18, then 75/79/19/43): each host reports
+- Fleet rollout (canary first, then the rest): each host reports
   `status=patched version=2026.11.13`, bundle
   `c24e1f7828e999b5794ef8fe3d5672fbf3217bb9b6573e525fd25a91d20fc9c5`, remote
   run-all `5/5` with 223 assertions per host, repo `sha256sum -c` 14/14, gateway
-  `active`, health 200 (75 on its usual second probe) and `NRestarts=0`.
-  Hosts 19/43/75 keep their previous 2026.11.12 generation directory untouched;
-  the installer targets the generation whose `package.json` reports 2026.11.13.
+  `active`, health 200 on the second probe and `NRestarts=0`.
+  A host keeps its previous 2026.11.12 generation directory untouched until the
+  installer targets the generation whose `package.json` reports 2026.11.13.
 
 ### v5.0 feature set (tool outcomes, row chips, second card)
 
@@ -846,7 +846,7 @@ bundles and are not re-derived.
 - The new suite covers the page-break state machine directly: page 1 is closed with
   the fitting prefix, page 2 receives the remainder, and a third page is refused
   (`ANSWER_PAGE_MAX_COUNT = 2`).
-- Fleet rollout (canary 75, then 79/18/19/43, all in-place upgrades from `c24e1f78…`):
+- Fleet rollout (canary first, then the rest, all in-place upgrades from `c24e1f78…`):
   each host reports `status=patched version=2026.11.13`, bundle
   `3d4515bae3c3164061f6cab069939a75afc9ffc3ee40a33b2e462b793b91a475`, remote run-all
   `6/6` (275 assertions), gateway `active`, health 200, `NRestarts=0`, and the gateway
@@ -936,7 +936,7 @@ needed rewriting.
 
 ### v5.2 unified outbound gate (2026.11.13 and 2026.12.1)
 
-Host 79 also produced standalone messages that were not yield acknowledgments: a
+One host also produced standalone messages that were not yield acknowledgments: a
 follow-up run's tool progress, a memory extension "Learned" notice and cron/announce
 output all reach the channel through the **outbound adapter**, not through the reply
 dispatcher, so none of the reply-option switches can see them.
@@ -1174,46 +1174,44 @@ byte-identical to 12.4 (`6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a07
 
 ## Fleet deployment (2026-12-09, 12.5)
 
-All six hosts moved to `@openclaw/feishu@2026.12.5` (`OpenClaw 2026.12.5`, build `7dea2a3`) and
-were re-patched to v5.5. The five Linux hosts (18/19/43/75/79) were patched and restarted on
-2026-12-08; the macOS host 90 followed on 2026-12-09, after its own plugin upgrade had wiped
-`dist/` and left the pristine 12.5 bundle (`f7b7a4e0…`). Every host now resolves the generation
-directory `g-3caf9a2be998d6e5` and matches the release pair exactly:
+Every deployed host moved to `@openclaw/feishu@2026.12.5` (`OpenClaw 2026.12.5`, build `7dea2a3`)
+and was re-patched to v5.5. The Linux hosts were patched and restarted on 2026-12-08; the macOS
+hosts followed on 2026-12-09, after their own plugin upgrade had wiped `dist/` and left the
+pristine 12.5 bundle (`f7b7a4e0…`). Both layouts resolve to the release pair exactly:
 
-| host | monitor | channel | service | health |
+| platform | monitor | channel | service | health |
 | --- | --- | --- | --- | --- |
-| 18 / 19 / 43 / 75 / 79 (Linux) | `518bb75a…` | `e19b57cf…` | systemd `active`, `NRestarts=0` | 200 |
-| 90 (macOS, bun 1.4.4) | `518bb75a…` | `e19b57cf…` | launchd `state=running` | 200 |
+| Linux | `518bb75a…` | `e19b57cf…` | systemd `active`, `NRestarts=0` | 200 |
+| macOS (bun 1.4.4) | `518bb75a…` | `e19b57cf…` | launchd `state=running` | 200 |
 
 Each host ran `tests/run-all.mjs` against its installed bundle (9/9 suites, 0 failed, 423
 assertions), passed `sha256sum -c SHA256SUMS` (50/50), and keeps one pristine
-`.monitor.backup-*.mjs` plus `.channel.backup-*.mjs` pair for rollback. Host 90 restarted through
-`launchctl kickstart -k gui/$(id -u)/ai.openclaw.gateway` and logged
+`.monitor.backup-*.mjs` plus `.channel.backup-*.mjs` pair for rollback. The macOS rollout restarted
+through `launchctl kickstart -k gui/$(id -u)/ai.openclaw.gateway` and logged
 `starting feishu[default] (mode: websocket)`, a resolved bot `open_id` and
 `WebSocket client started`; the Linux hosts returned health 200 with `NRestarts=0` after their
-systemd restart.
+systemd restart. Per-host details stay in the internal deploy record.
 
 ## Fleet deployment (2026-12-09, 12.6)
 
-Five Linux hosts moved to `OpenClaw 2026.12.6` (`d2bdde9`) and were re-patched to v5.7:
+The Linux hosts moved to `OpenClaw 2026.12.6` (`d2bdde9`) and were re-patched to v5.7:
 monitor `154051ba…`, channel `72192aa5…`, health `200`, `NRestarts=0`, Feishu WebSocket
-reconnected after the restart. Hosts 18/19/43/79 resolve the generation copy
-`…__openclaw-generation__g-ea0ec4a299c9242e`; host 75 now loads the plugin from
-`~/.openclaw/extensions/feishu`, so the installer resolves the extensions copy (the deploy
-script gained the `extensions/*` layout) and patched it in place. Remote `tests/run-all.mjs` is
-9/9 (423 assertions) on every host, `sha256sum -c SHA256SUMS` passes 53/53, and each host keeps
-a pristine `.monitor.backup-*.mjs` / `.channel.backup-*.mjs` pair. macOS host 90 stays on
-2026.12.5 with the v5.5/v5.6 bytes (`518bb75a…` / `e19b57cf…`); the 2026.12.6 entry is ready
-for its upgrade.
+reconnected after the restart. Two layouts are supported: the npm generation copy
+(`…__openclaw-generation__g-<hash>`) and `~/.openclaw/extensions/feishu`; the installer resolves
+whichever the CLI reports (the deploy script gained the `extensions/*` layout) and patched it in
+place. Remote `tests/run-all.mjs` is 9/9 (423 assertions) on every host, `sha256sum -c SHA256SUMS`
+passes 53/53, and each host keeps a pristine `.monitor.backup-*.mjs` / `.channel.backup-*.mjs`
+pair. Hosts still on 2026.12.5 keep the v5.5/v5.6 bytes (`518bb75a…` / `e19b57cf…`); the
+2026.12.6 entry is ready for their upgrade.
 
 ## Fleet deployment (2026-12-10, 12.7)
 
-All six hosts moved to `OpenClaw 2026.12.7` (`717efdc`) and were re-patched to v5.8:
-monitor `beb26538…`, channel `e62c578b…`, health `200`. The five Linux hosts
-(18/19/43/75/79) were patched and restarted through systemd (`NRestarts=0`); host 75 still
-resolves `~/.openclaw/extensions/feishu`, the others the generation copy
-`…__openclaw-generation__g-34f1ff71e167699d`. The macOS host 90 followed through
-`launchctl kickstart -k` (launchd `state=running`, bun 1.4.4) after its own 12.7 upgrade.
-Remote `tests/run-all.mjs` is 9/9 (423 assertions) on every host, `sha256sum -c SHA256SUMS`
-passes 56/56, and each host keeps a pristine `.monitor.backup-*.mjs` / `.channel.backup-*.mjs`
-pair for rollback.
+Every deployed host moved to `OpenClaw 2026.12.7` (`717efdc`) and was re-patched to v5.8:
+monitor `beb26538…`, channel `e62c578b…`, health `200`. The Linux hosts were patched and
+restarted through systemd (`NRestarts=0`); the macOS hosts followed through
+`launchctl kickstart -k` (launchd `state=running`, bun 1.4.4) after their own 12.7 upgrade.
+Both plugin layouts are covered (`~/.openclaw/extensions/feishu` and the generation copy
+`…__openclaw-generation__g-<hash>`). Remote `tests/run-all.mjs` is 9/9 (423 assertions) on every
+host, `sha256sum -c SHA256SUMS` passes 56/56, and each host keeps a pristine
+`.monitor.backup-*.mjs` / `.channel.backup-*.mjs` pair for rollback. Per-host details stay in the
+internal deploy record.

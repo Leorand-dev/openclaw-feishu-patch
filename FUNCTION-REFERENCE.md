@@ -195,32 +195,33 @@ sha256sum -c SHA256SUMS && (cd patches && sha256sum -c SHA256SUMS)
 
 ---
 
-## 11. 当前部署状态（v5.4 @ 2026.12.4）
+## 11. 部署状态（按 build 描述，不含主机标识）
 
-| 主机 | 系统 | 版本 | monitor | channel | 状态 |
-|---|---|---|---|---|---|
-| 192.168.5.75 | Linux | 2026.12.4 | `12af77d7…` | `21850018…` | active / health 200 |
-| 192.168.5.79 | Linux | 2026.12.4 | `12af77d7…` | `21850018…` | active / health 200 |
-| 192.168.5.18 | Linux | 2026.12.4 | `12af77d7…` | `21850018…` | active / health 200 |
-| 192.168.5.19 | Linux | 2026.12.4 | `12af77d7…` | `21850018…` | active / health 200 |
-| 192.168.5.43 | Linux | 2026.12.4 | `12af77d7…` | `21850018…` | active / health 200（7 个飞书账号） |
-| 192.168.5.90 | macOS | 2026.12.4 | `12af77d7…` | `21850018…` | launchd running / health 200 |
+补丁按目标文件 SHA-256 装配，所以部署状态用「build → 哈希 → 服务状态」描述即可，不需要主机信息；
+逐台明细只记在内部部署记录里（工作区约定文档，不随仓库发布）。
 
-- 每台部署时都在远端跑了：全量 sums 校验、`9/9` 套件、mid-turn 保护（`mid_turn=no`）、
+| 项目 | 值 |
+|---|---|
+| 目标 build | `@openclaw/feishu@2026.12.4` |
+| monitor pristine → patched | `40bb788e…` → `12af77d7…` |
+| channel pristine → patched | `c5abbbb1…` → `21850018…` |
+| 安装后自检 | `status=patched version=2026.12.4`、`9/9` 套件、`sha256sum -c` 全通过 |
+| 服务 | systemd `active` / launchd `state=running`，`NRestarts=0`，health `200`，飞书 WebSocket 已重连 |
+| 回滚 | 每个已部署主机保留成对的 `.monitor.backup-*.mjs` / `.channel.backup-*.mjs` |
+
+- 部署时远端都跑了：全量 sums 校验、`9/9` 套件、mid-turn 保护（`mid_turn=no`）、
   重启后 `NRestarts=0`、WebSocket 已重连
-- **2026.12.4 无需重新锚定**：六台主机的 12.4 feishu 插件 monitor（`40bb788e…` / 243987 B）与
+- **2026.12.4 无需重新锚定**：12.4 的 feishu monitor（`40bb788e…` / 243987 B）与
   channel（`c5abbbb1…` / 114164 B）都和 12.3 逐字节相同，`reply-delivery-result` / `monitor` /
   `chat` / `client` 四个 chunk 也完全一致，所以 41 + 7 个 hunk 原样适用；发布树仍为 12.4 单独建了
   版本目录（`patches/2026.12.4/`），这样安装器报告的是真实 build 而不是 12.3
-- **部署目标必须是“活的” generation 目录**：每台同时存在
-  `openclaw-feishu-dc69f44688`（普通副本）与
-  `openclaw-feishu-dc69f44688__openclaw-generation__g-<hash>`（真正加载的副本），
-  只有 `openclaw plugins list --json` 解析出来的那份生效；找不到 CLI 时（90 没有 `openclaw` 可执行文件）
+- **部署目标必须是“活的” generation 目录**：同一个插件同时存在
+  `openclaw-feishu-<hash>`（普通副本）与
+  `openclaw-feishu-<hash>__openclaw-generation__g-<hash>`（真正加载的副本），
+  只有 `openclaw plugins list --json` 解析出来的那份生效；找不到 CLI 时
   改用网关 state DB 里记录的 generation 目录（`strings openclaw.sqlite | grep generation` 出现次数最多的那个）
 - GitHub：`Leorand-dev/openclaw-feishu-patch` `main` 已包含 2026.12.4 发布提交 `099d3b1`（CI run 48017524990 success）
 - 公开仓库**不含 bundle**（只有 docs / install.sh / patches(json+patch) / tests / tools / workflow）
-
----
 
 ## 12. 已知边界
 
