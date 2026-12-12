@@ -1215,3 +1215,20 @@ Both plugin layouts are covered (`~/.openclaw/extensions/feishu` and the generat
 host, `sha256sum -c SHA256SUMS` passes 56/56, and each host keeps a pristine
 `.monitor.backup-*.mjs` / `.channel.backup-*.mjs` pair for rollback. Per-host details stay in the
 internal deploy record.
+
+## History scrub (2026-12-12)
+
+The public history was rewritten once to drop non-secret local identifiers that had slipped into
+early commits and commit messages: a home directory carrying a real user name (test fixtures), a
+generation directory hash, an internal checkout path, and two commit messages naming a host. No
+credential, token, internal IP or chat content was ever committed — the internal host table and the
+per-host deploy detail only ever existed in the local release tree.
+
+The tree of every release is unchanged; only commit hashes moved, so each `v5.x` tag now points at
+the rewritten commit with the same content and subject. The pre-scrub history is archived as a git
+bundle outside this repository for reference.
+
+Verified after the rewrite: `git log --all -G` finds no remaining match for the identifier set, the
+commit count is unchanged, the `HEAD` tree hash is identical (`63132f78…`), and every tag is an
+ancestor of `main`. The tags were recreated in that same operation, under the single documented
+exception in [`RELEASING.md`](RELEASING.md).

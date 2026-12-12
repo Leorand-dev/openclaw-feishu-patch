@@ -75,6 +75,11 @@ The GitHub Release body must contain:
   the tag is a new version and a new Release.
 - Docs-only commits after a tag stay on `main` and are covered by the next
   release; they must not carry a new tag of their own.
+- **Single exception — desensitisation.** If local identifiers ever reach the
+  history, the history may be rewritten and the tags recreated *once*, and only
+  with all of: a pre-scrub bundle archived outside this repository, a
+  full-history scan that comes back clean, and a note in `VERIFICATION.md`.
+  Every other reason to move a tag stays forbidden.
 
 ## Deploy rails
 
