@@ -1,9 +1,10 @@
-# OpenClaw 飞书补丁 · 功能备查（v5.8）
+# OpenClaw 飞书补丁 · 功能备查（v5.10）
 
 > 面向运维/排障的速查文档。权威数据以 `patches/MANIFEST.json`、`patches/SHA256SUMS`、`SHA256SUMS` 为准；本文记录**当前行为**与**常用操作**。
-> 最近更新：v5.8 已覆盖 2026.12.7（chunk 合并 + 授权捕获，零锚点调整）。发布流程见 `RELEASING.md`。
+> 最近更新：v5.10 覆盖 **17 个 build**，当前为 2026.12.10（上游改名两个 chunk + 按助手消息记录快照前缀，
+> 改动集不变、41 + 7 hunks）。发布流程见 `RELEASING.md`。
 >
-> Current patch version: **v5.8** (target build 2026.12.7).
+> Current patch version: **v5.10** (target build 2026.12.10).
 
 ---
 
@@ -27,26 +28,39 @@
 
 ## 2. 支持版本与产物
 
-- 支持 16 个版本：`2026.11.1 / 11.2 / 11.3 / 11.5 / 11.6 / 11.7 / 11.9 / 11.10 / 11.12 / 11.13 / 12.1 / 12.3 / 12.4 / 12.5 / 12.6 / 12.7`
-  - 11.2 与 11.3 共用同一 bundle；11.12 复用 11.10 的 patch 字节；
-    **12.4 的 monitor 与 channel bundle 与 12.3 字节完全相同**，直接复用 12.3 的 patch 字节；
-    12.5 换了上游 bundle（chunk 重命名、`parentId`、评论线程 `senderReplyText`），但补丁锚点全部命中，重新锚定后 41 + 7 hunks；**11.8 未收录**
-  - 未收录/未知哈希：安装器直接拒绝（不会"尽力打补丁"）
+- 支持 **17 个 build**：`2026.11.1 / 11.2 / 11.3 / 11.5 / 11.6 / 11.7 / 11.9 / 11.10 / 11.12 / 11.13 / 12.1 / 12.3 / 12.4 / 12.5 / 12.6 / 12.7 / 12.10`（当前 `2026.12.10`）
+  - 11.2 / 11.3 共用同一 bundle；11.12 复用 11.10 的 patch 字节
+  - 12.4 的 monitor 与 channel bundle 与 12.3 逐字节相同，复用 12.3 的 patch 字节
+  - 12.5 / 12.6 / 12.7 / 12.10 各自换了上游 bundle，重新锚定后仍是 41 + 7 hunks；
+    12.10 有一处上游改动落在第 16 个 hunk 的锚点内，改动集按“精确计数”手工 rebase（见 README 的 v5.10 一节）
+  - **11.8 未收录**
+- 安装器按目标文件 **SHA-256** 选行，**不看版本号字符串**；未知哈希直接拒绝（不会“尽力打补丁”）。
+  同一个 bundle 被别的版本号包装时，仍然按哈希命中正确的行（版本字符串不参与选行）。
 - 每个版本目录 `patches/<ver>/`：
   - monitor：`original.mjs`（纯净）、`patched.mjs`（打完后）、`feishu-tool-aggregation.patch`
-  - channel（仅 11.13 / 12.1 / 12.3 / 12.4 / 12.5 / 12.6 / 12.7）：`channel.original.mjs`、`channel.patched.mjs`、`channel.patch`
-- 当前三个 build 的哈希（v5.8，12.7 为当前 build）：
+  - channel（11.13 / 12.1 / 12.3 / 12.4 / 12.5 / 12.6 / 12.7 / 12.10）：`channel.original.mjs`、
+    `channel.patched.mjs`、`channel.patch`
+- 全部 17 个 build 的哈希（v5.10，`2026.12.10` 为当前 build；完整哈希见 `patches/MANIFEST.json`、`SHA256SUMS`）：
 
 | 版本 | monitor pristine → patched | monitor patch | channel pristine → patched | channel patch |
 |---|---|---|---|---|
-| **2026.12.7** | `cf423ac5…` → `beb26538…` | `143b8984…`（41 hunks） | `25322483…` → `e62c578b…` | `b41ddb10…`（7 hunks） |
-| 2026.12.6 | `ef377fc2…` → `154051ba…` | `4be21188…`（41 hunks） | `5888794d…` → `72192aa5…` | `ab3eb238…`（7 hunks） |
-| 2026.12.5 | `f7b7a4e0…` → `518bb75a…` | `6000858a…`（41 hunks） | `45eee7f0…` → `e19b57cf…` | `6d5d04ae…`（7 hunks） |
-| 2026.12.4 / 2026.12.3 | `40bb788e…` → `12af77d7…` | `0e428a6a…`（41 hunks） | `c5abbbb1…` → `21850018…` | `6d5d04ae…`（7 hunks） |
-| 2026.12.1 | `edf7751f…` → `3a03e6b6…` | `043718c0…`（41 hunks） | `553a51b9…` → `57b05a0f…` | `6d5d04ae…`（7 hunks） |
-| 2026.11.13 | `fc492c8c…` → `5ce6e1cc…` | `d27f414f…`（41 hunks） | `cb2e5061…` → `cbeb3da8…` | `6d5d04ae…`（7 hunks） |
-
----
+| `2026.11.1` | `6dbfa74b` → `7a3f761d` | `eefa7baf`（32 hunks） | — → — | — |
+| `2026.11.2` | `44f6d50f` → `4b9cd5df` | `4490aa98`（32 hunks） | — → — | — |
+| `2026.11.3` | `44f6d50f` → `4b9cd5df` | `4490aa98`（32 hunks） | — → — | — |
+| `2026.11.5` | `8d5cfbd6` → `1f866485` | `bafa7710`（31 hunks） | — → — | — |
+| `2026.11.6` | `36a2c58e` → `26ec3d85` | `a555ec48`（31 hunks） | — → — | — |
+| `2026.11.7` | `1bee687d` → `767edd9c` | `e70e3b4b`（32 hunks） | — → — | — |
+| `2026.11.9` | `359a1e8e` → `5950060f` | `c3306abd`（32 hunks） | — → — | — |
+| `2026.11.10` | `b2920958` → `a6414dcc` | `74e1d5d0`（35 hunks） | — → — | — |
+| `2026.11.12` | `b2920958` → `a6414dcc` | `74e1d5d0`（35 hunks） | — → — | — |
+| `2026.11.13` | `fc492c8c` → `42d6eeff` | `eb0542d9`（41 hunks） | `cb2e5061` → `cbeb3da8` | `6d5d04ae`（7 hunks） |
+| `2026.12.1` | `edf7751f` → `c3e48c77` | `9c9d588e`（41 hunks） | `553a51b9` → `57b05a0f` | `6d5d04ae`（7 hunks） |
+| `2026.12.3` | `40bb788e` → `8c44b42b` | `92c49976`（41 hunks） | `c5abbbb1` → `21850018` | `6d5d04ae`（7 hunks） |
+| `2026.12.4` | `40bb788e` → `8c44b42b` | `92c49976`（41 hunks） | `c5abbbb1` → `21850018` | `6d5d04ae`（7 hunks） |
+| `2026.12.5` | `f7b7a4e0` → `308234e3` | `886d3b57`（41 hunks） | `45eee7f0` → `e19b57cf` | `6d5d04ae`（7 hunks） |
+| `2026.12.6` | `ef377fc2` → `d45c4543` | `4bd9aee7`（41 hunks） | `5888794d` → `72192aa5` | `ab3eb238`（7 hunks） |
+| `2026.12.7` | `cf423ac5` → `04805f04` | `adbc528d`（41 hunks） | `25322483` → `e62c578b` | `b41ddb10`（7 hunks） |
+| `2026.12.10` | `ce27ba40` → `367690ef` | `1becd104`（41 hunks） | `77c009eb` → `f12c11f6` | `b41ddb10`（7 hunks） |
 
 ## 3. 一个回合的生命周期
 
@@ -105,14 +119,20 @@
 
 ## 6. 答案预算与分页
 
+v5.9 起预算按**序列化后的 JSON 字节**（`cardContentJsonBytes`）计算，而不是纯文本长度，
+并给状态行 / 通知 / 分隔线 / 面板 / note 预留固定空间：
+
 | 常量 | 值 | 说明 |
 |---|---|---|
-| `CARD_ANSWER_MAX_BYTES` | 26 KB | 单卡答案上限，超过且不可分页 → 回退普通消息 |
-| `ANSWER_PAGE_MAX_BYTES` | 22 KB | 每页预算 |
-| `ANSWER_PAGE_MAX_COUNT` | **3**（v5.4） | 最多页数（约 66 KB） |
+| `CARD_ANSWER_MAX_BYTES` | 24 KB（JSON） | 单卡答案上限；不可分页时回退普通消息 |
+| `ANSWER_PAGE_MAX_BYTES` | 20 KB（JSON） | 每页预算 |
+| `ANSWER_PAGE_MAX_COUNT` | 3 | 最多页数（约 60 KB） |
+| `CARD_OTHER_ELEMENTS_RESERVE_BYTES` | 4 KB | 其他元素的预留 |
 | 页脚 | `📄 第 N 页 · 已续下一页` | 完成行带 `共 N 页` |
 
-分页只在 `streamingEnabled && renderMode !== "raw"` 且总字节 ≤ 页数×页预算时启用。
+- 分页只在 `streamingEnabled && renderMode !== "raw"` 且总预算 ≤ 页数 × 页预算时启用。
+- v5.9：分页写失败**不推进** offset，避免把没写出去的正文永久跳过；只装得下纯文本的答案会被拒绝，
+  而不是写超限。
 
 ---
 
@@ -120,13 +140,16 @@
 
 | 机制 | 行为 |
 |---|---|
-| 每卡 10 req/s | 面板/通知类写入**只尝试一次**（正文才有重试预算） |
-| `withWriteDeadline` | **v5.4**：元素写入 15 s 软超时，挂死请求不卡住共享队列 |
-| `#notice` 兜底 | **v5.4**：仅 `#notice` 允许整元素 `replace`（元素不存在时创建） |
+| 每卡 10 req/s | 面板 / 通知类写入**只尝试一次**（正文才有重试预算） |
+| `withWriteDeadline` | 元素写入 15 s 软超时，挂死请求不卡住共享队列 |
+| `#notice` 兜底 | 仅 `#notice` 允许整元素 `replace`（元素不存在时创建） |
+| 卡片入口串行 | **v5.9**：`appendNotice` / `continueClosed` / `closeWithResult` / `deleteElementForced` 走同一条 `enqueueSessionOp` 链；`closeWithResult` 每次 await 后复查 `this.state` |
 | 正文熔断 | 内容更新失败 3 次 / replace 失败 2 次 → 冷却 15 s；冷却后**探测一次**再决定 |
-| 写入重试 | `CARD_WRITE_RETRY_MAX_ATTEMPTS = 3`，退避 `400ms × 3^(n-1)` + 抖动；HTTP 429 快速失败 |
-| 流式窗口关闭 | `code=200850/300309` → 重开卡片（`streaming_mode` false→true）后重试一次 |
-| 重开后的关闭 | **v5.4**：`recloseAfterReopen()` 同样走 3 次重试 |
+| 写入重试 | `CARD_WRITE_RETRY_MAX_ATTEMPTS = 3`，退避 `400ms × 3^(n-1)` + 抖动 |
+| 限流 / 熔断码 | **v5.9**：`429`、`99991400`、`99991403` 与 HTTP 429 **永不重试**（所有 build，11.1–11.9 以前会重试） |
+| 流式窗口关闭 | `code=200850/300309` → 重开卡片（`streaming_mode` false→true）后重试一次；重开失败即终端过期 |
+| 重开后的关闭 | `recloseAfterReopen()` 走 3 次重试；**v5.9**：关不掉的卡按“未投递”上抛，调用方回退单发/新卡 |
+| 回合清理 | **v5.9**：`onCleanup` 释放工具心跳与 block-idle 宽限定时器；局部更新链带 `.catch` |
 | 开卡失败退避 | `STREAMING_START_FAILURE_BACKOFF_MS = 60s` |
 
 ---
@@ -145,30 +168,50 @@
 ```sh
 ./install.sh --check    "$TARGET"   # 只看状态，不改文件
 ./install.sh --dry-run  "$TARGET"   # 试打补丁，不落盘
-./install.sh            "$TARGET"   # 打补丁（+ 频道 bundle）
-./install.sh --rollback "$TARGET"   # 还原到最近一份纯净备份（monitor + channel）
+./install.sh            "$TARGET"   # 打补丁（monitor + channel）
+./install.sh --rollback "$TARGET"   # 还原最近一份纯净备份（monitor + channel）
 ./install.sh --restart  "$TARGET"   # 打补丁后重启网关并做健康探测
+./install.sh --version              # 打印补丁版本与支持的 build
+./install.sh --help                 # 用法 + 退出码表
 ```
 
-- `TARGET` 是 `.../node_modules/@openclaw/feishu/dist/.setup/monitor.account-*.mjs`
-- 备份：`.monitor.backup-<UTC时间>-<pid>.mjs`、`.channel.backup-*.mjs`（纯净副本，安装时先落备份）
-- 锁：`.monitor-install.lock`（并发安装直接拒绝）
-- 输出 EPIPE 安全（`out`/`err` + `trap '' PIPE`），管道接 `grep -q` 不会中断安装
-- **退出码**：`0` 成功（含 `--check`/`--dry-run`）、`1` 用法/未知目标/无可用纯净备份、
-  `2` 补丁不适用或哈希不符、`3` 安装锁、`4` 频道阶段失败（线上频道文件保持不动）
-- `--restart`：Linux `systemctl --user restart openclaw-gateway.service` + 8 次
-  `http://127.0.0.1:18789/health` 探测；macOS 只打印 `launchctl kickstart` 提示
-- 升级：OpenClaw 升级会**清掉补丁**，需重新安装；历史 build 的就地升级靠
-  `patches/UPGRADES.json` / `HISTORY.json`（`KNOWN_PATCHED`）
+- `TARGET` 是 `.../node_modules/@openclaw/feishu/dist/.setup/monitor.account-*.mjs`；
+  `~/.openclaw/extensions/<plugin>/` 这种布局同样支持。
+- 备份：`.monitor.backup-<UTC时间>-<pid>.mjs`、`.channel.backup-*.mjs`（纯净副本，写入前先落备份）。
+  备份轮转只保留最新 `KEEP_BACKUPS=3` 份，但**每种不同的 pristine 哈希各留一份**（monitor 与 channel 各自）。
+- 锁：`.monitor-install.lock`；并发安装直接拒绝（退出码 `3`）。陈旧锁在 pid 消失**且**锁龄 ≥
+  `LOCK_STALE_SECONDS=900` 时通过原子 rename 回收；安装器只删自己创建的锁。`--rollback` 同样加锁。
+- channel 先预检（候选文件、哈希、补丁文件）再动 monitor：channel 有问题直接退 `4`，**monitor 一个字节都不改**。
+- 输出 EPIPE 安全（`out`/`err` + `trap '' PIPE`），管道接 `grep -q` 不会中断安装。
+- `--` 之后的内容一律按目标路径处理（目标路径以 `-` 开头也安全）；多余参数退 `1`。
+- **退出码**（由 `tools/check_docs.py` 强制与文档表一致）：
+
+| 退出码 | 含义 |
+|---|---|
+| `0` | 成功（含 `--check` / `--dry-run` / `--rollback`） |
+| `1` | 用法错误、未知目标、多余参数 |
+| `2` | 补丁不适用或哈希不符 |
+| `3` | 安装锁被占用 |
+| `4` | channel 阶段失败（monitor 未被修改） |
+| `5` | `--restart` 重启或健康探测失败 |
+| `6` | 无可用纯净备份，回滚无法进行 |
+
+- `--restart`：Linux `systemctl --user restart $GATEWAY_UNIT` + 8 次 `$HEALTH_URL` 探测；
+  健康探测不通过时返回 `5`。macOS 打印 `launchctl kickstart -k gui/<uid>/$LAUNCHD_LABEL` 命令。
+  可覆盖的环境变量：`HEALTH_URL`（默认 `http://127.0.0.1:18789/health`）、`GATEWAY_UNIT`、
+  `LAUNCHD_LABEL`、`KEEP_BACKUPS`、`LOCK_STALE_SECONDS`。
+- 升级：OpenClaw / 插件升级会**重装 `dist/` 并删掉备份**，必须重新安装补丁；
+  历史 build 的就地升级靠 `patches/HISTORY.json` 的 `KNOWN_PATCHED`（从纯净备份 rebase）。
 
 ---
 
 ## 10. 校验与测试
 
 ```sh
-python tools/verify_patch.py --all=patches   # 正向/反向逐版本字节级校验
-python tools/check_docs.py                   # 文档/清单/sums 一致性
-bash   tools/selftest_install.sh             # 安装矩阵（pristine→patch→幂等→rollback）
+python tools/verify_patch.py --all=patches    # 正向/反向逐版本字节级校验
+python tools/check_docs.py                    # 文档/清单/sums/退出码一致性
+python tools/pin_release.py --check           # 树外信任锚 RELEASE-PINS.json
+bash   tools/selftest_install.sh              # 安装矩阵（28 个用例）
 node   tests/run-all.mjs ../patches/<ver>/patched.mjs
 sha256sum -c SHA256SUMS && (cd patches && sha256sum -c SHA256SUMS)
 ```
@@ -179,19 +222,24 @@ sha256sum -c SHA256SUMS && (cd patches && sha256sum -c SHA256SUMS)
 |---|---|
 | parser/structured-details/content-only helpers | 62 |
 | aggregation/status/details | 31 |
-| finalization/reliability | 57 |
+| finalization/reliability | 58 |
 | streaming-session shape | 71 |
 | idle-hold behavior | 6 |
 | v5.0 tool outcomes/row chips/paging | 53 |
 | v5.1 outbound card policy | 24 |
-| v5.3 notice lane/bus/continue-closed | 71 |
-| **v5.4 CardKit contract（新增）** | 44 |
-| **合计（静态）** | **419** |
+| v5.3 notice lane/bus/continue-closed | 72 |
+| v5.4 CardKit contract | 44 |
+| v5.9 reliability/failure injection | 21 |
+| **合计（静态）** | **442** |
 
-- 执行情况：12.1 / 11.13 → `9/9`（423 执行）；11.10 / 11.12 → `6/9`（275，3 个跳过）；
-  11.1 → `5/9`（181，4 个跳过）
-- 契约套件用**严格 fake**：拒绝更新不存在的元素、拒绝卡片关闭后写入、强制每卡 10 req/s
-- 审计探针在 `tests/probes/`（5 个，含并发竞态、序列复用）
+- 执行情况：2026.11.13 及之后（含 12.1 / 12.3 / 12.4 / 12.5 / 12.6 / 12.7 / **12.10**）→ `10/10`，
+  执行 **445** 条；11.10 / 11.12 → `7/10`（290 条，三个套件跳过）；
+  11.1 – 11.9 → `6/10`（191 条，四个套件跳过）。
+- `tools/selftest_install.sh` 跑 28 个用例：17 个 build 的 pristine→patch→幂等→rollback，
+  外加仓库路径含空格、glob 目录、`--` 目标、多余参数、channel 预检、锁冲突、目标漂移、
+  `--restart` 失败、无纯净备份等负向用例。
+- 契约套件用**严格 fake**：拒绝更新不存在的元素、拒绝卡片关闭后写入、强制每卡 10 req/s。
+- 审计探针在 `tests/probes/`（5 个，含并发竞态、序列复用）。
 
 ---
 
@@ -202,38 +250,36 @@ sha256sum -c SHA256SUMS && (cd patches && sha256sum -c SHA256SUMS)
 
 | 项目 | 值 |
 |---|---|
-| 目标 build | `@openclaw/feishu@2026.12.4` |
-| monitor pristine → patched | `40bb788e…` → `12af77d7…` |
-| channel pristine → patched | `c5abbbb1…` → `21850018…` |
-| 安装后自检 | `status=patched version=2026.12.4`、`9/9` 套件、`sha256sum -c` 全通过 |
+| 目标 build | `@openclaw/feishu@2026.12.10` |
+| monitor pristine → patched | `ce27ba40…` → `367690ef…` |
+| channel pristine → patched | `77c009eb…` → `f12c11f6…` |
+| 安装后自检 | `status=patched version=2026.12.10`、`10/10` 套件（445 条断言）、`sha256sum -c` 全通过 |
 | 服务 | systemd `active` / launchd `state=running`，`NRestarts=0`，health `200`，飞书 WebSocket 已重连 |
 | 回滚 | 每个已部署主机保留成对的 `.monitor.backup-*.mjs` / `.channel.backup-*.mjs` |
 
-- 部署时远端都跑了：全量 sums 校验、`9/9` 套件、mid-turn 保护（`mid_turn=no`）、
-  重启后 `NRestarts=0`、WebSocket 已重连
-- **2026.12.4 无需重新锚定**：12.4 的 feishu monitor（`40bb788e…` / 243987 B）与
-  channel（`c5abbbb1…` / 114164 B）都和 12.3 逐字节相同，`reply-delivery-result` / `monitor` /
-  `chat` / `client` 四个 chunk 也完全一致，所以 41 + 7 个 hunk 原样适用；发布树仍为 12.4 单独建了
-  版本目录（`patches/2026.12.4/`），这样安装器报告的是真实 build 而不是 12.3
-- **部署目标必须是“活的” generation 目录**：同一个插件同时存在
+- 部署时远端都跑了：全量 sums 校验、`tests/run-all.mjs`、mid-turn 保护（`mid_turn=no`）、
+  重启后 `NRestarts=0`、WebSocket 已重连。
+- **部署目标必须是“活的” generation 目录**：同一个插件可能同时存在
   `openclaw-feishu-<hash>`（普通副本）与
   `openclaw-feishu-<hash>__openclaw-generation__g-<hash>`（真正加载的副本），
   只有 `openclaw plugins list --json` 解析出来的那份生效；找不到 CLI 时
-  改用网关 state DB 里记录的 generation 目录（`strings openclaw.sqlite | grep generation` 出现次数最多的那个）
-- GitHub：`Leorand-dev/openclaw-feishu-patch` `main` 已包含 2026.12.4 发布提交 `099d3b1`（CI run 48017524990 success）
-- 公开仓库**不含 bundle**（只有 docs / install.sh / patches(json+patch) / tests / tools / workflow）
+  改用网关 state DB 里记录的 generation 目录（`strings openclaw.sqlite | grep generation` 出现次数最多的那个）。
+- GitHub：`Leorand-dev/openclaw-feishu-patch` 的 `main` 与 `v<patch_version>` tag 一一对应；
+  公开仓库**不含 bundle**（只有 docs / install.sh / patches(json+patch) / tests / tools / workflow）。
+
+---
 
 ## 12. 已知边界
 
 - 契约套件的 fake 比真实 API 更严：真实 CardKit 是否允许用整元素 PUT 创建缺失元素，本仓库无法证实；
   套件只保证正常路径不会触发该分支。
-- 15 s 写入超时在沙箱里用 25 ms 验证行为（另有断言确认 bundle 里是 `15e3`）。
+- 15 s 写入超时在沙箱里以缩小的时间常量验证行为（另有断言确认 bundle 里是 `15e3`）。
 - `--restart` 的 Linux/macOS 分支在 Windows/MSYS 上无法实跑（部署仍走原有重启路径）。
 - `HISTORY.json` 的 `deployed` 标记：monitor 记录里已部署过的 build 都标了 `deployed: true`
   （含 12.3）；channel 只有 v5.3/v5.4（12.1、12.3 共用同一份 patch 字节）。
 - **插件 lifecycle reload 会重写 monitor 产物**：2026.12.3 网关在插件元数据变化时会
   重新生成 `.setup/monitor.account-*.mjs`（并留下 `.monitor.backup-<时间戳>.mjs`），
-  那一刻补丁会丢。75 就出现过一次（产物变成 throttle=250 的另一份 12.3 build）。
+  那一刻补丁会丢（产物会变成另一份 build）。
   真出现时：`cp` 回那份 `.monitor.backup-*`（哈希等于 pristine）再重打；普通重启不会触发。
 - 11.8 未收录；OpenClaw 升级后必须重新安装补丁。
 

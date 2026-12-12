@@ -251,17 +251,17 @@ patched bundle 上，结果 = 已评审改动集 + 上游 delta（`diff patched_
 
 ```sh
 sha256sum -c SHA256SUMS
-cd tests && node run-all.mjs ../patches/2026.12.7/patched.mjs
+cd tests && node run-all.mjs ../patches/2026.12.10/patched.mjs
 python3 tools/check_docs.py
 python3 tools/verify_patch.py --all=patches
 python3 tools/pin_release.py --check
 ```
 
-预期：2026.12.7 / 2026.12.3 / 2026.12.1 / 2026.11.13 的 bundle 上
-`10/10 suites passed, 0 failed`；`2026.11.10` / `2026.11.12` 跑 `7/10`
-（缺少 channel bundle / pre-v5.3 monitor bundle，三个套件跳过）；更老的 build 跑 `5/9`。
-`tools/check_docs.py` 静态统计 442 条断言，并复核文档里的每个哈希、hunk 数与
-安装器生成块。
+预期：2026.12.10 / 2026.12.7 / 2026.12.6 / 2026.12.5 / 2026.12.3 / 2026.12.1 / 2026.11.13
+的 bundle 上 `10/10 suites passed, 0 failed`（执行 442 条断言）；`2026.11.10` / `2026.11.12`
+跑 `7/10`（442 条断言，缺少 channel bundle / pre-v5.3 monitor bundle，三个套件跳过）；
+更老的 build 跑 `6/10`（191 条）。`tools/check_docs.py` 静态统计 442 条断言，并复核文档里的
+每个哈希、hunk 数与安装器生成块。
 
 CI（`.github/workflows/verify.yml`）会为每个受支持的 build 从 npm 拉取纯净的
 `@openclaw/feishu` 包，正向/反向各打一次补丁，把打完后的 SHA-256 与

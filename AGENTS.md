@@ -92,12 +92,12 @@ You can inspect state without changing files:
 ./install.sh --dry-run "$TARGET"
 ```
 
-Expected: `10/10 suites passed, 0 failed` on the 2026.11.13/2026.12.1 bundle (445
-assertions executed); 2026.11.10/2026.11.12 run `7/10` with 290 assertions and three
+Expected: `10/10 suites passed, 0 failed` on the 2026.11.13 build and every later one
+(2026.12.1 / 2026.12.3 / 2026.12.4 / 2026.12.5 / 2026.12.6 / 2026.12.7 / 2026.12.10), with
+445 assertions executed; 2026.11.10/2026.11.12 run `7/10` with 290 assertions and three
 skipped suites, the older builds `6/10` with 191. `tools/check_docs.py` counts 442 assertions
-statically. On
-a pristine 11.1/11.2/11.3/11.5/11.6/11.7/11.9/11.10/11.12 target, `--check`
-reports `status=pristine`; after installation it reports `status=patched`.
+statically. On a pristine target of any supported build, `--check` reports
+`status=pristine`; after installation it reports `status=patched`.
 
 Optional mechanical check:
 
@@ -158,6 +158,10 @@ python3 tools/pin_release.py --check
   streaming is on, so core never posts its own per-tool progress message (with
   `renderMode=card` each of those became its own bubble); the final reply still uses the
   normal path.
+- v5.10: the supported set is 17 builds and `2026.12.10` is current.  Upstream 12.10 records the
+  snapshot prefix per assistant message (`snapshotPrefixLengths`) and merges only that prefix
+  into the final text; the reviewed change set is unchanged (41 + 7 hunks, rebased by hand
+  because the upstream edit lands inside hunk 16).
 - v5.9: the card budget is measured on the **serialised** element (`cardContentJsonBytes`),
   not on the raw text, and leaves 4 KB for the status line, notice lane, divider, tool panel
   and note: 24 KB of JSON per card, 20 KB per answer page. An answer that only fits as raw
