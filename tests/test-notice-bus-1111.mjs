@@ -310,7 +310,7 @@ const fakeSession = (live = true) => {
   const again = await session.appendNotice("same text");
   const line = writes(calls, "notice").at(-1) ?? "";
   ok("v5.4 an identical notice is not stacked again", again === true && line.split("same text").length - 1 === 1);
-  ok("v5.4 every accepted notice is counted", session.noticeCount === 2);
+  ok("v5.11 a duplicate notice is not counted again", session.noticeCount === 1);
 }
 
 {

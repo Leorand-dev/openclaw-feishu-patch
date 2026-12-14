@@ -967,7 +967,7 @@
  					}
  				} catch (error) {
  					if (!(error instanceof FeishuStreamingFinalizationError)) throw error;
-@@ -1667,8 +2324,17 @@
+@@ -1667,8 +2324,18 @@
  		statusLine = nextStatusLine;
  		if (!Boolean(streaming?.isActive() || streamingStartPromise) && (!startIfNeeded || renderMode !== "card")) return false;
  		startStreaming();
@@ -978,7 +978,8 @@
 +	const noteCommentaryLine = (text) => {
 +		const single = redactSecrets(String(text ?? "").replace(/\s+/g, " ").trim());
 +		if (!single) return false;
-+		commentaryStatusLine = truncateDisplayText(single, COMMENTARY_STATUS_MAX_CHARS);
++		// v5.11: the commentary line is written inside <font color='grey'>…</font>; escape it like a notice.
++		commentaryStatusLine = escapeCardHtml(truncateDisplayText(single, COMMENTARY_STATUS_MAX_CHARS));
 +		if (aggregatedToolTotal > 0 && !toolPhaseCompleted) return false;
 +		prewarmStatusLine = "";
 +		updateStreamingStatusLine(`\u{1F4AC} ${commentaryStatusLine}`);
@@ -986,7 +987,7 @@
  	};
  	const sendChunkedTextReply = async (paramsLocal) => {
  		const header = paramsLocal.useCard ? resolveCardHeader(agentId, identity) : void 0;
-@@ -1698,6 +2364,7 @@
+@@ -1698,6 +2365,7 @@
  					text: chunk,
  					...mentions.length > 0 ? { mentions } : {}
  				};
@@ -994,7 +995,7 @@
  				const result = paramsLocal.useCard ? await sendStructuredCardFeishu({
  					...sendParams,
  					header,
-@@ -1938,9 +2605,26 @@
+@@ -1938,9 +2606,26 @@
  			if (previewStreamingEnabled && renderMode === "card") startStreaming();
  			await typingCallbacks?.onReplyStart?.();
  		},
@@ -1022,7 +1023,7 @@
  		}
  	};
  	const handleDeliveryError = async (error, info) => {
-@@ -1966,6 +2650,9 @@
+@@ -1966,6 +2651,9 @@
  				};
  			},
  			deliver: async (inputPayload, info) => {
@@ -1032,7 +1033,7 @@
  				const prepared = await renderFeishuReplyPayload(inputPayload, {
  					to: sendTarget,
  					identity,
-@@ -1973,6 +2660,19 @@
+@@ -1973,6 +2661,19 @@
  				});
  				const rendered = consumeFeishuPresentationFallbackMarker(prepared.payload);
  				const payload = rendered.payload;
@@ -1052,7 +1053,7 @@
  				const presentationCard = prepared.card;
  				const hasPresentationFallback = rendered.presentationFallback?.hasVisibleContent === true;
  				const hasIndependentPresentation = presentationCard !== void 0 || hasPresentationFallback;
-@@ -1985,6 +2685,10 @@
+@@ -1985,6 +2686,10 @@
  				const text = info?.kind === "final" && !hasIndependentPresentation ? mergeStreamingFinalText(streamText, payload.isError ? reply.text : `${snapshotBaseText}${reply.text}`, payload.isError === true && hasStreamingFinalText) : reply.text;
  				const hasText = reply.hasText;
  				const hasMedia = reply.hasMedia;
@@ -1063,7 +1064,7 @@
  				const ttsSupplement = getReplyPayloadTtsSupplement(payload);
  				const ttsTextAlreadyVisible = ttsSupplement?.visibleTextAlreadyDelivered === true;
  				const hasVoiceMedia = hasMedia && reply.mediaUrls.some((mediaUrl) => shouldSuppressFeishuTextForVoiceMedia({
-@@ -2059,7 +2763,7 @@
+@@ -2059,7 +2764,7 @@
  							if (info?.kind === "final") {
  								streamText = text;
  								hasStreamingFinalText = true;
@@ -1072,7 +1073,7 @@
  							}
  						}
  						if (hasMedia) try {
-@@ -2102,6 +2806,12 @@
+@@ -2102,6 +2807,12 @@
  					trim: "both"
  				});
  				if (!cleaned) return false;
@@ -1085,7 +1086,7 @@
  				startStreaming();
  				queueStreamingUpdate(cleaned, {
  					dedupeWithLastPartial: true,
-@@ -2111,18 +2821,26 @@
+@@ -2111,18 +2822,26 @@
  			} : void 0,
  			onReasoningStream: reasoningPreviewEnabled ? (payload) => {
  				if (!payload.text) return false;
@@ -1113,7 +1114,7 @@
  				const statusLineLocal = formatChannelProgressDraftLineForEntry(account.config, {
  					event: "item",
  					itemKind,
-@@ -2134,10 +2852,30 @@
+@@ -2134,10 +2853,30 @@
  			onAssistantMessageStart: previewStreamingEnabled ? () => {
  				snapshotBaseText = streamText ? `${streamText}\n\n` : "";
  				lastPartial = "";

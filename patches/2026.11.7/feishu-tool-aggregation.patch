@@ -987,7 +987,7 @@
  					}
  				} catch (error) {
  					if (!isChannelPartialDeliveryError(error)) throw error;
-@@ -1631,8 +2291,17 @@
+@@ -1631,8 +2291,18 @@
  		statusLine = nextStatusLine;
  		if (!Boolean(streaming?.isActive() || streamingStartPromise) && (!startIfNeeded || renderMode !== "card")) return false;
  		startStreaming();
@@ -998,7 +998,8 @@
 +	const noteCommentaryLine = (text) => {
 +		const single = redactSecrets(String(text ?? "").replace(/\s+/g, " ").trim());
 +		if (!single) return false;
-+		commentaryStatusLine = truncateDisplayText(single, COMMENTARY_STATUS_MAX_CHARS);
++		// v5.11: the commentary line is written inside <font color='grey'>…</font>; escape it like a notice.
++		commentaryStatusLine = escapeCardHtml(truncateDisplayText(single, COMMENTARY_STATUS_MAX_CHARS));
 +		if (aggregatedToolTotal > 0 && !toolPhaseCompleted) return false;
 +		prewarmStatusLine = "";
 +		updateStreamingStatusLine(`\u{1F4AC} ${commentaryStatusLine}`);
@@ -1006,7 +1007,7 @@
  	};
  	const sendChunkedTextReply = async (paramsLocal) => {
  		const header = paramsLocal.useCard ? resolveCardHeader(agentId, identity) : void 0;
-@@ -1662,6 +2331,7 @@
+@@ -1662,6 +2332,7 @@
  					text: chunk,
  					...mentions.length > 0 ? { mentions } : {}
  				};
@@ -1014,7 +1015,7 @@
  				const result = paramsLocal.useCard ? await sendStructuredCardFeishu({
  					...sendParams,
  					header,
-@@ -1903,9 +2573,26 @@
+@@ -1903,9 +2574,26 @@
  			if (previewStreamingEnabled && renderMode === "card") startStreaming();
  			await typingCallbacks?.onReplyStart?.();
  		},
@@ -1042,7 +1043,7 @@
  		}
  	};
  	const handleDeliveryError = async (error, info) => {
-@@ -1931,6 +2618,15 @@
+@@ -1931,6 +2619,15 @@
  				};
  			},
  			deliver: async (inputPayload, info) => {
@@ -1058,7 +1059,7 @@
  				const prepared = await renderFeishuReplyPayload(inputPayload, {
  					to: sendTarget,
  					identity,
-@@ -1938,6 +2634,19 @@
+@@ -1938,6 +2635,19 @@
  				});
  				const rendered = consumeFeishuPresentationFallbackMarker(prepared.payload);
  				const payload = rendered.payload;
@@ -1078,7 +1079,7 @@
  				const presentationCard = prepared.card;
  				const hasPresentationFallback = rendered.presentationFallback?.hasVisibleContent === true;
  				const hasIndependentPresentation = presentationCard !== void 0 || hasPresentationFallback;
-@@ -1950,6 +2659,10 @@
+@@ -1950,6 +2660,10 @@
  				const text = info?.kind === "final" && !hasIndependentPresentation ? mergeStreamingFinalText(streamText, payload.isError ? reply.text : `${snapshotBaseText}${reply.text}`, payload.isError === true && hasStreamingFinalText) : reply.text;
  				const hasText = reply.hasText;
  				const hasMedia = reply.hasMedia;
@@ -1089,7 +1090,7 @@
  				const ttsSupplement = getReplyPayloadTtsSupplement(payload);
  				const ttsTextAlreadyVisible = ttsSupplement?.visibleTextAlreadyDelivered === true;
  				const hasVoiceMedia = hasMedia && reply.mediaUrls.some((mediaUrl) => shouldSuppressFeishuTextForVoiceMedia({
-@@ -2021,7 +2734,7 @@
+@@ -2021,7 +2735,7 @@
  							if (info?.kind === "final") {
  								streamText = text;
  								hasStreamingFinalText = true;
@@ -1098,7 +1099,7 @@
  							}
  						}
  						if (hasMedia) try {
-@@ -2064,30 +2777,54 @@
+@@ -2064,30 +2778,54 @@
  					trim: "both"
  				});
  				if (!cleaned) return false;
@@ -1141,7 +1142,7 @@
 +					modelWaitLine = nextModelWaitLine;
 +					if (nextModelWaitLine) {
 +						prewarmStatusLine = "";
-+						statusLine = truncateDisplayText(nextModelWaitLine, COMMENTARY_STATUS_MAX_CHARS);
++						statusLine = escapeCardHtml(truncateDisplayText(nextModelWaitLine, COMMENTARY_STATUS_MAX_CHARS));
 +					} else if (aggregatedToolTotal > 0) {
 +						statusLine = buildWaitingLine(aggregatedToolTotal);
 +					} else if (!streamText.trim()) {
@@ -1156,7 +1157,7 @@
  				const statusLineLocal = formatChannelProgressDraftLineForEntry(account.config, {
  					event: "item",
  					itemKind,
-@@ -2101,11 +2838,31 @@
+@@ -2101,11 +2839,31 @@
  				lastPartial = "";
  				previewText = "";
  				previewBlockOffset = 0;

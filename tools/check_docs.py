@@ -126,6 +126,93 @@ def main():
             fail("required doc is missing: %s" % doc)
     present_docs = list(DOCS)
 
+    # ---- CI matrix covers every supported build ---------------------------
+    workflow = ROOT / ".github" / "workflows" / "verify.yml"
+    if not workflow.is_file():
+        fail(".github/workflows/verify.yml is missing")
+    wf_text = workflow.read_text(encoding="utf-8")
+    matrix = re.findall(
+        r'^\s*- plugin_version:\s*"([^"]+)"\s*\n\s*patch:\s*"([^"]+)"\s*\n\s*channel_patch:\s*"([^"]*)"\s*$',
+        wf_text, re.M)
+    if not matrix:
+        fail("verify.yml has no plugin_version matrix entries")
+    matrix_versions = [row[0] for row in matrix]
+    supported_versions = [v["version"] for v in supported]
+    if sorted(matrix_versions) != sorted(supported_versions):
+        fail(
+            "verify.yml matrix does not match the supported builds (missing %s, extra %s)"
+            % (sorted(set(supported_versions) - set(matrix_versions)) or "-",
+               sorted(set(matrix_versions) - set(supported_versions)) or "-")
+        )
+    by_version = {v["version"]: v for v in supported}
+    for version, patch_rel, channel_rel in matrix:
+        entry = by_version[version]
+        if patch_rel != "patches/%s" % entry["patch"]:
+            fail("verify.yml %s patch path %r is not the manifest patch path" % (version, patch_rel))
+        expected_channel = ("patches/%s" % entry["channel"]["patch"]) if entry.get("channel") else ""
+        if channel_rel != expected_channel:
+            fail("verify.yml %s channel_patch %r does not match the manifest" % (version, channel_rel))
+
+    # ---- the remaining public docs stay in sync ---------------------------
+    fr = ROOT / "FUNCTION-REFERENCE.md"
+    if not fr.is_file():
+        fail("FUNCTION-REFERENCE.md is missing")
+    fr_text = fr.read_text(encoding="utf-8")
+    if canonical_version_line not in fr_text:
+        fail("FUNCTION-REFERENCE.md must state %r" % canonical_version_line)
+    for entry in supported:
+        version = entry["version"]
+        rows = [line for line in fr_text.splitlines() if line.startswith("| `%s` |" % version)]
+        if len(rows) != 1:
+            fail("FUNCTION-REFERENCE.md must have exactly one build row for %s (found %d)"
+                 % (version, len(rows)))
+        row = rows[0]
+        for label, digest in (("pristine", entry["original_sha256"]),
+                              ("patched", entry["patched_sha256"]),
+                              ("patch", entry["patch_sha256"])):
+            if digest[:8] not in row:
+                fail("FUNCTION-REFERENCE.md build row %s lacks the %s hash %s"
+                     % (version, label, digest[:8]))
+        channel = entry.get("channel")
+        if channel:
+            for label, digest in (("channel pristine", channel["original_sha256"]),
+                                  ("channel patched", channel["patched_sha256"]),
+                                  ("channel patch", channel["patch_sha256"])):
+                if digest[:8] not in row:
+                    fail("FUNCTION-REFERENCE.md build row %s lacks the %s hash %s"
+                         % (version, label, digest[:8]))
+    fr_counts = rc.suite_counts()
+    for label, count in fr_counts.items():
+        match = re.search(r"^\|\s*%s\s*\|\s*(\d+)\s*\|\s*$" % re.escape(label), fr_text, re.M)
+        if not match:
+            fail("FUNCTION-REFERENCE.md suite table is missing the %r row" % label)
+        if int(match.group(1)) != count:
+            fail("FUNCTION-REFERENCE.md suite row %r says %s, the suite file has %d"
+                 % (label, match.group(1), count))
+    fr_total = sum(fr_counts.values())
+    if ("| **合计（静态）** | **%d** |" % fr_total) not in fr_text:
+        fail("FUNCTION-REFERENCE.md static total must be **%d**" % fr_total)
+
+    rel = ROOT / "RELEASING.md"
+    if not rel.is_file():
+        fail("RELEASING.md is missing")
+    rel_text = rel.read_text(encoding="utf-8")
+    current_build = str(manifest.get("current") or "")
+    if current_build and ("`%s`" % current_build) not in rel_text:
+        fail("RELEASING.md does not name the current build `%s`" % current_build)
+
+    # ---- no local host information in the public docs ---------------------
+    forbidden = [
+        r"\b192\.168\.\d+\.\d+\b", r"\bvmser\b", r"\bclawserver\b", r"\bubuntuserver\b",
+        r"\biMac\b", r"review-wayE", r"D:\\deepseek", r"C:\\Users",
+        r"__openclaw-generation__g-[0-9a-f]{16}", r"dc69f44688",
+    ]
+    for doc in list(present_docs) + [fr, rel]:
+        text = doc.read_text(encoding="utf-8")
+        for pattern in forbidden:
+            if re.search(pattern, text):
+                fail("%s contains local host information matching %r" % (doc.name, pattern))
+
     if not INSTALLER.is_file():
         fail("install.sh is missing: %s" % INSTALLER)
     installer = INSTALLER.read_text(encoding="utf-8")

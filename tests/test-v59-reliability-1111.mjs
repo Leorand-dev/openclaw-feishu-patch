@@ -138,8 +138,8 @@ if (hasNotice) {
   const bufferedBefore = session.noticeLines?.length ?? 0;
   control.failClose = true;
   const sent = await session.appendNotice("cron: nightly backup finished");
-  ok("v5.9 a notice whose re-close fails is reported as not delivered", sent === false);
-  ok("v5.9 the undelivered notice is not kept in the buffer", (session.noticeLines?.length ?? 0) === bufferedBefore);
+  ok("v5.11 a notice written before a failed re-close is reported as delivered", sent === true);
+  ok("v5.11 the delivered notice stays in the buffer", (session.noticeLines?.length ?? 0) === bufferedBefore + 1);
   ok("v5.9 the session does not stay open after a failed re-close", session.state === null && session.closed === true);
 
   const late = makeSession();
@@ -147,7 +147,7 @@ if (hasNotice) {
   await late.session.closeWithResult("answer");
   late.control.failClose = true;
   const continued = await late.session.continueClosed("late answer", {});
-  ok("v5.9 a late answer whose re-close fails falls back to a new card", continued === null);
+  ok("v5.11 a late answer written before a failed re-close is still delivered", continued?.visibleReplySent === true);
 
   const healthy = makeSession();
   await healthy.session.start("chat1", "chat_id", {});
@@ -219,7 +219,7 @@ if (hasPaging) {
 
   const bigAnswer = "行内容".repeat(12000) + "\nEND";
 
-  const healthyBox = makePagingBox(`({ isActive: () => true, closeWithResult: async () => ({ visibleReplySent: true }), update: async (text) => { written.push(text); return true; } })`);
+  const healthyBox = makePagingBox(`({ isActive: () => true, closeWithResult: async (text) => ({ visibleReplySent: true, content: text }), update: async (text) => { written.push(text); return true; } })`);
   const healthy = await healthyBox.run(bigAnswer);
   ok("v5.9 a healthy page break still advances", healthy === true && healthyBox.offset() > 0 && healthyBox.index() > 1);
 
@@ -228,6 +228,15 @@ if (hasPaging) {
   ok("v5.9 a page that could not be written stops paging", failed === false);
   ok("v5.9 the unwritten page is not skipped", failingBox.offset() === 0 && failingBox.index() === 1);
   ok("v5.9 no partial page text was written", failingBox.written().length === 0);
+
+  const undeliveredBox = makePagingBox(`({ isActive: () => true, closeWithResult: async () => ({ visibleReplySent: false }), update: async (text) => { written.push(text); return true; } })`);
+  const undelivered = await undeliveredBox.run(bigAnswer);
+  ok("v5.11 a page whose close resolved without delivery stops paging", undelivered === false);
+  ok("v5.11 the undelivered page is not skipped", undeliveredBox.offset() === 0 && undeliveredBox.index() === 1);
+
+  const partialBox = makePagingBox(`({ isActive: () => true, closeWithResult: async (text) => ({ visibleReplySent: true, content: text.slice(0, 8) }), update: async (text) => { written.push(text); return true; } })`);
+  const partial = await partialBox.run(bigAnswer);
+  ok("v5.11 a partially delivered page does not advance the offset", partial === false && partialBox.offset() === 0);
 }
 
 finish("v5.9 reliability");

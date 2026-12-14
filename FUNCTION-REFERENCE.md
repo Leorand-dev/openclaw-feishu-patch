@@ -1,10 +1,10 @@
-# OpenClaw 飞书补丁 · 功能备查（v5.10）
+# OpenClaw 飞书补丁 · 功能备查（v5.11）
 
 > 面向运维/排障的速查文档。权威数据以 `patches/MANIFEST.json`、`patches/SHA256SUMS`、`SHA256SUMS` 为准；本文记录**当前行为**与**常用操作**。
-> 最近更新：v5.10 覆盖 **17 个 build**，当前为 2026.12.10（上游改名两个 chunk + 按助手消息记录快照前缀，
-> 改动集不变、41 + 7 hunks）。发布流程见 `RELEASING.md`。
+> 最近更新：v5.11 保持 **17 个 build**、当前 2026.12.10；代码审计修复了分页投递判定、通知重关与状态行转义，
+> 并补上 CI 矩阵与文档门禁（各 hunk 数未变）。发布流程见 `RELEASING.md`。
 >
-> Current patch version: **v5.10** (target build 2026.12.10).
+> Current patch version: **v5.11** (target build 2026.12.10).
 
 ---
 
@@ -44,23 +44,23 @@
 
 | 版本 | monitor pristine → patched | monitor patch | channel pristine → patched | channel patch |
 |---|---|---|---|---|
-| `2026.11.1` | `6dbfa74b` → `7a3f761d` | `eefa7baf`（32 hunks） | — → — | — |
-| `2026.11.2` | `44f6d50f` → `4b9cd5df` | `4490aa98`（32 hunks） | — → — | — |
-| `2026.11.3` | `44f6d50f` → `4b9cd5df` | `4490aa98`（32 hunks） | — → — | — |
-| `2026.11.5` | `8d5cfbd6` → `1f866485` | `bafa7710`（31 hunks） | — → — | — |
-| `2026.11.6` | `36a2c58e` → `26ec3d85` | `a555ec48`（31 hunks） | — → — | — |
-| `2026.11.7` | `1bee687d` → `767edd9c` | `e70e3b4b`（32 hunks） | — → — | — |
-| `2026.11.9` | `359a1e8e` → `5950060f` | `c3306abd`（32 hunks） | — → — | — |
-| `2026.11.10` | `b2920958` → `a6414dcc` | `74e1d5d0`（35 hunks） | — → — | — |
-| `2026.11.12` | `b2920958` → `a6414dcc` | `74e1d5d0`（35 hunks） | — → — | — |
-| `2026.11.13` | `fc492c8c` → `42d6eeff` | `eb0542d9`（41 hunks） | `cb2e5061` → `cbeb3da8` | `6d5d04ae`（7 hunks） |
-| `2026.12.1` | `edf7751f` → `c3e48c77` | `9c9d588e`（41 hunks） | `553a51b9` → `57b05a0f` | `6d5d04ae`（7 hunks） |
-| `2026.12.3` | `40bb788e` → `8c44b42b` | `92c49976`（41 hunks） | `c5abbbb1` → `21850018` | `6d5d04ae`（7 hunks） |
-| `2026.12.4` | `40bb788e` → `8c44b42b` | `92c49976`（41 hunks） | `c5abbbb1` → `21850018` | `6d5d04ae`（7 hunks） |
-| `2026.12.5` | `f7b7a4e0` → `308234e3` | `886d3b57`（41 hunks） | `45eee7f0` → `e19b57cf` | `6d5d04ae`（7 hunks） |
-| `2026.12.6` | `ef377fc2` → `d45c4543` | `4bd9aee7`（41 hunks） | `5888794d` → `72192aa5` | `ab3eb238`（7 hunks） |
-| `2026.12.7` | `cf423ac5` → `04805f04` | `adbc528d`（41 hunks） | `25322483` → `e62c578b` | `b41ddb10`（7 hunks） |
-| `2026.12.10` | `ce27ba40` → `367690ef` | `1becd104`（41 hunks） | `77c009eb` → `f12c11f6` | `b41ddb10`（7 hunks） |
+| `2026.11.1` | `6dbfa74b` → `258a4c48` | `96e8d560`（32 hunks） | — → — | — |
+| `2026.11.2` | `44f6d50f` → `3f881e87` | `7c7bd2e9`（32 hunks） | — → — | — |
+| `2026.11.3` | `44f6d50f` → `3f881e87` | `7c7bd2e9`（32 hunks） | — → — | — |
+| `2026.11.5` | `8d5cfbd6` → `cb9c1eed` | `f8854896`（31 hunks） | — → — | — |
+| `2026.11.6` | `36a2c58e` → `8e7f5f5f` | `6cfb4e64`（31 hunks） | — → — | — |
+| `2026.11.7` | `1bee687d` → `c5175b2c` | `60176a55`（32 hunks） | — → — | — |
+| `2026.11.9` | `359a1e8e` → `07b165dd` | `7dc969f4`（32 hunks） | — → — | — |
+| `2026.11.10` | `b2920958` → `a2bc2cb0` | `6bf7536c`（35 hunks） | — → — | — |
+| `2026.11.12` | `b2920958` → `a2bc2cb0` | `6bf7536c`（35 hunks） | — → — | — |
+| `2026.11.13` | `fc492c8c` → `c5a2def4` | `5d6fd5ec`（41 hunks） | `cb2e5061` → `cbeb3da8` | `6d5d04ae`（7 hunks） |
+| `2026.12.1` | `edf7751f` → `9ff89040` | `0cf4ad2c`（41 hunks） | `553a51b9` → `57b05a0f` | `6d5d04ae`（7 hunks） |
+| `2026.12.3` | `40bb788e` → `a25c26d7` | `5cf36f8e`（41 hunks） | `c5abbbb1` → `21850018` | `6d5d04ae`（7 hunks） |
+| `2026.12.4` | `40bb788e` → `a25c26d7` | `5cf36f8e`（41 hunks） | `c5abbbb1` → `21850018` | `6d5d04ae`（7 hunks） |
+| `2026.12.5` | `f7b7a4e0` → `88b2d714` | `1a7bd212`（41 hunks） | `45eee7f0` → `e19b57cf` | `6d5d04ae`（7 hunks） |
+| `2026.12.6` | `ef377fc2` → `d4ecb253` | `73ecf830`（41 hunks） | `5888794d` → `72192aa5` | `ab3eb238`（7 hunks） |
+| `2026.12.7` | `cf423ac5` → `145e06b2` | `f54b24d3`（41 hunks） | `25322483` → `e62c578b` | `b41ddb10`（7 hunks） |
+| `2026.12.10` | `ce27ba40` → `7a10db87` | `74405443`（41 hunks） | `77c009eb` → `f12c11f6` | `b41ddb10`（7 hunks） |
 
 ## 3. 一个回合的生命周期
 
@@ -192,7 +192,7 @@ v5.9 起预算按**序列化后的 JSON 字节**（`cardContentJsonBytes`）计�
 | `1` | 用法错误、未知目标、多余参数 |
 | `2` | 补丁不适用或哈希不符 |
 | `3` | 安装锁被占用 |
-| `4` | channel 阶段失败（monitor 未被修改） |
+| `4` | channel 阶段失败：预检失败不改任何文件；若 channel 在预检与写入之间变化，monitor 已打补丁，可用 `--rollback` 还原 |
 | `5` | `--restart` 重启或健康探测失败 |
 | `6` | 无可用纯净备份，回滚无法进行 |
 
@@ -229,11 +229,11 @@ sha256sum -c SHA256SUMS && (cd patches && sha256sum -c SHA256SUMS)
 | v5.1 outbound card policy | 24 |
 | v5.3 notice lane/bus/continue-closed | 72 |
 | v5.4 CardKit contract | 44 |
-| v5.9 reliability/failure injection | 21 |
-| **合计（静态）** | **442** |
+| v5.9 reliability/failure injection | 24 |
+| **合计（静态）** | **445** |
 
 - 执行情况：2026.11.13 及之后（含 12.1 / 12.3 / 12.4 / 12.5 / 12.6 / 12.7 / **12.10**）→ `10/10`，
-  执行 **445** 条；11.10 / 11.12 → `7/10`（290 条，三个套件跳过）；
+  执行 **448** 条；11.10 / 11.12 → `7/10`（293 条，三个套件跳过）；
   11.1 – 11.9 → `6/10`（191 条，四个套件跳过）。
 - `tools/selftest_install.sh` 跑 28 个用例：17 个 build 的 pristine→patch→幂等→rollback，
   外加仓库路径含空格、glob 目录、`--` 目标、多余参数、channel 预检、锁冲突、目标漂移、
@@ -251,9 +251,9 @@ sha256sum -c SHA256SUMS && (cd patches && sha256sum -c SHA256SUMS)
 | 项目 | 值 |
 |---|---|
 | 目标 build | `@openclaw/feishu@2026.12.10` |
-| monitor pristine → patched | `ce27ba40…` → `367690ef…` |
+| monitor pristine → patched | `ce27ba40…` → `7a10db87…` |
 | channel pristine → patched | `77c009eb…` → `f12c11f6…` |
-| 安装后自检 | `status=patched version=2026.12.10`、`10/10` 套件（445 条断言）、`sha256sum -c` 全通过 |
+| 安装后自检 | `status=patched version=2026.12.10`、`10/10` 套件（448 条断言）、`sha256sum -c` 全通过 |
 | 服务 | systemd `active` / launchd `state=running`，`NRestarts=0`，health `200`，飞书 WebSocket 已重连 |
 | 回滚 | 每个已部署主机保留成对的 `.monitor.backup-*.mjs` / `.channel.backup-*.mjs` |
 

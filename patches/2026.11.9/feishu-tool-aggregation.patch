@@ -1008,7 +1008,7 @@
  					}
  				} catch (error) {
  					if (!isChannelPartialDeliveryError(error)) throw error;
-@@ -1644,8 +2321,17 @@
+@@ -1644,8 +2321,18 @@
  		statusLine = nextStatusLine;
  		if (!Boolean(streaming?.isActive() || streamingStartPromise) && (!startIfNeeded || renderMode !== "card")) return false;
  		startStreaming();
@@ -1019,7 +1019,8 @@
 +	const noteCommentaryLine = (text) => {
 +		const single = redactSecrets(String(text ?? "").replace(/\s+/g, " ").trim());
 +		if (!single) return false;
-+		commentaryStatusLine = truncateDisplayText(single, COMMENTARY_STATUS_MAX_CHARS);
++		// v5.11: the commentary line is written inside <font color='grey'>…</font>; escape it like a notice.
++		commentaryStatusLine = escapeCardHtml(truncateDisplayText(single, COMMENTARY_STATUS_MAX_CHARS));
 +		if (aggregatedToolTotal > 0 && !toolPhaseCompleted) return false;
 +		prewarmStatusLine = "";
 +		updateStreamingStatusLine(`\u{1F4AC} ${commentaryStatusLine}`);
@@ -1027,7 +1028,7 @@
  	};
  	const sendChunkedTextReply = async (paramsLocal) => {
  		const header = paramsLocal.useCard ? resolveCardHeader(agentId, identity) : void 0;
-@@ -1675,6 +2361,7 @@
+@@ -1675,6 +2362,7 @@
  					text: chunk,
  					...mentions.length > 0 ? { mentions } : {}
  				};
@@ -1035,7 +1036,7 @@
  				const result = paramsLocal.useCard ? await sendStructuredCardFeishu({
  					...sendParams,
  					header,
-@@ -1916,9 +2603,26 @@
+@@ -1916,9 +2604,26 @@
  			if (previewStreamingEnabled && renderMode === "card") startStreaming();
  			await typingCallbacks?.onReplyStart?.();
  		},
@@ -1063,7 +1064,7 @@
  		}
  	};
  	const handleDeliveryError = async (error, info) => {
-@@ -1944,6 +2648,15 @@
+@@ -1944,6 +2649,15 @@
  				};
  			},
  			deliver: async (inputPayload, info) => {
@@ -1079,7 +1080,7 @@
  				const prepared = await renderFeishuReplyPayload(inputPayload, {
  					to: sendTarget,
  					identity,
-@@ -1951,6 +2664,20 @@
+@@ -1951,6 +2665,20 @@
  				});
  				const rendered = consumeFeishuPresentationFallbackMarker(prepared.payload);
  				const payload = rendered.payload;
@@ -1100,7 +1101,7 @@
  				const presentationCard = prepared.card;
  				const hasPresentationFallback = rendered.presentationFallback?.hasVisibleContent === true;
  				const hasIndependentPresentation = presentationCard !== void 0 || hasPresentationFallback;
-@@ -1963,6 +2690,10 @@
+@@ -1963,6 +2691,10 @@
  				const text = info?.kind === "final" && !hasIndependentPresentation ? mergeStreamingFinalText(streamText, payload.isError ? reply.text : `${snapshotBaseText}${reply.text}`, payload.isError === true && hasStreamingFinalText) : reply.text;
  				const hasText = reply.hasText;
  				const hasMedia = reply.hasMedia;
@@ -1111,7 +1112,7 @@
  				const ttsSupplement = getReplyPayloadTtsSupplement(payload);
  				const ttsTextAlreadyVisible = ttsSupplement?.visibleTextAlreadyDelivered === true;
  				const hasVoiceMedia = hasMedia && reply.mediaUrls.some((mediaUrl) => shouldSuppressFeishuTextForVoiceMedia({
-@@ -2034,7 +2765,7 @@
+@@ -2034,7 +2766,7 @@
  							if (info?.kind === "final") {
  								streamText = text;
  								hasStreamingFinalText = true;
@@ -1120,7 +1121,7 @@
  							}
  						}
  						if (hasMedia) try {
-@@ -2077,30 +2808,58 @@
+@@ -2077,30 +2809,58 @@
  					trim: "both"
  				});
  				if (!cleaned) return false;
@@ -1167,7 +1168,7 @@
 +					modelWaitLine = nextModelWaitLine;
 +					if (nextModelWaitLine) {
 +						prewarmStatusLine = "";
-+						statusLine = truncateDisplayText(nextModelWaitLine, COMMENTARY_STATUS_MAX_CHARS);
++						statusLine = escapeCardHtml(truncateDisplayText(nextModelWaitLine, COMMENTARY_STATUS_MAX_CHARS));
 +					} else if (aggregatedToolTotal > 0) {
 +						statusLine = buildWaitingLine(aggregatedToolTotal);
 +					} else if (!streamText.trim()) {
@@ -1182,7 +1183,7 @@
  				const statusLineLocal = formatChannelProgressDraftLineForEntry(account.config, {
  					event: "item",
  					itemKind,
-@@ -2114,11 +2873,33 @@
+@@ -2114,11 +2874,33 @@
  				lastPartial = "";
  				previewText = "";
  				previewBlockOffset = 0;

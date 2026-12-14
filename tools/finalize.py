@@ -142,8 +142,10 @@ def rewrite_doc_numbers(path, column_hunks, assertion_total):
         if count > 1:
             fail("%s: anchor %r matched %d rows; refusing to guess" % (path.name, pattern, count))
 
-    text = re.sub(r"(?<![\d.])\d+(?= assertions)", lambda m: str(assertion_total), text)
-    text = re.sub(r"(?<![\d.])\d+(?= 条断言)", lambda m: str(assertion_total), text)
+    # Never rewrite an "assertions executed" / "执行 N 条断言" number: that is the
+    # executed count, which differs from the static total.
+    text = re.sub(r"(?<![\d.])\d+(?= assertions(?! executed))", lambda m: str(assertion_total), text)
+    text = re.sub(r"(?<!执行 )(?<![\d.])\d+(?= 条断言)", lambda m: str(assertion_total), text)
 
     if text == original:
         return None

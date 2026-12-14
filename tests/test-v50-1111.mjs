@@ -213,7 +213,7 @@ const pagingBox = new Function(`
   ${pageCutFn}
   const makeSession = (record) => ({
     isActive: () => true,
-    closeWithResult: async (text) => { record.push(text); return { visibleReplySent: true }; },
+    closeWithResult: async (text) => { record.push(text); return { visibleReplySent: true, content: text }; },
     update: async (text) => { pages.push(text); return true; }
   });
   let streaming = makeSession([]);

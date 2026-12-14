@@ -854,7 +854,7 @@
  	let modelWaitLine = "";
  	let snapshotBaseText = "";
  	let hasStreamingFinalText = false;
-@@ -1516,30 +2097,484 @@
+@@ -1516,30 +2097,489 @@
  	let activeIdleSideEffectsPromise = null;
  	let idleRequestedForReply = false;
  	let replyLifecycleStateInitialized = false;
@@ -1248,18 +1248,23 @@
 +		answerPagePending = true;
 +		try {
 +			const pageText = rest.slice(0, cut);
-+			const pageClosed = await session.closeWithResult(pageText, {
-+				note: resolveCardNote(agentId, identity, responsePrefixContextProvider()),
-+				statusLine: formatProgressLine(`\u{1F4C4} 第 ${answerPageIndex} 页 · 已续下一页`),
-+				detailsElement: toolEvents.length === 0 ? String(reasoningText ?? "").trim() ? buildThinkingDetailsElement() : "empty" : buildDetailsElement(),
-+				detailsFallback: buildDetailsContent()
-+			}).then(() => true).catch((error) => {
++			let pageResult = null;
++			try {
++				pageResult = await session.closeWithResult(pageText, {
++					note: resolveCardNote(agentId, identity, responsePrefixContextProvider()),
++					statusLine: formatProgressLine(`\u{1F4C4} 第 ${answerPageIndex} 页 · 已续下一页`),
++					detailsElement: toolEvents.length === 0 ? String(reasoningText ?? "").trim() ? buildThinkingDetailsElement() : "empty" : buildDetailsElement(),
++					detailsFallback: buildDetailsContent()
++				});
++			} catch (error) {
 +				params.runtime.error?.(`feishu[${account.accountId}] answer page close failed: ${String(error)}`);
-+				return false;
-+			});
-+			// v5.9: a page that could not be written must never advance the offset, otherwise its
-+			// text is skipped for the rest of the turn. Stop paging and let the final delivery
-+			// fall back for the remainder.
++				pageResult = error?.deliveryResult ?? null;
++			}
++			// v5.11: closeWithResult resolves with visibleReplySent:false when the card is already
++			// closed or expired (or was discarded), and a partial-delivery error may carry only part of
++			// the page. Only a page whose full text is visible may advance the offset, otherwise its
++			// text is skipped for the rest of the turn.
++			const pageClosed = pageResult !== null && pageResult !== void 0 && pageResult.visibleReplySent === true && pageResult.content === pageText;
 +			if (!pageClosed) return false;
 +			answerPageOffset += cut;
 +			answerPageIndex += 1;
@@ -1351,7 +1356,7 @@
  			if (previewText.startsWith(nextText, offset)) {
  				previewBlockOffset = offset + nextText.length;
  				return;
-@@ -1549,8 +2584,7 @@
+@@ -1549,8 +2589,7 @@
  			previewText = nextText;
  			streamText = `${snapshotBaseText}${nextText}`;
  		}
@@ -1361,7 +1366,7 @@
  	};
  	const startStreaming = () => {
  		if (!streamingEnabled || streamingStartPromise || streaming || isStreamingStartBackedOff(account.accountId)) return;
-@@ -1562,7 +2596,7 @@
+@@ -1562,7 +2601,7 @@
  				httpTimeoutMs: resolveConfiguredHttpTimeoutMs(account)
  			} : null;
  			if (!creds) return;
@@ -1370,7 +1375,7 @@
  			streaming = session;
  			try {
  				const cardHeader = resolveCardHeader(agentId, identity);
-@@ -1576,6 +2610,10 @@
+@@ -1576,6 +2615,10 @@
  					note: cardNote
  				});
  				streamingStartBackoffUntilByAccount.delete(account.accountId);
@@ -1381,7 +1386,7 @@
  			} catch (error) {
  				streamingStartBackoffUntilByAccount.set(account.accountId, performance.now() + STREAMING_START_FAILURE_BACKOFF_MS);
  				params.runtime.error(`feishu[${account.accountId}]: streaming start failed; using non-streaming card fallback for ${STREAMING_START_FAILURE_BACKOFF_MS / 1e3}s: ${String(error)}`);
-@@ -1587,6 +2625,7 @@
+@@ -1587,6 +2630,7 @@
  		})();
  	};
  	const resetStreamingState = () => {
@@ -1389,7 +1394,7 @@
  		streaming = null;
  		streamingStartPromise = null;
  		partialUpdateQueue = Promise.resolve();
-@@ -1594,9 +2633,35 @@
+@@ -1594,9 +2638,35 @@
  		lastPartial = "";
  		reasoningText = "";
  		statusLine = "";
@@ -1425,7 +1430,7 @@
  	};
  	const performStreamingClose = async (disposition) => {
  		const streamingToClose = streaming;
-@@ -1608,6 +2673,15 @@
+@@ -1608,6 +2678,15 @@
  		const updateQueueToClose = partialUpdateQueue;
  		const finalizedAnswerText = streamText;
  		const finalizedReasoningText = reasoningText;
@@ -1441,7 +1446,7 @@
  		const outcome = {
  			disposition,
  			content: finalizedAnswerText
-@@ -1619,14 +2693,18 @@
+@@ -1619,14 +2698,18 @@
  			let result = noVisibleFeishuReplyDelivery;
  			let finalizationError;
  			if (streamingToClose?.isActive()) {
@@ -1463,7 +1468,7 @@
  					}
  				} catch (error) {
  					if (!isChannelPartialDeliveryError(error)) throw error;
-@@ -1648,6 +2726,8 @@
+@@ -1648,6 +2731,8 @@
  				result: noVisibleFeishuReplyDelivery,
  				error
  			};
@@ -1472,7 +1477,7 @@
  		}
  	};
  	const closeStreaming = (disposition = "closed") => {
-@@ -1684,8 +2764,17 @@
+@@ -1684,8 +2769,18 @@
  		statusLine = nextStatusLine;
  		if (!Boolean(streaming?.isActive() || streamingStartPromise) && (!startIfNeeded || renderMode !== "card")) return false;
  		startStreaming();
@@ -1483,7 +1488,8 @@
 +	const noteCommentaryLine = (text) => {
 +		const single = redactSecrets(String(text ?? "").replace(/\s+/g, " ").trim());
 +		if (!single) return false;
-+		commentaryStatusLine = truncateDisplayText(single, COMMENTARY_STATUS_MAX_CHARS);
++		// v5.11: the commentary line is written inside <font color='grey'>…</font>; escape it like a notice.
++		commentaryStatusLine = escapeCardHtml(truncateDisplayText(single, COMMENTARY_STATUS_MAX_CHARS));
 +		if (aggregatedToolTotal > 0 && !toolPhaseCompleted) return false;
 +		prewarmStatusLine = "";
 +		updateStreamingStatusLine(`\u{1F4AC} ${commentaryStatusLine}`);
@@ -1491,7 +1497,7 @@
  	};
  	const sendChunkedTextReply = async (paramsLocal) => {
  		const header = paramsLocal.useCard ? resolveCardHeader(agentId, identity) : void 0;
-@@ -1715,6 +2804,7 @@
+@@ -1715,6 +2810,7 @@
  					text: chunk,
  					...mentions.length > 0 ? { mentions } : {}
  				};
@@ -1499,7 +1505,7 @@
  				const result = paramsLocal.useCard ? await sendStructuredCardFeishu({
  					...sendParams,
  					header,
-@@ -1956,9 +3046,38 @@
+@@ -1956,9 +3052,38 @@
  			if (previewStreamingEnabled && renderMode === "card") startStreaming();
  			await typingCallbacks?.onReplyStart?.();
  		},
@@ -1539,7 +1545,7 @@
  		}
  	};
  	const handleDeliveryError = async (error, info) => {
-@@ -1984,6 +3103,20 @@
+@@ -1984,6 +3109,20 @@
  				};
  			},
  			deliver: async (inputPayload, info) => {
@@ -1560,7 +1566,7 @@
  				const prepared = await renderFeishuReplyPayload(inputPayload, {
  					to: sendTarget,
  					identity,
-@@ -1991,6 +3124,23 @@
+@@ -1991,6 +3130,23 @@
  				});
  				const rendered = consumeFeishuPresentationFallbackMarker(prepared.payload);
  				const payload = rendered.payload;
@@ -1584,7 +1590,7 @@
  				const presentationCard = prepared.card;
  				const hasPresentationFallback = rendered.presentationFallback?.hasVisibleContent === true;
  				const hasIndependentPresentation = presentationCard !== void 0 || hasPresentationFallback;
-@@ -2003,6 +3153,10 @@
+@@ -2003,6 +3159,10 @@
  				const text = info?.kind === "final" && !hasIndependentPresentation ? mergeStreamingFinalText(streamText, payload.isError ? reply.text : `${snapshotBaseText}${reply.text}`, payload.isError === true && hasStreamingFinalText) : reply.text;
  				const hasText = reply.hasText;
  				const hasMedia = reply.hasMedia;
@@ -1595,7 +1601,7 @@
  				const ttsSupplement = getReplyPayloadTtsSupplement(payload);
  				const ttsTextAlreadyVisible = ttsSupplement?.visibleTextAlreadyDelivered === true;
  				const hasVoiceMedia = hasMedia && reply.mediaUrls.some((mediaUrl) => shouldSuppressFeishuTextForVoiceMedia({
-@@ -2010,11 +3164,17 @@
+@@ -2010,11 +3170,17 @@
  					...payload.audioAsVoice === true ? { audioAsVoice: true } : {},
  					ttsSupplement
  				}));
@@ -1615,7 +1621,7 @@
  				const shouldDeliverText = hasText && (!hasVoiceMedia || hasPresentationFallback) && !skipTextForDuplicateFinal;
  				const shouldDiscardStreamingPreview = info?.kind === "final" && !(hasIndependentPresentation && payload.isError === true && hasStreamingFinalText) && (hasIndependentPresentation || finalTextExceedsStreamingLimit || hasMedia && (hasVoiceMedia && !shouldDeliverText && !ttsTextAlreadyVisible || skipTextForDuplicateFinal));
  				const priorClosedStreamingSettlement = info?.kind === "final" && hasText && skipTextForDuplicateFinal && lastStreamingSettlement?.content === text ? lastStreamingSettlement : void 0;
-@@ -2074,7 +3234,7 @@
+@@ -2074,7 +3240,7 @@
  							if (info?.kind === "final") {
  								streamText = text;
  								hasStreamingFinalText = true;
@@ -1624,7 +1630,7 @@
  							}
  						}
  						if (hasMedia) try {
-@@ -2108,6 +3268,13 @@
+@@ -2108,6 +3274,13 @@
  		},
  		replyOptions: {
  			onModelSelected,
@@ -1638,7 +1644,7 @@
  			disableBlockStreaming: !coreBlockStreamingEnabled,
  			preserveProgressCallbackStartOrder: previewStreamingEnabled ? true : void 0,
  			onPartialReply: previewStreamingEnabled ? (payload) => {
-@@ -2117,30 +3284,74 @@
+@@ -2117,30 +3290,74 @@
  					trim: "both"
  				});
  				if (!cleaned) return false;
@@ -1688,7 +1694,7 @@
 +					modelWaitLine = nextModelWaitLine;
 +					if (nextModelWaitLine) {
 +						prewarmStatusLine = "";
-+						statusLine = truncateDisplayText(nextModelWaitLine, COMMENTARY_STATUS_MAX_CHARS);
++						statusLine = escapeCardHtml(truncateDisplayText(nextModelWaitLine, COMMENTARY_STATUS_MAX_CHARS));
 +					} else if (aggregatedToolTotal > 0) {
 +						statusLine = buildWaitingLine(aggregatedToolTotal);
 +					} else if (!streamText.trim()) {
@@ -1716,7 +1722,7 @@
  				const statusLineLocal = formatChannelProgressDraftLineForEntry(account.config, {
  					event: "item",
  					itemKind,
-@@ -2154,11 +3365,33 @@
+@@ -2154,11 +3371,33 @@
  				lastPartial = "";
  				previewText = "";
  				previewBlockOffset = 0;

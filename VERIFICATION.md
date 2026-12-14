@@ -33,17 +33,17 @@ still on 10.10 must upgrade the plugin before installing.
 
 | file | SHA-256 |
 | --- | --- |
-| `patches/2026.11.1/feishu-tool-aggregation.patch` | `eefa7bafcf3ef7c88ac88d57edfb6f72fdd56c45d51d94c74e8f7716bdc55205` |
-| `patches/2026.11.2/feishu-tool-aggregation.patch` | `4490aa98f77e8d079029bbf109c2b53368b700106887e5761c8c07831dc5d4a1` |
-| `patches/2026.11.3/feishu-tool-aggregation.patch` | `4490aa98f77e8d079029bbf109c2b53368b700106887e5761c8c07831dc5d4a1` |
-| `patches/2026.11.5/feishu-tool-aggregation.patch` | `bafa7710672a7d3365429c5156998c21446fa8dd8932e3e71663037139bfaf8b` |
-| `patches/2026.11.6/feishu-tool-aggregation.patch` | `a555ec48ace3ca02bf5f34bc32a3f30fbcc5c40172f5c04d82b114e4d18ab9ec` |
-| `patches/2026.11.7/feishu-tool-aggregation.patch` | `e70e3b4b7b80f9e30021c1f021a20a46a70f1d0a275d368cfa3348dabcb7500e` |
-| `patches/2026.11.9/feishu-tool-aggregation.patch` | `c3306abdc9a480ea9d0eed450c201116ef94b9ba4a69c8378e8f1cc2bb71120d` |
-| `patches/2026.11.10/feishu-tool-aggregation.patch` | `74e1d5d0d28a9e202af733eb495b887dcc03e61067ee943ded664c1756fc9f26` |
-| `patches/2026.11.12/feishu-tool-aggregation.patch` | `74e1d5d0d28a9e202af733eb495b887dcc03e61067ee943ded664c1756fc9f26` |
-| `patches/2026.11.13/feishu-tool-aggregation.patch` | `eb0542d94e1568b3f55d27d62c70d8dcf5552c03190773199a92ceaad2d2f49a` |
-| `patches/2026.12.1/feishu-tool-aggregation.patch` | `9c9d588eb6cc28b42494b56bbd266b944d445c987bd183e65fc4f162eeae87ec` |
+| `patches/2026.11.1/feishu-tool-aggregation.patch` | `96e8d56000099b288abd3f4ad18b5a1c25d48e970178f79a5f568402af7fe78d` |
+| `patches/2026.11.2/feishu-tool-aggregation.patch` | `7c7bd2e92f065e534ea1b5a3af1f68f98718310e33bce8cbc1e4e81ff4a50b35` |
+| `patches/2026.11.3/feishu-tool-aggregation.patch` | `7c7bd2e92f065e534ea1b5a3af1f68f98718310e33bce8cbc1e4e81ff4a50b35` |
+| `patches/2026.11.5/feishu-tool-aggregation.patch` | `f8854896382e11bfa59b309721fb43fcb5377cee62190e00aee1d94ab6d1769e` |
+| `patches/2026.11.6/feishu-tool-aggregation.patch` | `6cfb4e64dab5822619ce826ae61d57d3ffaa4ceb9fb71896e827c391a1728133` |
+| `patches/2026.11.7/feishu-tool-aggregation.patch` | `60176a5546782dc821a7611015c96d2bb72da4ad0b3762035cbd901fbf9769c5` |
+| `patches/2026.11.9/feishu-tool-aggregation.patch` | `7dc969f49c0da7a7f18569c772ba0a27b93de7b637990d3f5f8af42e03cb42a0` |
+| `patches/2026.11.10/feishu-tool-aggregation.patch` | `6bf7536c8b70c0fe58290791e6f6d9e8bfde98de91b10b456a7379bd5889f2b5` |
+| `patches/2026.11.12/feishu-tool-aggregation.patch` | `6bf7536c8b70c0fe58290791e6f6d9e8bfde98de91b10b456a7379bd5889f2b5` |
+| `patches/2026.11.13/feishu-tool-aggregation.patch` | `5d6fd5ecf6a3393db7289fb4474c74b50aaaf013f66c8c56f2cf1bc5ac6077b5` |
+| `patches/2026.12.1/feishu-tool-aggregation.patch` | `0cf4ad2c45f7de23c88126af1dd499bfb8a9936598002fc76f75dc22b914c615` |
 | `patches/2026.12.1/channel.patch` | `6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a0711379afd0` |
 | `patches/2026.11.13/channel.patch` | `6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a0711379afd0` |
 | pristine channel bundle, 2026.12.1 | `553a51b9493f22510ffa7d05ff187ce69c86878bd1a3c9aee620d44745395d78` |
@@ -51,58 +51,58 @@ still on 10.10 must upgrade the plugin before installing.
 | pristine channel bundle, 2026.11.13 | `cb2e5061d1215ce632b12136ae678966e490f4fed6847fc542ac133787728527` |
 | patched channel bundle, 2026.11.13 | `cbeb3da81659313a14ee03ed7d52bb8b435b54667d051218db5cc4bfec5a03c3` |
 | pristine bundle, 2026.11.1 | `6dbfa74bcad154b68d206f7d54883b8679a3b308332954a29f2d0f91af7bddb7` |
-| patched bundle, 2026.11.1 | `7a3f761d3e777d3ea7c0f85fea0387071e2c93f1b6f1c12e7e02c63f5e190385` |
+| patched bundle, 2026.11.1 | `258a4c484ce018f1bf23330488f103ce059fd01c113b11df90a23169213c17ec` |
 | `patches/HISTORY.json` (previous patched builds) | every previous patched build; installer `KNOWN_PATCHED` block |
 | pristine bundle, 2026.11.2 | `44f6d50f1fe6dbfa9cfb12aef47e954589391929721d985deb2ecf976de4aab6` |
-| patched bundle, 2026.11.2 | `4b9cd5df544d7b61117ea8aa92d7acaf5ae61fe958868dafc020bfb4ccacf8bd` |
+| patched bundle, 2026.11.2 | `3f881e87fd5f763ad9bcf2b599858618eca17f98872aa0deb8bdcfa0480cd38e` |
 | pristine bundle, 2026.11.5 | `8d5cfbd6d9baf330da775a20850de522e62802d211d43f8af91f5063266d9e07` |
-| patched bundle, 2026.11.5 | `1f8664856b41807d0cb6ea1e5fd723e8827f2671f6dd20d36cae1beba8511741` |
+| patched bundle, 2026.11.5 | `cb9c1eedd73958b3084c72e5a44aa3df3871cd088c9b87e281c4e97f82f3e7e1` |
 | pristine bundle, 2026.11.6 | `36a2c58e4e0b8887e372cf881321c4c0c876a35e9039f5b6b72326122d29517c` |
-| patched bundle, 2026.11.6 | `26ec3d85305d4ef663a8e1eca21b0264d9c7066502cdd4036a0d3677b890bc70` |
+| patched bundle, 2026.11.6 | `8e7f5f5f4ffbea6fa5b2291953cc323c61881981ee1e58b3e238c5bb736587dd` |
 | pristine bundle, 2026.11.7 | `1bee687d4849b1628d536ee8490f66b6ae761d2bfc980fd24ffaa53a4259d74e` |
-| patched bundle, 2026.11.7 | `767edd9c76009cb3637a19d1ca9a464228230d67a43a2f20311677c345711c7f` |
+| patched bundle, 2026.11.7 | `c5175b2cbe946cd60c1df09871e0ccdb25e2c99ccb22a1774105df4ab8b35965` |
 | pristine bundle, 2026.11.9 | `359a1e8eb4e072a0f6cccd3f0b7cb63a4cec4194d678e87c286737a4bab5b880` |
-| patched bundle, 2026.11.9 | `5950060f43f4c3a2940c934992c500d182a5119495a23a658fbaa3744589c3bd` |
+| patched bundle, 2026.11.9 | `07b165dd19a4b529571b22646d7f8441fa34b07f41926cf37f1e8e268e091bc7` |
 | pristine bundle, 2026.11.10 | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` |
 | pristine bundle, 2026.11.13 | `fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327` |
-| patched bundle, 2026.11.10 | `a6414dccf83a901c464e0403be0749e935ae8fc4432ce0e0e679a6e3209d1cfd` |
-| patched bundle, 2026.11.13 | `42d6eeff2298cc337cbdc9959f7541e540a2b6a9d20ce491b026727e709e39a7` |
+| patched bundle, 2026.11.10 | `a2bc2cb01b0ba24dc8a359926c5c784003083dad91910247b663a461df463d9b` |
+| patched bundle, 2026.11.13 | `c5a2def42b1f6f1738aff6ab1abfade257754f73ba66a070be996c845d3d0705` |
 | pristine bundle, 2026.12.1 | `edf7751f083494d54130cb2f0a8c53859e85bd0e28fa3348841cf599dbca2abf` |
-| patched bundle, 2026.12.1 | `c3e48c774467ca5cc973b2d68d34a3e6ce08d2996045cc794c98ef57264167f3` |
-| `patches/2026.12.3/feishu-tool-aggregation.patch` | `92c499761164500937cdc0c8a86ecd07d51860b4130528705599ef582672cffa` |
-| `patches/2026.12.4/feishu-tool-aggregation.patch` | `92c499761164500937cdc0c8a86ecd07d51860b4130528705599ef582672cffa` |
+| patched bundle, 2026.12.1 | `9ff89040f423c76815baf6fe7a12aa823aaac791564c68667497cf8ccf249779` |
+| `patches/2026.12.3/feishu-tool-aggregation.patch` | `5cf36f8e392800c67848ca615e0b328e4ff4a91753fc634e047881d3c49a2e05` |
+| `patches/2026.12.4/feishu-tool-aggregation.patch` | `5cf36f8e392800c67848ca615e0b328e4ff4a91753fc634e047881d3c49a2e05` |
 | `patches/2026.12.4/channel.patch` | `6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a0711379afd0` |
 | pristine bundle, 2026.12.4 | `40bb788ef026b58e6f6a9f5e99f31a5a6d0ba3c3df1b5434fd19acac705db6d6` |
-| patched bundle, 2026.12.4 | `8c44b42bbeb07fb5a267f837b0a4286095aa6f4c6a0014093b82ee0d0e96ddd5` |
+| patched bundle, 2026.12.4 | `a25c26d7b0d58f378c57c37477aae31b7122c39c5c3d5c3346b83b3bb323c196` |
 | `patches/2026.12.3/channel.patch` | `6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a0711379afd0` |
 | pristine channel bundle, 2026.12.3 | `c5abbbb12076e5b2a22ad5e08d36141bc3c77f80790929d480cf570bedf60abb` |
 | patched channel bundle, 2026.12.3 | `21850018f85569fe415a5985c638c9f938b02d8bd9130b30ec23184591b5f05c` |
 | pristine bundle, 2026.12.3 | `40bb788ef026b58e6f6a9f5e99f31a5a6d0ba3c3df1b5434fd19acac705db6d6` |
-| patched bundle, 2026.12.3 | `8c44b42bbeb07fb5a267f837b0a4286095aa6f4c6a0014093b82ee0d0e96ddd5` |
-| `patches/2026.12.5/feishu-tool-aggregation.patch` | `886d3b5735a53554361315008fa3a0201e615414f6df4463677af39be8e98e2e` |
+| patched bundle, 2026.12.3 | `a25c26d7b0d58f378c57c37477aae31b7122c39c5c3d5c3346b83b3bb323c196` |
+| `patches/2026.12.5/feishu-tool-aggregation.patch` | `1a7bd212b86d5490c3f7a1debecb9ef95c8493049aa81b8b0ab62612934737f3` |
 | `patches/2026.12.5/channel.patch` | `6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a0711379afd0` |
 | pristine channel bundle, 2026.12.5 | `45eee7f09b95ee346a2f42643638998d8d06c1c6ce6beb8af435330887d08e77` |
 | patched channel bundle, 2026.12.5 | `e19b57cfd6416fba0610a41e51cc6c79d321cf853be88eddf0a27d3884d5a1c9` |
 | pristine bundle, 2026.12.5 | `f7b7a4e088c0ed9678281655c9ac6939dfa202ccdb4b2f7a82a116687160a972` |
-| patched bundle, 2026.12.5 | `308234e3f75fc2c62fa28859584882a7c6f0abd6499edbf897b17401a3a9d49c` |
-| `patches/2026.12.6/feishu-tool-aggregation.patch` | `4bd9aee717044394820444a55c694e3f80f9f2536ed0dd805268ada743e64c38` |
+| patched bundle, 2026.12.5 | `88b2d71466242d6d0ade024313100dcb61be5c53324f6a9986dd0581c06ff73d` |
+| `patches/2026.12.6/feishu-tool-aggregation.patch` | `73ecf83056fd8e95285c768b86125975ac68968447e8b1a9cfe7a55f10cc46ff` |
 | `patches/2026.12.6/channel.patch` | `ab3eb23866ac0f065fd922533f0fd35c64756de7490148ecdb1868636a8581c2` |
 | pristine channel bundle, 2026.12.6 | `5888794d3e49e605aad1b9c35bf7e72b5c945f0e4dcd11cae628d9d570bba60d` |
 | patched channel bundle, 2026.12.6 | `72192aa537179b20e901ee06a34ae0830b426e442d7558e825a8ba5d28eb98a3` |
 | pristine bundle, 2026.12.6 | `ef377fc23399b307d57e4857a7c7710409a62772ad8886dc45676666bda0671e` |
-| patched bundle, 2026.12.6 | `d45c4543f8a478ae446c64bbc7108aee0b8fd8e830d1484f3a71f928adc917e8` |
-| `patches/2026.12.7/feishu-tool-aggregation.patch` | `adbc528dcf741bae2b99e44bc7c140f2a88ecff076dae7ab93bdedea774742e2` |
+| patched bundle, 2026.12.6 | `d4ecb25356a92f3b85b62fa53ea8c9da53d286bb1c8b54b8e49f5e9935aba5bd` |
+| `patches/2026.12.7/feishu-tool-aggregation.patch` | `f54b24d316d1848a1c3c8b1d9fc3cea4972b14df9a8bd8d496fdea0435d495a5` |
 | `patches/2026.12.7/channel.patch` | `b41ddb1016ab0d3b4d626ecea8e54de0f0b9cd22c9a0b463d55682b4a88afa93` |
 | pristine channel bundle, 2026.12.7 | `25322483e98b380fc14e563abff8c8d6a5de951402a01941836657e743a53865` |
 | patched channel bundle, 2026.12.7 | `e62c578b86147821fdc99c8dc25647e62d29a231cb0cb2bf226bb29ab2e59065` |
 | pristine bundle, 2026.12.7 | `cf423ac5003f8af67e35dc996b0b32ec6d05e9b1b1a01c87a0841c3c8f5d29b0` |
-| patched bundle, 2026.12.7 | `04805f04ecf49ce17f7ba06a132c717632efd7653c7286228c95be83b6052268` |
-| `patches/2026.12.10/feishu-tool-aggregation.patch` | `1becd1049b441a9b72e0376240ad94e4e1d2354183b7ea575eb57d0eda0d56be` |
+| patched bundle, 2026.12.7 | `145e06b25e3db54b7617a3e6c4cb94e95d96a3b5dafc9e83c734be4fee1527b4` |
+| `patches/2026.12.10/feishu-tool-aggregation.patch` | `744054439a65c68867a57a51c050d4ed962d966e574ac033362ac9f505f54814` |
 | `patches/2026.12.10/channel.patch` | `b41ddb1016ab0d3b4d626ecea8e54de0f0b9cd22c9a0b463d55682b4a88afa93` |
 | pristine channel bundle, 2026.12.10 | `77c009eb8ce0502de8300962a8b5db2b57f537af32d1b15c639bbcdda7373aab` |
 | patched channel bundle, 2026.12.10 | `f12c11f60b4055e2121dfe6f3292070bdc9fc482693f524c6a6b3a7c92258573` |
 | pristine bundle, 2026.12.10 | `ce27ba40f42d2e868cd0bdec16ed3940dc3432badfb9700c17cccba3fa900709` |
-| patched bundle, 2026.12.10 | `367690efa1081275250864844dd3ce265ee365cc40e852b047967570dbf94107` |
+| patched bundle, 2026.12.10 | `7a10db8760c9ec579c8fcd5d8a7ec811a4effd422118811556d767047a0ccb3f` |
 
 The bundle files are not redistributed in the public release; hashes are
 reference values for the exact supported builds.
@@ -112,8 +112,8 @@ reference values for the exact supported builds.
 | item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 | 2026.12.3 / 2026.12.4 | 2026.12.5 | 2026.12.6 | 2026.12.7 | 2026.12.10 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 41 | 41 | 41 | 41 | 41 | 41 | 41 |
-| forward apply | `6dbfa74b…` -> `a5664b51…`, 32/32 anchors unique | `44f6d50f…` -> `2472f7a1…`, 32/32 anchors unique | `8d5cfbd6…` -> `9c88ab9b…`, 31/31 anchors unique | `36a2c58e…` -> `a8d6d9fa…`, 31/31 anchors unique | `1bee687d…` -> `343976b2…`, 32/32 anchors unique | `359a1e8e…` -> `829b2491…`, 32/32 anchors unique | `b2920958…` -> `f9a3dabb…`, 35/35 anchors unique | `b2920958…` -> `f9a3dabb…`, 35/35 anchors unique | `fc492c8c…` -> `5ce6e1cc…`, 41/41 anchors unique | `edf7751f…` -> `3a03e6b6…`, 41/41 anchors unique | `40bb788e…` -> `12af77d7…`, 41/41 anchors unique | `f7b7a4e0…` -> `518bb75a…`, 41/41 anchors unique | `ef377fc2…` -> `154051ba…`, 41/41 anchors unique | `cf423ac5…` -> `beb26538…`, 41/41 anchors unique | `ce27ba40…` -> `367690ef…`, 41/41 anchors unique |
-| reverse apply | `a5664b51…` -> `6dbfa74b…`, byte-exact | `2472f7a1…` -> `44f6d50f…`, byte-exact | `9c88ab9b…` -> `8d5cfbd6…`, byte-exact | `a8d6d9fa…` -> `36a2c58e…`, byte-exact | `343976b2…` -> `1bee687d…`, byte-exact | `829b2491…` -> `359a1e8e…`, byte-exact | `f9a3dabb…` -> `b2920958…`, byte-exact | `f9a3dabb…` -> `b2920958…`, byte-exact | `5ce6e1cc…` -> `fc492c8c…`, byte-exact | `3a03e6b6…` -> `edf7751f…`, byte-exact | `12af77d7…` -> `40bb788e…`, byte-exact | `518bb75a…` -> `f7b7a4e0…`, byte-exact | `154051ba…` -> `ef377fc2…`, byte-exact | `beb26538…` -> `cf423ac5…`, byte-exact | `367690ef…` -> `ce27ba40…`, byte-exact |
+| forward apply | `6dbfa74b…` -> `258a4c48…`, 32/32 anchors unique | `44f6d50f…` -> `3f881e87…`, 32/32 anchors unique | `8d5cfbd6…` -> `cb9c1eed…`, 31/31 anchors unique | `36a2c58e…` -> `8e7f5f5f…`, 31/31 anchors unique | `1bee687d…` -> `c5175b2c…`, 32/32 anchors unique | `359a1e8e…` -> `07b165dd…`, 32/32 anchors unique | `b2920958…` -> `a2bc2cb0…`, 35/35 anchors unique | `b2920958…` -> `a2bc2cb0…`, 35/35 anchors unique | `fc492c8c…` -> `c5a2def4…`, 41/41 anchors unique | `edf7751f…` -> `9ff89040…`, 41/41 anchors unique | `40bb788e…` -> `a25c26d7…`, 41/41 anchors unique | `f7b7a4e0…` -> `88b2d714…`, 41/41 anchors unique | `ef377fc2…` -> `d4ecb253…`, 41/41 anchors unique | `cf423ac5…` -> `145e06b2…`, 41/41 anchors unique | `ce27ba40…` -> `7a10db87…`, 41/41 anchors unique |
+| reverse apply | `258a4c48…` -> `6dbfa74b…`, byte-exact | `3f881e87…` -> `44f6d50f…`, byte-exact | `cb9c1eed…` -> `8d5cfbd6…`, byte-exact | `8e7f5f5f…` -> `36a2c58e…`, byte-exact | `c5175b2c…` -> `1bee687d…`, byte-exact | `07b165dd…` -> `359a1e8e…`, byte-exact | `a2bc2cb0…` -> `b2920958…`, byte-exact | `a2bc2cb0…` -> `b2920958…`, byte-exact | `c5a2def4…` -> `fc492c8c…`, byte-exact | `9ff89040…` -> `edf7751f…`, byte-exact | `a25c26d7…` -> `40bb788e…`, byte-exact | `88b2d714…` -> `f7b7a4e0…`, byte-exact | `d4ecb253…` -> `ef377fc2…`, byte-exact | `145e06b2…` -> `cf423ac5…`, byte-exact | `7a10db87…` -> `ce27ba40…`, byte-exact |
 
 - `tools/verify_patch.py --all=patches` -> forward and reverse byte-exact for
   the 2026.11.1, 2026.11.2, 2026.11.5, 2026.11.6, 2026.11.7, 2026.11.9 and
@@ -387,13 +387,13 @@ failure marks the session `expired`, every later write returns `false` before
 touching the network, and close deletes the frozen card and reports no visible
 reply.
 
-Current patch version: **v5.10** (target build 2026.12.10).
+Current patch version: **v5.11** (target build 2026.12.10).
 
 ## Test results
 
-`tests/run-all.mjs` -> **10/10 suites, 0 failed, 442 assertions** (static count; every build
+`tests/run-all.mjs` -> **10/10 suites, 0 failed, 445 assertions** (static count; every build
 from 2026.11.13 up — including 2026.12.1, 2026.12.3/12.4, 2026.12.5, 2026.12.6, 2026.12.7 and
-2026.12.10 — executes 445, 2026.11.10 / 2026.11.12 execute 290 with the outbound-card,
+2026.12.10 — executes 448, 2026.11.10 / 2026.11.12 execute 293 with the outbound-card,
 notice-lane and CardKit-contract suites skipped, and the older patched bundles (2026.11.1,
 2026.11.2, 2026.11.5, 2026.11.6, 2026.11.7, 2026.11.9) execute 191 with four suites skipped;
 the 2026.11.3 build carries the same bytes as 11.2, so the 11.2 result covers it):
@@ -409,8 +409,8 @@ the 2026.11.3 build carries the same bytes as 11.2, so the 11.2 result covers it
 | v5.1 outbound card policy | 24 |
 | v5.3 notice lane/bus/continue-closed | 72 |
 | v5.4 CardKit contract | 44 |
-| v5.9 reliability/failure injection | 21 |
-| **total** | **442** |
+| v5.9 reliability/failure injection | 24 |
+| **total** | **445** |
 
 The two version-sensitive suites are branch-aware: `hasReopen` detects the 11.7
 `putElement()` layer, so 11.7 asserts the reopen/retry policy while the older
@@ -1034,6 +1034,31 @@ and reverse byte-exact, monitor and channel); `node tests/run-all.mjs` -> `9/9 s
 2026.11.1 (skipped suites are reported, never counted as passes);
 `python tools/check_docs.py` -> release checks OK; `sha256sum -c` on both `SHA256SUMS` files;
 `bash tools/selftest_install.sh` -> every supported version passes.
+
+## v5.11 — review fixes: paging delivery, notice re-close, tooling gates
+
+An audit of v5.10 found one behavioural defect (answer paging advanced even when a page was never
+delivered) and several robustness/gate gaps. This release fixes them; every build keeps its hunk
+count (32 / 31 / 32 / 35 / 41 + channel 7).
+
+- `breakAnswerPage()` now advances the page offset only when the close result reports the full page
+  text as visible (`visibleReplySent === true` and `content === pageText`). `closeWithResult()` can
+  resolve with `visibleReplySent: false` (card already closed, expired or discarded) and a
+  partial-delivery error can carry part of a page; both stop paging now.
+- `appendNoticeNow()` / `continueClosedNow()`: text already written to a reopened card counts as
+  delivered even when the re-close fails; the notice buffer keeps the line, and a duplicate notice
+  no longer increments the folded-notice counter.
+- Commentary and model-wait status lines are HTML-escaped like notices.
+- CI matrix covers all 17 builds (2026.12.10 was missing); `tools/check_docs.py` checks the matrix
+  against the manifest, checks `FUNCTION-REFERENCE.md` (version line, build rows, suite table) and
+  `RELEASING.md` (current build), and refuses local host information in the public docs.
+- `tools/selftest_install.sh` strips CR from the manifest rows so the channel-build checks pass on
+  Windows; `tools/finalize.py` no longer rewrites an "assertions executed" number to the static
+  total.
+
+Verified: 17/17 bundle pairs forward+reverse byte-exact, `check_docs` OK, `pin_release --check` OK,
+`selftest_install.sh` green, `tests/run-all.mjs` 10/10 suites (448 assertions executed on 2026.11.13
+and later, 293 on 2026.11.10/11.12, 191 on 2026.11.1-11.9; 445 static).
 
 ## v5.10 — re-anchor to 2026.12.10
 

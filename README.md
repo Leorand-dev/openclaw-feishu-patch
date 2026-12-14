@@ -7,7 +7,7 @@
 [![verify-patch](https://github.com/Leorand-dev/openclaw-feishu-patch/actions/workflows/verify.yml/badge.svg)](https://github.com/Leorand-dev/openclaw-feishu-patch/actions/workflows/verify.yml)
 &nbsp;·&nbsp; **English** · [简体中文](README.zh-CN.md)
 
-Current patch version: **v5.10** (target build 2026.12.10).
+Current patch version: **v5.11** (target build 2026.12.10).
 
 Developed by **微智实验室** using **MiniMax M4**.
 
@@ -85,10 +85,10 @@ The installer selects a patch by the target's **SHA-256** — never by the versi
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | plugin build | `2026.11.1` | `2026.11.2`, `2026.11.3` | `2026.11.5` | `2026.11.6` | `2026.11.7` | `2026.11.9` | `2026.11.10` | `2026.11.12` | `2026.11.13` | `2026.12.1` | `2026.12.3`, `2026.12.4` | `2026.12.5` | `2026.12.6` | `2026.12.7` | `2026.12.10` |
 | pristine SHA-256 | `6dbfa74bcad154b68d206f7d54883b8679a3b308332954a29f2d0f91af7bddb7` | `44f6d50f1fe6dbfa9cfb12aef47e954589391929721d985deb2ecf976de4aab6` | `8d5cfbd6d9baf330da775a20850de522e62802d211d43f8af91f5063266d9e07` | `36a2c58e4e0b8887e372cf881321c4c0c876a35e9039f5b6b72326122d29517c` | `1bee687d4849b1628d536ee8490f66b6ae761d2bfc980fd24ffaa53a4259d74e` | `359a1e8eb4e072a0f6cccd3f0b7cb63a4cec4194d678e87c286737a4bab5b880` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327` | `edf7751f083494d54130cb2f0a8c53859e85bd0e28fa3348841cf599dbca2abf` | `40bb788ef026b58e6f6a9f5e99f31a5a6d0ba3c3df1b5434fd19acac705db6d6` | `f7b7a4e088c0ed9678281655c9ac6939dfa202ccdb4b2f7a82a116687160a972` | `ef377fc23399b307d57e4857a7c7710409a62772ad8886dc45676666bda0671e` | `cf423ac5003f8af67e35dc996b0b32ec6d05e9b1b1a01c87a0841c3c8f5d29b0` | `ce27ba40f42d2e868cd0bdec16ed3940dc3432badfb9700c17cccba3fa900709` |
-| patched SHA-256 | `7a3f761d3e777d3ea7c0f85fea0387071e2c93f1b6f1c12e7e02c63f5e190385` | `4b9cd5df544d7b61117ea8aa92d7acaf5ae61fe958868dafc020bfb4ccacf8bd` | `1f8664856b41807d0cb6ea1e5fd723e8827f2671f6dd20d36cae1beba8511741` | `26ec3d85305d4ef663a8e1eca21b0264d9c7066502cdd4036a0d3677b890bc70` | `767edd9c76009cb3637a19d1ca9a464228230d67a43a2f20311677c345711c7f` | `5950060f43f4c3a2940c934992c500d182a5119495a23a658fbaa3744589c3bd` | `a6414dccf83a901c464e0403be0749e935ae8fc4432ce0e0e679a6e3209d1cfd` | `a6414dccf83a901c464e0403be0749e935ae8fc4432ce0e0e679a6e3209d1cfd` | `42d6eeff2298cc337cbdc9959f7541e540a2b6a9d20ce491b026727e709e39a7` | `c3e48c774467ca5cc973b2d68d34a3e6ce08d2996045cc794c98ef57264167f3` | `8c44b42bbeb07fb5a267f837b0a4286095aa6f4c6a0014093b82ee0d0e96ddd5` | `308234e3f75fc2c62fa28859584882a7c6f0abd6499edbf897b17401a3a9d49c` | `d45c4543f8a478ae446c64bbc7108aee0b8fd8e830d1484f3a71f928adc917e8` | `04805f04ecf49ce17f7ba06a132c717632efd7653c7286228c95be83b6052268` | `367690efa1081275250864844dd3ce265ee365cc40e852b047967570dbf94107` |
-| patch SHA-256 | `eefa7bafcf3ef7c88ac88d57edfb6f72fdd56c45d51d94c74e8f7716bdc55205` | `4490aa98f77e8d079029bbf109c2b53368b700106887e5761c8c07831dc5d4a1` | `bafa7710672a7d3365429c5156998c21446fa8dd8932e3e71663037139bfaf8b` | `a555ec48ace3ca02bf5f34bc32a3f30fbcc5c40172f5c04d82b114e4d18ab9ec` | `e70e3b4b7b80f9e30021c1f021a20a46a70f1d0a275d368cfa3348dabcb7500e` | `c3306abdc9a480ea9d0eed450c201116ef94b9ba4a69c8378e8f1cc2bb71120d` | `74e1d5d0d28a9e202af733eb495b887dcc03e61067ee943ded664c1756fc9f26` | `74e1d5d0d28a9e202af733eb495b887dcc03e61067ee943ded664c1756fc9f26` | `eb0542d94e1568b3f55d27d62c70d8dcf5552c03190773199a92ceaad2d2f49a` | `9c9d588eb6cc28b42494b56bbd266b944d445c987bd183e65fc4f162eeae87ec` | `92c499761164500937cdc0c8a86ecd07d51860b4130528705599ef582672cffa` | `886d3b5735a53554361315008fa3a0201e615414f6df4463677af39be8e98e2e` | `4bd9aee717044394820444a55c694e3f80f9f2536ed0dd805268ada743e64c38` | `adbc528dcf741bae2b99e44bc7c140f2a88ecff076dae7ab93bdedea774742e2` | `1becd1049b441a9b72e0376240ad94e4e1d2354183b7ea575eb57d0eda0d56be` |
+| patched SHA-256 | `258a4c484ce018f1bf23330488f103ce059fd01c113b11df90a23169213c17ec` | `3f881e87fd5f763ad9bcf2b599858618eca17f98872aa0deb8bdcfa0480cd38e` | `cb9c1eedd73958b3084c72e5a44aa3df3871cd088c9b87e281c4e97f82f3e7e1` | `8e7f5f5f4ffbea6fa5b2291953cc323c61881981ee1e58b3e238c5bb736587dd` | `c5175b2cbe946cd60c1df09871e0ccdb25e2c99ccb22a1774105df4ab8b35965` | `07b165dd19a4b529571b22646d7f8441fa34b07f41926cf37f1e8e268e091bc7` | `a2bc2cb01b0ba24dc8a359926c5c784003083dad91910247b663a461df463d9b` | `a2bc2cb01b0ba24dc8a359926c5c784003083dad91910247b663a461df463d9b` | `c5a2def42b1f6f1738aff6ab1abfade257754f73ba66a070be996c845d3d0705` | `9ff89040f423c76815baf6fe7a12aa823aaac791564c68667497cf8ccf249779` | `a25c26d7b0d58f378c57c37477aae31b7122c39c5c3d5c3346b83b3bb323c196` | `88b2d71466242d6d0ade024313100dcb61be5c53324f6a9986dd0581c06ff73d` | `d4ecb25356a92f3b85b62fa53ea8c9da53d286bb1c8b54b8e49f5e9935aba5bd` | `145e06b25e3db54b7617a3e6c4cb94e95d96a3b5dafc9e83c734be4fee1527b4` | `7a10db8760c9ec579c8fcd5d8a7ec811a4effd422118811556d767047a0ccb3f` |
+| patch SHA-256 | `96e8d56000099b288abd3f4ad18b5a1c25d48e970178f79a5f568402af7fe78d` | `7c7bd2e92f065e534ea1b5a3af1f68f98718310e33bce8cbc1e4e81ff4a50b35` | `f8854896382e11bfa59b309721fb43fcb5377cee62190e00aee1d94ab6d1769e` | `6cfb4e64dab5822619ce826ae61d57d3ffaa4ceb9fb71896e827c391a1728133` | `60176a5546782dc821a7611015c96d2bb72da4ad0b3762035cbd901fbf9769c5` | `7dc969f49c0da7a7f18569c772ba0a27b93de7b637990d3f5f8af42e03cb42a0` | `6bf7536c8b70c0fe58290791e6f6d9e8bfde98de91b10b456a7379bd5889f2b5` | `6bf7536c8b70c0fe58290791e6f6d9e8bfde98de91b10b456a7379bd5889f2b5` | `5d6fd5ecf6a3393db7289fb4474c74b50aaaf013f66c8c56f2cf1bc5ac6077b5` | `0cf4ad2c45f7de23c88126af1dd499bfb8a9936598002fc76f75dc22b914c615` | `5cf36f8e392800c67848ca615e0b328e4ff4a91753fc634e047881d3c49a2e05` | `1a7bd212b86d5490c3f7a1debecb9ef95c8493049aa81b8b0ab62612934737f3` | `73ecf83056fd8e95285c768b86125975ac68968447e8b1a9cfe7a55f10cc46ff` | `f54b24d316d1848a1c3c8b1d9fc3cea4972b14df9a8bd8d496fdea0435d495a5` | `744054439a65c68867a57a51c050d4ed962d966e574ac033362ac9f505f54814` |
 | patch hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 41 | 41 | 41 | 41 | 41 | 41 | 41 |
-| test assertions | 442 | 442 | 442 | 442 | 442 | 442 | 442 | 442 | 442 | 442 | 442 | 442 | 442 | 442 | 442 |
+| test assertions | 445 | 445 | 445 | 445 | 445 | 445 | 445 | 445 | 445 | 445 | 445 | 445 | 445 | 445 | 445 |
 
 - `2026.11.2` and `2026.11.3` share one bundle; `2026.11.12` reuses the `2026.11.10` patch
   bytes; `2026.12.4` ships byte-identical monitor **and** channel bundles to `2026.12.3` and
@@ -219,6 +219,27 @@ adjustment (the moved block, the shallower indentation and the two new hooks); t
 matched byte-exactly. The change set is identical to v5.5: 1622 added and 82 removed lines,
 no symmetric difference.
 
+### v5.11 — review fixes: paging delivery, notice re-close, tooling gates
+
+A code audit of v5.10 produced one behavioural fix and several robustness and gate fixes; the
+supported builds and every hunk count are unchanged.
+
+- **Paging.** `breakAnswerPage()` advances `answerPageOffset` only when the close result reports the
+  full page text as visible (`visibleReplySent === true` and `content === pageText`). A card that is
+  already closed or expired resolves with `visibleReplySent: false`, and a partial-delivery error
+  can carry only part of the page; both now stop paging instead of skipping text.
+- **Notice re-close.** A notice or late answer already written to a reopened card is reported as
+  delivered even when re-closing the card fails, so the caller does not send a duplicate standalone
+  message; a duplicate notice no longer increments the folded-notice counter.
+- **Escaping.** Commentary and model-wait lines are HTML-escaped like notices before they go into
+  the `<font>` progress line.
+- **Release gates.** The CI matrix now covers all 17 builds (2026.12.10 was missing);
+  `tools/check_docs.py` fails when the workflow matrix differs from the supported builds, when
+  `FUNCTION-REFERENCE.md` or `RELEASING.md` drift, or when a public doc contains local host
+  information. `tools/selftest_install.sh` strips the CR a native Windows Python emits.
+- **Tests.** The v5.9 reliability suite now covers a resolved-without-delivery page and a partially
+  delivered page (21 -> 24 test assertions); documentation counts are generated from the suite list.
+
 ### v5.10 — re-anchored to 2026.12.10
 
 `@openclaw/feishu@2026.12.10` renames two chunks (`channel-C3mooexS.mjs` →
@@ -236,7 +257,7 @@ original_12.10`). The channel patch is unchanged — 7 hunks, the same bytes —
 channel edits are import lines outside every hunk.
 
 Verified: `node --check` on both patched bundles, `tests/run-all.mjs` 10/10 suites and
-0 failed (442 assertions executed) on the 2026.12.10 bundle, `tools/verify_patch.py`
+0 failed (445 assertions executed) on the 2026.12.10 bundle, `tools/verify_patch.py`
 forward and reverse byte-exact, `tools/check_docs.py` OK, `tools/selftest_install.sh` green.
 
 ### v5.8 — re-anchored to 2026.12.7
@@ -280,10 +301,10 @@ python3 tools/verify_patch.py --all=patches
 ```
 
 Expected: `10/10 suites passed, 0 failed` on the 2026.12.10 / 2026.12.7 / 2026.12.6 /
-2026.12.5 / 2026.12.3 / 2026.12.1 / 2026.11.13 bundles (442 assertions executed).
-`2026.11.10` / `2026.11.12` run `7/10` with 442 assertions and three skipped suites (no channel
+2026.12.5 / 2026.12.3 / 2026.12.1 / 2026.11.13 bundles (448 assertions executed).
+`2026.11.10` / `2026.11.12` run `7/10` with 293 assertions executed and three skipped suites (no channel
 bundle next to a pre-v5.3 monitor bundle); the older builds run `6/10` with 191.
-`tools/check_docs.py` counts 442 assertions statically and re-checks every documented hash,
+`tools/check_docs.py` counts 445 assertions statically and re-checks every documented hash,
 hunk count and generated installer block.
 
 CI (`.github/workflows/verify.yml`) fetches the pristine `@openclaw/feishu` tarball from npm
@@ -306,7 +327,7 @@ SHA-256 with `patches/MANIFEST.json`, runs the installer matrix and the test sui
 | `1` | usage error or unknown target |
 | `2` | the patch does not apply, or a hash mismatch |
 | `3` | another install holds the lock |
-| `4` | the channel-bundle phase failed (the pre-flight runs before the monitor is touched, so nothing is modified) |
+| `4` | the channel-bundle phase failed: a pre-flight failure modifies nothing (it runs before the monitor is touched); if the channel bundle changes between the pre-flight and the write, the monitor is already patched and `--rollback` restores it |
 | `5` | `--restart` could not restart the gateway or the health probe failed |
 | `6` | rollback or in-place upgrade is impossible (no pristine backup with a known hash) |
 
@@ -329,7 +350,7 @@ patches/MANIFEST.json          supported builds, hashes, hunk counts, patch_vers
 patches/HISTORY.json           previously deployed patched builds → in-place upgrade
 patches/UPGRADES.json          patch-to-patch upgrade deltas
 patches/SHA256SUMS             checksums for the patch files
-tests/                         10 suites, 442 static assertions + runtime probes
+tests/                         10 suites, 445 static assertions + runtime probes
 tools/finalize.py              regenerates patches, manifest, installer blocks and sums
 tools/verify_patch.py          forward/reverse byte-exact verification
 tools/adapt_patch.py           anchor adapter for re-deriving a patch on a new build
