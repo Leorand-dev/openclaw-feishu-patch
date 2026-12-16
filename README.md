@@ -22,6 +22,7 @@ Developed by **微智实验室** using **MiniMax M4**.
 - [Supported builds](#supported-builds)
 - [The card](#the-card)
 - [Behaviour highlights](#behaviour-highlights)
+- [Release history](#release-history)
 - [Version notes](#version-notes)
 - [Verification](#verification)
 - [Installer reference](#installer-reference)
@@ -199,25 +200,7 @@ consumed by the channel bundle, so it spans both patched files.
   (monitor and channel), `--restart` restarts the gateway with a health probe, `--version`
   prints the patch version, and `tools/selftest_install.sh` runs the whole install matrix.
 
-### v5.5 — re-anchored to 2026.12.5
-
-`@openclaw/feishu@2026.12.5` is the same change set on a moved bundle: upstream renamed the
-content-hashed chunks, replaced the `parentPeer` ternary with a `peerId` variable, added
-`parentId` to the ingress access context and started passing `senderReplyText` for comment
-threads (the 12.4 comment bug). None of those lines touches a patch anchor, so the 41 monitor
-hunks re-anchor uniquely and the 7 channel hunks are byte-identical to 12.4. The card, notice,
-tool-panel and delivery paths are unchanged.
-
-### v5.7 — re-anchored to 2026.12.6
-
-`@openclaw/feishu@2026.12.6` refactors the reply dispatcher: the `delivery` object moved out
-of the return value into a `const delivery = { … }` (one nesting level shallower), the
-streaming-start backoff map moved into the channel chunk, `replyOptions` gained
-`onPreparedAgentRunStart` / `onAgentRunTerminalOutcome` ahead of `onModelSelected`, and the
-dispatcher parameters gained `sourceTarget`. Nine of the 41 anchors needed a one-time
-adjustment (the moved block, the shallower indentation and the two new hooks); the other 32
-matched byte-exactly. The change set is identical to v5.5: 1622 added and 82 removed lines,
-no symmetric difference.
+## Release history
 
 ### v5.12 — re-anchored to 2026.12.12
 
@@ -280,6 +263,35 @@ Verified: `node --check` on both patched bundles, `tests/run-all.mjs` 10/10 suit
 0 failed (445 assertions executed) on the 2026.12.10 bundle, `tools/verify_patch.py`
 forward and reverse byte-exact, `tools/check_docs.py` OK, `tools/selftest_install.sh` green.
 
+### v5.9 — failure paths stop reporting success
+
+The reliability release: all 16 supported builds at the time share the same change set, and only
+failure handling, the installer and the release gates changed.
+
+- **Failed pages stop paging.** `breakAnswerPage()` advances `answerPageOffset` only when the
+  page was really written; a failed page close stops paging instead of skipping that text.
+- **A card that cannot be re-closed is not "delivered".** `appendNotice()` returns `false` and
+  `continueClosed()` returns `null`, so the caller falls back to a standalone message or a new
+  card instead of leaving a card stuck in the generating state.
+- **Card entry points are serialised.** `appendNotice`, `continueClosed`, `closeWithResult` and
+  `deleteElementForced` run on `enqueueSessionOp()`, and `closeWithResult` re-checks
+  `this.state` after every await.
+- **Card capacity is a JSON budget.** `cardContentJsonBytes()` measures the serialised elements
+  (24 KB per card / 20 KB per page, with 4 KB reserved for the status line, notice lane, divider,
+  tool panel and note) instead of raw text.
+- **Rate limits are never retried.** `429`, `99991400`, `99991403` and HTTP 429 are no longer
+  retried on any build.
+- **No leaked timers.** `onCleanup` releases the tool heartbeat interval and the block-idle grace
+  timer; the partial-update chain carries a `.catch`.
+- **Installer.** Generated rows are TAB-separated with repository-relative paths, backup
+  enumeration is glob-safe, the channel pre-flight runs before the monitor is touched, the
+  exit-code contract `0/1/2/3/4/5/6` is enforced by `tools/check_docs.py`, lock reclaim is atomic,
+  pristine backups are kept per hash, `--` passes through and a failed `--restart` health probe
+  returns non-zero.
+- **Release gates.** `tools/check_docs.py` recomputes every artifact hash, `RELEASE-PINS.json` is
+  an out-of-tree trust anchor that `tools/finalize.py` never writes, and `tools/verify_patch.py`
+  asserts the supported set against `patches/MANIFEST.json`.
+
 ### v5.8 — re-anchored to 2026.12.7
 
 `@openclaw/feishu@2026.12.7` merges the `reply-delivery-result-*.mjs` chunk into
@@ -289,6 +301,35 @@ send/read authority capture (`captureFeishuSendAuthority`, `captureChannelReadAu
 sixty-four lines, all outside the anchors: the 41 monitor and 7 channel hunks re-anchored
 with zero manual edits, and the change set is byte-identical to v5.7 (1622 + 82 monitor
 lines, 26 channel lines).
+
+### v5.7 — re-anchored to 2026.12.6
+
+`@openclaw/feishu@2026.12.6` refactors the reply dispatcher: the `delivery` object moved out
+of the return value into a `const delivery = { … }` (one nesting level shallower), the
+streaming-start backoff map moved into the channel chunk, `replyOptions` gained
+`onPreparedAgentRunStart` / `onAgentRunTerminalOutcome` ahead of `onModelSelected`, and the
+dispatcher parameters gained `sourceTarget`. Nine of the 41 anchors needed a one-time
+adjustment (the moved block, the shallower indentation and the two new hooks); the other 32
+matched byte-exactly. The change set is identical to v5.5: 1622 added and 82 removed lines,
+no symmetric difference.
+
+### v5.6 — release conventions documented
+
+Documentation-only release: `RELEASING.md` states the standing rule that every change ships as
+a tagged release, with the versioning scheme, gate checklist, required release-note contents,
+tag rules and deploy rails. `AGENTS.md` points to it, the READMEs list it, and
+`tools/finalize.py` / `tools/check_docs.py` cover it in the root `SHA256SUMS`. No bundle changed:
+the pristine/patched pairs, patch bytes and hunk counts are byte-identical to v5.5, so a host
+already on v5.5 needs no re-install.
+
+### v5.5 — re-anchored to 2026.12.5
+
+`@openclaw/feishu@2026.12.5` is the same change set on a moved bundle: upstream renamed the
+content-hashed chunks, replaced the `parentPeer` ternary with a `peerId` variable, added
+`parentId` to the ingress access context and started passing `senderReplyText` for comment
+threads (the 12.4 comment bug). None of those lines touches a patch anchor, so the 41 monitor
+hunks re-anchor uniquely and the 7 channel hunks are byte-identical to 12.4. The card, notice,
+tool-panel and delivery paths are unchanged.
 
 ## Version notes
 
@@ -377,7 +418,10 @@ tools/finalize.py              regenerates patches, manifest, installer blocks a
 tools/verify_patch.py          forward/reverse byte-exact verification
 tools/adapt_patch.py           anchor adapter for re-deriving a patch on a new build
 tools/check_docs.py            docs / installer / sums / history consistency gate
-tools/selftest_install.sh      full install matrix
+tools/selftest_install.sh      full install matrix (29 cases, including the v5.9 contract)
+tools/pin_release.py           RELEASE-PINS.json maintenance (--check / --accept)
+tools/release_common.py        shared release helpers
+RELEASE-PINS.json              out-of-tree trust anchor that finalize.py never writes
 ```
 
 The internal release tree additionally keeps the reviewed `original.mjs` / `patched.mjs` pairs

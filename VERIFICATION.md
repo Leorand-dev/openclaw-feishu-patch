@@ -14,21 +14,21 @@ Current supported builds: **`@openclaw/feishu@2026.12.12`** (current),
 **`@openclaw/feishu@2026.11.5`**, **`@openclaw/feishu@2026.11.3`**,
 **`@openclaw/feishu@2026.11.2`** and **`@openclaw/feishu@2026.11.1`**.
 2026.11.8 is not vendored. 2026.11.12 ships the byte-identical monitor bundle to
-2026.10.10, so it carries the same pristine/patched/patch hashes. 2026.11.13 ships
-a new pristine bundle (`fc492c8c…`, same 246,305 bytes) whose only differences are
-dependency chunk filenames in the import header, outside every hunk, so it reuses
-the 11.12 patch bytes unchanged and lands on `c24e1f78…`.
+2026.11.10 and reuses its patch bytes. 2026.11.13 ships a new pristine bundle
+(`fc492c8c…`, same 246,305 bytes) whose only differences are dependency chunk
+filenames in the import header, outside every hunk; its own 41-hunk patch
+re-anchors cleanly and lands on `c5a2def4…`.
 
 2026.11.3 is a mirrored build: its `monitor.account-*.mjs` is byte-identical
 to the 2026.11.2 pristine bundle, so the release adds it without new patch
 bytes (see "Why 2026.11.3 is a mirrored build").
 
-This release ships layout v3 (dedicated progress element, divider, compact
-grouped details, structured tool names and targets from `onToolStart`,
-commentary on the progress line, empty-panel cleanup) plus the static
-`⏳ 思考中...` prewarm line, the 250 ms streaming throttle and the per-turn
-Feishu API call counter. The 2026.10.10 release is not part of this tree; hosts
-still on 10.10 must upgrade the plugin before installing.
+The current release ships layout v4 on 2026.11.9 and later (layout v3 on older
+builds), the per-turn rotating prewarm line (static `⏳ 思考中...` on older
+builds), the 250 ms streaming throttle and the per-turn Feishu API call counter;
+v5.11 adds the paging, notice-close and HTML-escaping fixes. The 2026.10.10
+release is not part of this tree; hosts still on 10.10 must upgrade the plugin
+before installing.
 
 ## Artifacts
 
@@ -123,10 +123,7 @@ reference values for the exact supported builds.
 | reverse apply | `258a4c48…` -> `6dbfa74b…`, byte-exact | `3f881e87…` -> `44f6d50f…`, byte-exact | `cb9c1eed…` -> `8d5cfbd6…`, byte-exact | `8e7f5f5f…` -> `36a2c58e…`, byte-exact | `c5175b2c…` -> `1bee687d…`, byte-exact | `07b165dd…` -> `359a1e8e…`, byte-exact | `a2bc2cb0…` -> `b2920958…`, byte-exact | `a2bc2cb0…` -> `b2920958…`, byte-exact | `c5a2def4…` -> `fc492c8c…`, byte-exact | `9ff89040…` -> `edf7751f…`, byte-exact | `a25c26d7…` -> `40bb788e…`, byte-exact | `88b2d714…` -> `f7b7a4e0…`, byte-exact | `d4ecb253…` -> `ef377fc2…`, byte-exact | `145e06b2…` -> `cf423ac5…`, byte-exact | `7a10db87…` -> `ce27ba40…`, byte-exact | `0cd6ee81…` -> `88472966…`, byte-exact |
 
 - `tools/verify_patch.py --all=patches` -> forward and reverse byte-exact for
-  the 2026.11.1, 2026.11.2, 2026.11.5, 2026.11.6, 2026.11.7, 2026.11.9 and
-  2026.11.10 bundle pairs (`ALL_VERSIONS_APPLY_REVERSE_PASS: True`).
-- `tools/adapt_patch.py` regenerates the exact patched bundle from each patch
-  and its pristine bundle (`--expect-sha` passes for all seven).
+  all 18 supported bundle pairs (`ALL_VERSIONS_APPLY_REVERSE_PASS: True`).
 - No CRLF, no `\ No newline` markers, no malformed hunks.
 - No legacy status-element symbols: `writeStatusContent`, `deleteStatusElement`,
   `statusElementEnabled`, `updateStatus` are absent from both patched bundles.

@@ -161,10 +161,6 @@ python3 tools/pin_release.py --check
   streaming is on, so core never posts its own per-tool progress message (with
   `renderMode=card` each of those became its own bubble); the final reply still uses the
   normal path.
-- v5.10: the supported set is 17 builds and `2026.12.10` is current.  Upstream 12.10 records the
-  snapshot prefix per assistant message (`snapshotPrefixLengths`) and merges only that prefix
-  into the final text; the reviewed change set is unchanged (41 + 7 hunks, rebased by hand
-  because the upstream edit lands inside hunk 16).
 - v5.12: the supported set is 18 builds and `2026.12.12` is current. Upstream 12.12 moves the
   progress `toolIcons` flag, the pre-dispatch/reply target selection, the group-policy helper name
   and the audio transcription context, and renames chunks; every edit is outside the patch hunks,
@@ -173,6 +169,10 @@ python3 tools/pin_release.py --check
   visible (`visibleReplySent === true` and `content === pageText`); a notice or late answer
   written to a reopened card counts as delivered even when the re-close fails; commentary and
   model-wait lines are HTML-escaped like notices.
+- v5.10: 17 builds were supported and `2026.12.10` was current. Upstream 12.10 records the
+  snapshot prefix per assistant message (`snapshotPrefixLengths`) and merges only that prefix
+  into the final text; the reviewed change set is unchanged (41 + 7 hunks, rebased by hand
+  because the upstream edit lands inside hunk 16).
 - v5.9: the card budget is measured on the **serialised** element (`cardContentJsonBytes`),
   not on the raw text, and leaves 4 KB for the status line, notice lane, divider, tool panel
   and note: 24 KB of JSON per card, 20 KB per answer page. An answer that only fits as raw

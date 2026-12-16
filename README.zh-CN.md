@@ -22,6 +22,7 @@
 - [支持的 build](#支持的-build)
 - [卡片长什么样](#卡片长什么样)
 - [行为要点](#行为要点)
+- [发布历史](#发布历史)
 - [各版本说明](#各版本说明)
 - [验证](#验证)
 - [安装器参考](#安装器参考)
@@ -175,34 +176,7 @@ agent 主动发起的出站文本（yield 确认、cron/announce 通知、`messa
   `--restart` 打补丁并重启网关 + 健康探针，`--version` 打印补丁版本，
   `tools/selftest_install.sh` 跑完整安装矩阵。
 
-### v5.5 —— 重新锚定到 2026.12.5
-
-`@openclaw/feishu@2026.12.5` 是同一套改动落在挪过位置的 bundle 上：上游重命名了带哈希的 chunk，把 `parentPeer` 三元表达式改成 `peerId` 变量，给 ingress 上下文加了 `parentId`，评论线程开始传 `senderReplyText`（12.4 的评论 bug 修复）。这些行都不在补丁锚点里，41 个 monitor hunk 全部唯一命中，7 个 channel hunk 与 12.4 逐字节相同。卡片、通知、工具面板与投递路径都没有变化。
-
-### v5.7 —— 重新锚定到 2026.12.6
-
-`@openclaw/feishu@2026.12.6` 重构了回复调度器：`delivery` 对象从返回值里提出来变成 `const delivery = { … }`（少一层缩进），流式启动退避表移进 channel chunk，`replyOptions` 在 `onModelSelected` 之前新增 `onPreparedAgentRunStart` / `onAgentRunTerminalOutcome`，调度参数新增 `sourceTarget`。41 个锚点里有 9 个需要一次性调整（移动的代码块、少一层缩进、两个新钩子），其余 32 个逐字节命中。改动集与 v5.5 完全一致：新增 1622 行、删除 82 行，无差异行。
-
-### v5.9 —— 失败路径不再谎报成功
-
-v5.9 是可靠性发布：16 个 build 的改动集完全相同，只动失败处理、安装器与发布门禁。
-
-- **写不进去的分页不再推进 offset。** `breakAnswerPage()` 直接停止分页，不再把这一页文本整段跳过。
-- **重开后关不掉的卡片不再算“已投递”。** `appendNotice()` 返回 `false`、`continueClosed()` 返回 `null`，
-  由调用方回退为独立消息或新卡片，不会留下一张永远“生成中”的卡。
-- **卡片入口统一串行。** `appendNotice` / `continueClosed` / `closeWithResult` / `deleteElementForced`
-  都走 `enqueueSessionOp()`，`closeWithResult` 在每次 await 之后重新校验 `this.state`。
-- **卡片容量按 JSON 预算。** `cardContentJsonBytes()` 量的是序列化后的元素（单卡 24 KB、单页 20 KB，
-  另留 4 KB 给状态行、通知 lane、分隔线、工具面板与脚注），不再按原始文本。
-- **限流一律不重试。** `429` / `99991400` / `99991403` 与 HTTP 429 在所有 build 上都不再重试
-  （2026.11.1 – 2026.11.9 之前会重试）。
-- **不再泄漏定时器。** `onCleanup` 释放工具心跳 interval 与 block-idle 宽限定时器；流式更新链补了 `.catch`。
-- **安装器。** 生成块改为 TAB 分隔 + 仓库相对路径（仓库路径含空格时以前所有模式都失效）、目录枚举不再被
-  glob 元字符污染、channel 预检前置到改动 monitor 之前、退出码契约 `0/1/2/3/4/5/6` 由
-  `tools/check_docs.py` 强制、锁回收改为原子操作、按纯净哈希保留备份、支持 `--` 传参、
-  `--restart` 健康探测失败返回非 0。
-- **发布门禁。** `tools/check_docs.py` 重算每个产物哈希；`RELEASE-PINS.json` 是 `tools/finalize.py`
-  永不写入的树外信任锚；`tools/verify_patch.py` 以 `patches/MANIFEST.json` 为准断言受支持集合。
+## 发布历史
 
 ### v5.12 —— 重新锚定到 2026.12.12
 
@@ -256,9 +230,45 @@ patched bundle 上，结果 = 已评审改动集 + 上游 delta（`diff patched_
 10/10 suites、0 failed（执行 445 条断言）；`tools/verify_patch.py` 正反向逐字节一致；
 `tools/check_docs.py` OK；`tools/selftest_install.sh` 全绿。
 
+### v5.9 —— 失败路径不再谎报成功
+
+v5.9 是可靠性发布：16 个 build 的改动集完全相同，只动失败处理、安装器与发布门禁。
+
+- **写不进去的分页不再推进 offset。** `breakAnswerPage()` 直接停止分页，不再把这一页文本整段跳过。
+- **重开后关不掉的卡片不再算“已投递”。** `appendNotice()` 返回 `false`、`continueClosed()` 返回 `null`，
+  由调用方回退为独立消息或新卡片，不会留下一张永远“生成中”的卡。
+- **卡片入口统一串行。** `appendNotice` / `continueClosed` / `closeWithResult` / `deleteElementForced`
+  都走 `enqueueSessionOp()`，`closeWithResult` 在每次 await 之后重新校验 `this.state`。
+- **卡片容量按 JSON 预算。** `cardContentJsonBytes()` 量的是序列化后的元素（单卡 24 KB、单页 20 KB，
+  另留 4 KB 给状态行、通知 lane、分隔线、工具面板与脚注），不再按原始文本。
+- **限流一律不重试。** `429` / `99991400` / `99991403` 与 HTTP 429 在所有 build 上都不再重试
+  （2026.11.1 – 2026.11.9 之前会重试）。
+- **不再泄漏定时器。** `onCleanup` 释放工具心跳 interval 与 block-idle 宽限定时器；流式更新链补了 `.catch`。
+- **安装器。** 生成块改为 TAB 分隔 + 仓库相对路径（仓库路径含空格时以前所有模式都失效）、目录枚举不再被
+  glob 元字符污染、channel 预检前置到改动 monitor 之前、退出码契约 `0/1/2/3/4/5/6` 由
+  `tools/check_docs.py` 强制、锁回收改为原子操作、按纯净哈希保留备份、支持 `--` 传参、
+  `--restart` 健康探测失败返回非 0。
+- **发布门禁。** `tools/check_docs.py` 重算每个产物哈希；`RELEASE-PINS.json` 是 `tools/finalize.py`
+  永不写入的树外信任锚；`tools/verify_patch.py` 以 `patches/MANIFEST.json` 为准断言受支持集合。
+
 ### v5.8 —— 重新锚定到 2026.12.7
 
 `@openclaw/feishu@2026.12.7` 把 `reply-delivery-result-*.mjs` 合并进 `chat-*.mjs`，重命名其余 chunk（`channel-C3mooexS`、`monitor-Dbx-niQv`），并新增发送/读取授权捕获（`captureFeishuSendAuthority`、`captureChannelReadAuthority`、`resolveDirectPeerId`）。monitor 只变 9 行 import 头、channel 变 64 行，全在锚点之外：41 个 monitor 与 7 个 channel hunk 零手工调整全部命中，改动集与 v5.7 逐字节相同（monitor 1622 + 82 行，channel 26 行）。
+
+### v5.7 —— 重新锚定到 2026.12.6
+
+`@openclaw/feishu@2026.12.6` 重构了回复调度器：`delivery` 对象从返回值里提出来变成 `const delivery = { … }`（少一层缩进），流式启动退避表移进 channel chunk，`replyOptions` 在 `onModelSelected` 之前新增 `onPreparedAgentRunStart` / `onAgentRunTerminalOutcome`，调度参数新增 `sourceTarget`。41 个锚点里有 9 个需要一次性调整（移动的代码块、少一层缩进、两个新钩子），其余 32 个逐字节命中。改动集与 v5.5 完全一致：新增 1622 行、删除 82 行，无差异行。
+
+### v5.6 —— 发布约定成文
+
+仅文档发布：`RELEASING.md` 写明“每次改动都要以带 tag 的 Release 发布”的常设规则，包括版本号
+方案、门禁清单、Release 说明必须包含的内容、tag 规则与部署纪律；`AGENTS.md` 指向它，两份
+README 列出它，`tools/finalize.py` / `tools/check_docs.py` 把它纳入根 `SHA256SUMS`。bundle 未变：
+纯净/patched 产物、补丁字节与 hunk 数都与 v5.5 一致，已在 v5.5 上的主机无需重装。
+
+### v5.5 —— 重新锚定到 2026.12.5
+
+`@openclaw/feishu@2026.12.5` 是同一套改动落在挪过位置的 bundle 上：上游重命名了带哈希的 chunk，把 `parentPeer` 三元表达式改成 `peerId` 变量，给 ingress 上下文加了 `parentId`，评论线程开始传 `senderReplyText`（12.4 的评论 bug 修复）。这些行都不在补丁锚点里，41 个 monitor hunk 全部唯一命中，7 个 channel hunk 与 12.4 逐字节相同。卡片、通知、工具面板与投递路径都没有变化。
 
 ## 各版本说明
 
@@ -345,7 +355,7 @@ tools/finalize.py              重新生成补丁、清单、安装器块与校�
 tools/verify_patch.py          正向/反向逐字节校验
 tools/adapt_patch.py           在新 build 上重新推导补丁的锚点适配器
 tools/check_docs.py            文档 / 安装器 / 校验和 / 历史一致性闸门
-tools/selftest_install.sh      完整安装矩阵（27 个用例，含 v5.9 契约）
+tools/selftest_install.sh      完整安装矩阵（29 个用例，含 v5.9 契约）
 tools/pin_release.py           RELEASE-PINS.json 维护（--check / --accept）
 tools/release_common.py        发布工具共用函数
 RELEASE-PINS.json              树外信任锚，finalize.py 绝不写入
