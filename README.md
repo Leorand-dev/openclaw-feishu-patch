@@ -7,7 +7,7 @@
 [![verify-patch](https://github.com/Leorand-dev/openclaw-feishu-patch/actions/workflows/verify.yml/badge.svg)](https://github.com/Leorand-dev/openclaw-feishu-patch/actions/workflows/verify.yml)
 &nbsp;·&nbsp; **English** · [简体中文](README.zh-CN.md)
 
-Current patch version: **v5.13** (target build 2026.12.13).
+Current patch version: **v5.14** (target build 2026.12.13).
 
 Developed by **微智实验室** using **MiniMax M4**.
 
@@ -201,6 +201,27 @@ consumed by the channel bundle, so it spans both patched files.
   prints the patch version, and `tools/selftest_install.sh` runs the whole install matrix.
 
 ## Release history
+
+### v5.14 — repository cleanup (no bundle change)
+
+No upstream or bundle change: every build keeps its v5.13 pristine, patched and patch
+SHA-256 values (19 builds, 41 + 7 hunks).
+
+- Removed the five obsolete `tests/probes/` audit scripts. They were not part of
+  `tests/suites.json` or CI, and the two sequence probes no longer run against the current
+  bundle; `tools/finalize.py` and `tools/check_docs.py` no longer add `tests/probes/` to the
+  root checksums.
+- The internal release tree now derives `2026.11.12` from `2026.11.10` and `2026.12.4`
+  from `2026.12.3` through `MIRRORED` instead of keeping duplicate pristine/patched
+  bundles; the emitted patch files are byte-identical.
+- `.gitignore` also ignores `channel.original.mjs` / `channel.patched.mjs`.
+- `tools/selftest_install.sh` is documented as an internal release-tree gate: it needs the
+  pristine bundle pairs that the public repository does not ship.
+
+Verified: `tools/check_docs.py` OK, `tools/verify_patch.py --all=patches` forward and
+reverse byte-exact, `tools/pin_release.py --check` OK, `tools/selftest_install.sh` 30/30,
+`tests/run-all.mjs` 10/10 suites (448 assertions executed) on the 2026.12.13 bundle, and
+`sha256sum -c` on both checksum files.
 
 ### v5.13 — re-anchored to 2026.12.13
 
@@ -434,19 +455,21 @@ patches/MANIFEST.json          supported builds, hashes, hunk counts, patch_vers
 patches/HISTORY.json           previously deployed patched builds → in-place upgrade
 patches/UPGRADES.json          patch-to-patch upgrade deltas
 patches/SHA256SUMS             checksums for the patch files
-tests/                         10 suites, 445 static assertions + runtime probes
+tests/                         10 suites, 445 static assertions (tests/suites.json)
 tools/finalize.py              regenerates patches, manifest, installer blocks and sums
 tools/verify_patch.py          forward/reverse byte-exact verification
 tools/adapt_patch.py           anchor adapter for re-deriving a patch on a new build
 tools/check_docs.py            docs / installer / sums / history consistency gate
-tools/selftest_install.sh      full install matrix (30 cases, including the v5.9 contract)
+tools/selftest_install.sh      internal release-tree install matrix (30 cases; needs pristine bundles)
 tools/pin_release.py           RELEASE-PINS.json maintenance (--check / --accept)
 tools/release_common.py        shared release helpers
 RELEASE-PINS.json              out-of-tree trust anchor that finalize.py never writes
 ```
 
-The internal release tree additionally keeps the reviewed `original.mjs` / `patched.mjs` pairs
-so a patch can be regenerated and byte-verified; the public repository does not ship them.
+The internal release tree additionally keeps the reviewed `original.mjs` / `patched.mjs`
+pairs, the channel bundles and `tools/selftest_install.sh` (the 30-case install matrix)
+so a patch can be regenerated, byte-verified and installed in a temp sandbox; the
+public repository ships none of them.
 
 ## Guardrails and limits
 

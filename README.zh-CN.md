@@ -7,7 +7,7 @@
 [![verify-patch](https://github.com/Leorand-dev/openclaw-feishu-patch/actions/workflows/verify.yml/badge.svg)](https://github.com/Leorand-dev/openclaw-feishu-patch/actions/workflows/verify.yml)
 &nbsp;·&nbsp; [English](README.md) · **简体中文**
 
-当前补丁版本：**v5.13**（目标 build 2026.12.13）。
+当前补丁版本：**v5.14**（目标 build 2026.12.13）。
 
 由 **微智实验室** 使用 **MiniMax M4** 开发。
 
@@ -177,6 +177,24 @@ agent 主动发起的出站文本（yield 确认、cron/announce 通知、`messa
   `tools/selftest_install.sh` 跑完整安装矩阵。
 
 ## 发布历史
+
+### v5.14 —— 仓库清理，补丁字节不变
+
+无上游或补丁 bundle 变化：全部 19 个 build 的纯净、打完与 patch SHA-256 都与 v5.13 相同
+（41 + 7 hunks）。
+
+- 删除 `tests/probes/` 下 5 个已过期的审计探针。它们不在 `tests/suites.json` 中，套件和 CI
+  都不执行，其中两个 sequence 探针已无法在当前 bundle 上运行；`tools/finalize.py` 与
+  `tools/check_docs.py` 不再把 `tests/probes/` 计入根校验和。
+- 内部发布树改为通过 `MIRRORED` 让 `2026.11.12` 复用 `2026.11.10`、`2026.12.4` 复用
+  `2026.12.3`，不再保留重复的纯净/打完 bundle；发布的 patch 文件仍逐字节相同。
+- `.gitignore` 补充忽略 `channel.original.mjs` / `channel.patched.mjs`。
+- `tools/selftest_install.sh` 在文档中明确为内部发布树门禁：它依赖公开仓库不发布的纯净
+  bundle 对。
+
+已验证：`tools/check_docs.py` OK，`tools/verify_patch.py --all=patches` 正反向逐字节一致，
+`tools/pin_release.py --check` OK，`tools/selftest_install.sh` 30/30，2026.12.13 bundle 上
+`tests/run-all.mjs` 10/10 套件（执行 448 条断言），两份校验和 `sha256sum -c` 通过。
 
 ### v5.13 —— 重新锚定到 2026.12.13
 
@@ -368,19 +386,20 @@ patches/MANIFEST.json          受支持 build、哈希、hunk 数、patch_versi
 patches/HISTORY.json           历史已部署的 patched build → 就地升级
 patches/UPGRADES.json          patch 之间的升级增量
 patches/SHA256SUMS             补丁文件校验和
-tests/                         10 个套件，445 条静态断言 + 运行时探针
+tests/                         10 个套件，445 条静态断言
 tools/finalize.py              重新生成补丁、清单、安装器块与校验和
 tools/verify_patch.py          正向/反向逐字节校验
 tools/adapt_patch.py           在新 build 上重新推导补丁的锚点适配器
 tools/check_docs.py            文档 / 安装器 / 校验和 / 历史一致性闸门
-tools/selftest_install.sh      完整安装矩阵（30 个用例，含 v5.9 契约）
+tools/selftest_install.sh      内部发布树安装矩阵（30 个用例，需纯净 bundle）
 tools/pin_release.py           RELEASE-PINS.json 维护（--check / --accept）
 tools/release_common.py        发布工具共用函数
 RELEASE-PINS.json              树外信任锚，finalize.py 绝不写入
 ```
 
-内部发布树还会保留评审过的 `original.mjs` / `patched.mjs` 成对文件，用于重新生成补丁并做
-逐字节校验；公开仓库不发布它们。
+内部发布树还会保留评审过的 `original.mjs` / `patched.mjs`、channel 成对文件以及
+`tools/selftest_install.sh`（30 个用例的安装矩阵），用于重新生成补丁、逐字节校验与临时
+沙箱安装自检；公开仓库都不发布。
 
 ## 边界与限制
 

@@ -559,9 +559,6 @@ def main():
         path.relative_to(ROOT).as_posix() for path in sorted((ROOT / "tests").glob("*.mjs")))
     expected_root.extend(
         path.relative_to(ROOT).as_posix() for path in sorted((ROOT / "tests").glob("*.json")))
-    expected_root.extend(
-        path.relative_to(ROOT).as_posix()
-        for path in sorted((ROOT / "tests" / "probes").glob("*.mjs")))
     for rel in expected_root:
         count = listed_root.count(rel)
         if count == 0:

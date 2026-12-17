@@ -4,7 +4,7 @@ This repository installs a build-pinned patch for the OpenClaw Feishu channel
 plugin. Use these steps when a user asks you to install, verify or roll back the
 patch.
 
-Current patch version: **v5.13** (target build 2026.12.13).
+Current patch version: **v5.14** (target build 2026.12.13).
 
 ## Preconditions
 
@@ -73,7 +73,8 @@ sha256: 440dbfa3b88a6ea753263bd561bc0b827a8745b9f7474f99b851439578c38a44   # 202
 `./install.sh --rollback "$TARGET"` restores the newest pristine backup (monitor and
 channel) and leaves the target untouched when no pristine backup exists;
 `./install.sh --restart "$TARGET"` applies the patch and restarts the gateway with a health
-probe (Linux) or prints the `launchctl` command (macOS). `tools/selftest_install.sh` runs the
+probe (Linux) or prints the `launchctl` command (macOS). `tools/selftest_install.sh` (internal
+release tree; it needs the pristine bundles the public repository does not ship) runs the
 whole install matrix locally.
 Restart the OpenClaw gateway using the host's normal supervisor (for example
 `systemctl --user restart openclaw-gateway.service`). Unknown builds are
@@ -163,6 +164,12 @@ python3 tools/pin_release.py --check
   streaming is on, so core never posts its own per-tool progress message (with
   `renderMode=card` each of those became its own bubble); the final reply still uses the
   normal path.
+- v5.14: docs/tooling-only release, no bundle change. All 19 builds keep their v5.13
+  pristine/patched/patch hashes (41 + 7 hunks). The obsolete `tests/probes/` scripts are
+  removed and the root checksums no longer cover them; the internal release tree mirrors
+  `2026.11.12` from `2026.11.10` and `2026.12.4` from `2026.12.3` instead of keeping
+  duplicate bundles. `tools/selftest_install.sh` is an internal-tree gate (it needs the
+  pristine bundles the public repository does not ship).
 - v5.13: the supported set is 19 builds and `2026.12.13` is current. 2026.12.13 is a build-only
   re-chunk of 2026.12.12: the import headers are regenerated, chunk filenames change and six
   dynamic import paths are updated; no runtime code changed and the change set is unchanged

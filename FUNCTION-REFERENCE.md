@@ -1,11 +1,11 @@
-# OpenClaw 飞书补丁 · 功能备查（v5.13）
+# OpenClaw 飞书补丁 · 功能备查（v5.14）
 
 > 面向运维/排障的速查文档。权威数据以 `patches/MANIFEST.json`、`patches/SHA256SUMS`、`SHA256SUMS` 为准；本文记录**当前行为**与**常用操作**。
-> 最近更新：v5.13 支持 **19 个 build**、当前 2026.12.13；上游 12.13 是对 12.12 的纯构建重打包
-> （import 头重排、chunk 文件名重命名、6 处动态 import 更新），无运行时改动；补丁重新锚定后
-> 改动集不变（41 + 7 hunks）。发布流程见 `RELEASING.md`。
+> 最近更新：v5.14 为仓库/文档清理，补丁字节与 v5.13 相同、不需重新部署；仍支持 **19 个 build**、
+> 当前 2026.12.13（上游 12.13 是纯构建重打包，无运行时改动；改动集 41 + 7 hunks）。删除了
+> 过期的 `tests/probes/`，内部发布树通过镜像复用 11.12/12.4 的重复 bundle。发布流程见 `RELEASING.md`。
 >
-> Current patch version: **v5.13** (target build 2026.12.13).
+> Current patch version: **v5.14** (target build 2026.12.13).
 
 ---
 
@@ -40,11 +40,11 @@
   - **11.8 未收录**
 - 安装器按目标文件 **SHA-256** 选行，**不看版本号字符串**；未知哈希直接拒绝（不会“尽力打补丁”）。
   同一个 bundle 被别的版本号包装时，仍然按哈希命中正确的行（版本字符串不参与选行）。
-- 每个版本目录 `patches/<ver>/`：
+- 内部发布树的原始 bundle 目录 `patches/<ver>/`（镜像版本 11.3 / 11.12 / 12.4 不重复存 bundle）：
   - monitor：`original.mjs`（纯净）、`patched.mjs`（打完后）、`feishu-tool-aggregation.patch`
-  - channel（11.13 / 12.1 / 12.3 / 12.4 / 12.5 / 12.6 / 12.7 / 12.10 / 12.12 / 12.13）：`channel.original.mjs`、
+  - channel（11.13 / 12.1 / 12.3 / 12.5 / 12.6 / 12.7 / 12.10 / 12.12 / 12.13；12.4 镜像自 12.3）：`channel.original.mjs`、
     `channel.patched.mjs`、`channel.patch`
-- 全部 19 个 build 的哈希（v5.13，`2026.12.13` 为当前 build；完整哈希见 `patches/MANIFEST.json`、`SHA256SUMS`）：
+- 全部 19 个 build 的哈希（v5.14，`2026.12.13` 为当前 build；完整哈希见 `patches/MANIFEST.json`、`SHA256SUMS`）：
 
 | 版本 | monitor pristine → patched | monitor patch | channel pristine → patched | channel patch |
 |---|---|---|---|---|
@@ -217,7 +217,7 @@ v5.9 起预算按**序列化后的 JSON 字节**（`cardContentJsonBytes`）计�
 python tools/verify_patch.py --all=patches    # 正向/反向逐版本字节级校验
 python tools/check_docs.py                    # 文档/清单/sums/退出码一致性
 python tools/pin_release.py --check           # 树外信任锚 RELEASE-PINS.json
-bash   tools/selftest_install.sh              # 安装矩阵（30 个用例）
+bash   tools/selftest_install.sh              # 安装矩阵（30 个用例，内部发布树）
 node   tests/run-all.mjs ../patches/<ver>/patched.mjs
 sha256sum -c SHA256SUMS && (cd patches && sha256sum -c SHA256SUMS)
 ```
@@ -241,11 +241,10 @@ sha256sum -c SHA256SUMS && (cd patches && sha256sum -c SHA256SUMS)
 - 执行情况：2026.11.13 及之后（含 12.1 / 12.3 / 12.4 / 12.5 / 12.6 / 12.7 / 12.10 / 12.12 / **12.13**）→ `10/10`，
   执行 **448** 条；11.10 / 11.12 → `7/10`（293 条，三个套件跳过）；
   11.1 – 11.9 → `6/10`（191 条，四个套件跳过）。
-- `tools/selftest_install.sh` 跑 30 个用例：19 个 build 的 pristine→patch→幂等→rollback，
+- `tools/selftest_install.sh`（内部发布树；需要公开仓库不携带的纯净 bundle 对）跑 30 个用例：19 个 build 的 pristine→patch→幂等→rollback，
   外加仓库路径含空格、glob 目录、`--` 目标、多余参数、channel 预检、锁冲突、目标漂移、
   `--restart` 失败、无纯净备份等负向用例。
 - 契约套件用**严格 fake**：拒绝更新不存在的元素、拒绝卡片关闭后写入、强制每卡 10 req/s。
-- 审计探针在 `tests/probes/`（5 个，含并发竞态、序列复用）。
 
 ---
 

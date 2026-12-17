@@ -398,7 +398,7 @@ failure marks the session `expired`, every later write returns `false` before
 touching the network, and close deletes the frozen card and reports no visible
 reply.
 
-Current patch version: **v5.13** (target build 2026.12.13).
+Current patch version: **v5.14** (target build 2026.12.13).
 
 ## Test results
 
@@ -1024,7 +1024,7 @@ Scope: the 2026.11.13 and 2026.12.1 bundles — monitor `fc492c8c…` -> `5ce6e1
   health probe on Linux, a `launchctl` hint on macOS). `tools/selftest_install.sh` runs the
   whole install matrix (pristine → patch → idempotent → rollback, plus two refusal cases).
 - Tests: `tests/suites.json` is the single suite list for `run-all.mjs`, `tools/check_docs.py`
-  and these docs; the audit probes moved to `tests/probes/`; and a strict-CardKit contract
+  and these docs; the audit probes moved to `tests/probes/` (removed in v5.14); and a strict-CardKit contract
   suite rejects updates to missing elements, writes while the card is closed and more than ten
   requests per second per card.
 - The root `SHA256SUMS` no longer covers `.github/workflows/verify.yml` (a workflow-only commit
@@ -1045,6 +1045,31 @@ and reverse byte-exact, monitor and channel); `node tests/run-all.mjs` -> `9/9 s
 2026.11.1 (skipped suites are reported, never counted as passes);
 `python tools/check_docs.py` -> release checks OK; `sha256sum -c` on both `SHA256SUMS` files;
 `bash tools/selftest_install.sh` -> every supported version passes.
+
+## v5.14 — repository cleanup (no bundle change)
+
+No upstream or bundle change: every build keeps the v5.13 pristine/patched/patch SHA-256
+values (19 builds, 41 + 7 hunks). `2026.12.13` remains current and its monitor
+`f4f93356…` -> `440dbfa3…` (`bd8ddff2…`) and channel `4071b200…` -> `1ab6e5dc…`
+(`d23e2f43…`) are unchanged.
+
+- Removed the five obsolete `tests/probes/` audit scripts (not in `tests/suites.json`;
+  `_probe_sequence` / `_probe_sequence_reuse` no longer execute against the current
+  bundle). `tools/finalize.py` and `tools/check_docs.py` no longer include probes in the
+  root `SHA256SUMS`.
+- The internal release tree mirrors `2026.11.12` on `2026.11.10` and `2026.12.4` on
+  `2026.12.3` through `MIRRORED`; the six duplicate pristine/patched bundle files are gone
+  and every emitted patch file stays byte-identical.
+- `.gitignore` ignores `channel.original.mjs` / `channel.patched.mjs`; docs mark
+  `tools/selftest_install.sh` as an internal release-tree gate requiring the pristine
+  bundles.
+
+Verified: `tools/check_docs.py` OK, `tools/verify_patch.py --all=patches` forward and
+reverse byte-exact (`ALL_VERSIONS_APPLY_REVERSE_PASS: True`), `tools/pin_release.py --check`
+OK, `tools/selftest_install.sh` 30/30, `tests/run-all.mjs` 10/10 suites on the 2026.12.13
+bundle (448 assertions executed), `node --check` on both patched bundles, `sha256sum -c`
+on both checksum files (60 root entries + 80 patch entries after dropping 5 probe
+entries). No fleet re-deploy is needed because the bundles are unchanged.
 
 ## v5.13 — re-anchor to 2026.12.13
 

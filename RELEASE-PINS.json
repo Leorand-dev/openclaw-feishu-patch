@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "patch_version": "5.13",
+  "patch_version": "5.14",
   "builds": {
     "2026.11.1": {
       "original_sha256": "6dbfa74bcad154b68d206f7d54883b8679a3b308332954a29f2d0f91af7bddb7",

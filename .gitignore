@@ -6,6 +6,8 @@ backup/
 node_modules/
 patches/*/original.mjs
 patches/*/patched.mjs
+patches/*/channel.original.mjs
+patches/*/channel.patched.mjs
 __pycache__/
 *.pyc
 *.log

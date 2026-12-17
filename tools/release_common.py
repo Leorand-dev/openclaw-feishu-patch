@@ -32,9 +32,14 @@ MONITOR_PATCH_NAME = "feishu-tool-aggregation.patch"
 CHANNEL_PATCH_NAME = "channel.patch"
 
 # version -> version whose reviewed bundle/patch bytes it reuses.
-# 2026.11.3 ships a byte-identical monitor.account bundle to 2026.11.2.
+# 2026.11.3 ships a byte-identical monitor.account bundle to 2026.11.2;
+# 2026.11.12 matches 2026.11.10 and 2026.12.4 matches 2026.12.3 (monitor and
+# channel pairs). The mirrored patch artifacts are still emitted under the
+# target's own version directory.
 MIRRORED = {
     "2026.11.3": "2026.11.2",
+    "2026.11.12": "2026.11.10",
+    "2026.12.4": "2026.12.3",
 }
 
 # The build tables in README.md / AGENTS.md / VERIFICATION.md group builds that

@@ -319,9 +319,11 @@ def main():
             sum_lines.append("%s  %s/patched.mjs" % (entry["patched_sha256"], version))
         channel = entry.get("channel")
         if channel:
-            sum_lines.append("%s  %s/channel.original.mjs" % (channel["original_sha256"], version))
+            if builds[version]["has_bundle_files"]:
+                sum_lines.append("%s  %s/channel.original.mjs" % (channel["original_sha256"], version))
             sum_lines.append("%s  %s/%s" % (channel["patch_sha256"], version, rc.CHANNEL_PATCH_NAME))
-            sum_lines.append("%s  %s/channel.patched.mjs" % (channel["patched_sha256"], version))
+            if builds[version]["has_bundle_files"]:
+                sum_lines.append("%s  %s/channel.patched.mjs" % (channel["patched_sha256"], version))
     for upgrade in upgrades:
         sum_lines.append("%s  %s" % (upgrade["patch_sha256"], upgrade["patch"]))
     sum_lines.append("%s  HISTORY.json" % rc.sha256_bytes(content_of(rc.HISTORY_PATH)))
@@ -378,9 +380,6 @@ def main():
         root_entries.append((test.relative_to(ROOT).as_posix(), test))
     for test in sorted((ROOT / "tests").glob("*.json")):
         root_entries.append((test.relative_to(ROOT).as_posix(), test))
-    for test in sorted((ROOT / "tests" / "probes").glob("*.mjs")):
-        root_entries.append((test.relative_to(ROOT).as_posix(), test))
-
     seen = set()
     unique_entries = []
     for rel, path in sorted(root_entries, key=lambda item: item[0]):
