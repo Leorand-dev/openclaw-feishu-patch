@@ -9,7 +9,7 @@ bumped patch version, a `v<version>` tag, a GitHub Release, a green CI run, and
 
 - `patches/MANIFEST.json` -> `patch_version` is `major.minor` and is the release
   identity. It is independent of the supported upstream builds (`2026.11.1` …
-  `2026.12.12`).
+  `2026.12.13`).
 - Bump `minor` for every release (`5.5` -> `5.6` -> `5.7`). Bump `major` only when
   a previously supported build is dropped or the install path changes
   incompatibly.
@@ -37,7 +37,7 @@ bumped patch version, a `v<version>` tag, a GitHub Release, a green CI run, and
 5. **Gates** (all green before publishing):
    - `python tools/check_docs.py` -> `release checks OK`
    - `python tools/verify_patch.py --all=patches` -> `ALL_VERSIONS_APPLY_REVERSE_PASS: True`
-   - `bash tools/selftest_install.sh` -> `SELFTEST ok=29 failed=0`
+   - `bash tools/selftest_install.sh` -> `SELFTEST ok=30 failed=0`
    - `node tests/run-all.mjs "$PWD/patches/<current>/patched.mjs"` -> `10/10 suites passed`
    - `bash -n install.sh` and `bash install.sh --version` shows the new version
 6. **Publish.** Run the release pipeline (kept outside this repository): it builds the
