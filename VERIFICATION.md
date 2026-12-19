@@ -1,6 +1,7 @@
-# Verification — openclaw-feishu-patch 2026.11.1 / 2026.11.2 / 2026.11.3 / 2026.11.5 / 2026.11.6 / 2026.11.7 / 2026.11.9 / 2026.11.10 / 2026.11.12 / 2026.11.13 / 2026.12.1 / 2026.12.3 / 2026.12.4 / 2026.12.5 / 2026.12.6 / 2026.12.7 / 2026.12.10 / 2026.12.12 / 2026.12.13
+# Verification — openclaw-feishu-patch 2026.11.1 / 2026.11.2 / 2026.11.3 / 2026.11.5 / 2026.11.6 / 2026.11.7 / 2026.11.9 / 2026.11.10 / 2026.11.12 / 2026.11.13 / 2026.12.1 / 2026.12.3 / 2026.12.4 / 2026.12.5 / 2026.12.6 / 2026.12.7 / 2026.12.10 / 2026.12.12 / 2026.12.13 / 2026.12.15
 
-Current supported builds: **`@openclaw/feishu@2026.12.13`** (current),
+Current supported builds: **`@openclaw/feishu@2026.12.15`** (current),
+**`@openclaw/feishu@2026.12.13`**,
 **`@openclaw/feishu@2026.12.12`**,
 **`@openclaw/feishu@2026.12.10`**,
 **`@openclaw/feishu@2026.12.7`**,
@@ -19,6 +20,13 @@ Current supported builds: **`@openclaw/feishu@2026.12.13`** (current),
 (`fc492c8c…`, same 246,305 bytes) whose only differences are dependency chunk
 filenames in the import header, outside every hunk; its own 41-hunk patch
 re-anchors cleanly and lands on `c5a2def4…`.
+
+2026.12.15 is a runtime-changing upstream build: the monitor bundle rewrites streaming
+close, delivery finalization/fallback, media replies and reply progress callbacks, strips
+JSDoc comments and renames chunks/imports; the channel bundle only renames chunks/imports
+and strips comments. The reviewed v5.14 change set was rebased by hand onto it (28 monitor
+hunks re-anchored byte-exactly, 13 merged) and the regenerated monitor patch has 42 hunks
+while the channel patch keeps 7; see `## v5.15 — manually rebased onto 2026.12.15`.
 
 2026.11.3 is a mirrored build: its `monitor.account-*.mjs` is byte-identical
 to the 2026.11.2 pristine bundle, so the release adds it without new patch
@@ -117,20 +125,26 @@ before installing.
 | patched channel bundle, 2026.12.13 | `1ab6e5dc5252a85e5c288d41a99607e404c1cf755c1dcaaf56d97d98879f21fb` |
 | pristine bundle, 2026.12.13 | `f4f9335649f30377d6a6f45ace85b9703683c0ff6009e197ec8441a8a4797000` |
 | patched bundle, 2026.12.13 | `440dbfa3b88a6ea753263bd561bc0b827a8745b9f7474f99b851439578c38a44` |
+| `patches/2026.12.15/feishu-tool-aggregation.patch` | `562d81445319f88e8acc1c999516597474a058e690e882d868a3cfe1a7bc51c3` |
+| `patches/2026.12.15/channel.patch` | `d903e9f2dbb13449be2fc6ccd458992ceee7411e24c7ea17b344fff136cff6fd` |
+| pristine channel bundle, 2026.12.15 | `71f1bc79679de8c733ac85c887b31f9ffec532b8874b848bd9203ed1bc5f1ff5` |
+| patched channel bundle, 2026.12.15 | `637ba52f3e4ad06095870ba5313b8f71566ee0d6fb4ac0f0ce5b7ea0e6ab85a2` |
+| pristine bundle, 2026.12.15 | `b083e4b21c5a44e29e71d26a47dd11569162e8487def73b27259a43b1a990a05` |
+| patched bundle, 2026.12.15 | `29256a68779e25d48824ce4456c515c355abbcc3e06dbdc65bc1929102cd0dbe` |
 
 The bundle files are not redistributed in the public release; hashes are
 reference values for the exact supported builds.
 
 ## Patch shape
 
-| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 | 2026.12.3 / 2026.12.4 | 2026.12.5 | 2026.12.6 | 2026.12.7 | 2026.12.10 | 2026.12.12 | 2026.12.13 |
+| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 | 2026.12.3 / 2026.12.4 | 2026.12.5 | 2026.12.6 | 2026.12.7 | 2026.12.10 | 2026.12.12 | 2026.12.13 | 2026.12.15 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 41 | 41 | 41 | 41 | 41 | 41 | 41 | 41 | 41 |
-| forward apply | `6dbfa74b…` -> `258a4c48…`, 32/32 anchors unique | `44f6d50f…` -> `3f881e87…`, 32/32 anchors unique | `8d5cfbd6…` -> `cb9c1eed…`, 31/31 anchors unique | `36a2c58e…` -> `8e7f5f5f…`, 31/31 anchors unique | `1bee687d…` -> `c5175b2c…`, 32/32 anchors unique | `359a1e8e…` -> `07b165dd…`, 32/32 anchors unique | `b2920958…` -> `a2bc2cb0…`, 35/35 anchors unique | `b2920958…` -> `a2bc2cb0…`, 35/35 anchors unique | `fc492c8c…` -> `c5a2def4…`, 41/41 anchors unique | `edf7751f…` -> `9ff89040…`, 41/41 anchors unique | `40bb788e…` -> `a25c26d7…`, 41/41 anchors unique | `f7b7a4e0…` -> `88b2d714…`, 41/41 anchors unique | `ef377fc2…` -> `d4ecb253…`, 41/41 anchors unique | `cf423ac5…` -> `145e06b2…`, 41/41 anchors unique | `ce27ba40…` -> `7a10db87…`, 41/41 anchors unique | `88472966…` -> `0cd6ee81…`, 41/41 anchors unique | `f4f93356…` -> `440dbfa3…`, 41/41 anchors unique |
-| reverse apply | `258a4c48…` -> `6dbfa74b…`, byte-exact | `3f881e87…` -> `44f6d50f…`, byte-exact | `cb9c1eed…` -> `8d5cfbd6…`, byte-exact | `8e7f5f5f…` -> `36a2c58e…`, byte-exact | `c5175b2c…` -> `1bee687d…`, byte-exact | `07b165dd…` -> `359a1e8e…`, byte-exact | `a2bc2cb0…` -> `b2920958…`, byte-exact | `a2bc2cb0…` -> `b2920958…`, byte-exact | `c5a2def4…` -> `fc492c8c…`, byte-exact | `9ff89040…` -> `edf7751f…`, byte-exact | `a25c26d7…` -> `40bb788e…`, byte-exact | `88b2d714…` -> `f7b7a4e0…`, byte-exact | `d4ecb253…` -> `ef377fc2…`, byte-exact | `145e06b2…` -> `cf423ac5…`, byte-exact | `7a10db87…` -> `ce27ba40…`, byte-exact | `0cd6ee81…` -> `88472966…`, byte-exact | `440dbfa3…` -> `f4f93356…`, byte-exact |
+| hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 41 | 41 | 41 | 41 | 41 | 41 | 41 | 41 | 41 | 42 |
+| forward apply | `6dbfa74b…` -> `258a4c48…`, 32/32 anchors unique | `44f6d50f…` -> `3f881e87…`, 32/32 anchors unique | `8d5cfbd6…` -> `cb9c1eed…`, 31/31 anchors unique | `36a2c58e…` -> `8e7f5f5f…`, 31/31 anchors unique | `1bee687d…` -> `c5175b2c…`, 32/32 anchors unique | `359a1e8e…` -> `07b165dd…`, 32/32 anchors unique | `b2920958…` -> `a2bc2cb0…`, 35/35 anchors unique | `b2920958…` -> `a2bc2cb0…`, 35/35 anchors unique | `fc492c8c…` -> `c5a2def4…`, 41/41 anchors unique | `edf7751f…` -> `9ff89040…`, 41/41 anchors unique | `40bb788e…` -> `a25c26d7…`, 41/41 anchors unique | `f7b7a4e0…` -> `88b2d714…`, 41/41 anchors unique | `ef377fc2…` -> `d4ecb253…`, 41/41 anchors unique | `cf423ac5…` -> `145e06b2…`, 41/41 anchors unique | `ce27ba40…` -> `7a10db87…`, 41/41 anchors unique | `88472966…` -> `0cd6ee81…`, 41/41 anchors unique | `f4f93356…` -> `440dbfa3…`, 41/41 anchors unique | `b083e4b2…` -> `29256a68…`, 42/42 anchors unique |
+| reverse apply | `258a4c48…` -> `6dbfa74b…`, byte-exact | `3f881e87…` -> `44f6d50f…`, byte-exact | `cb9c1eed…` -> `8d5cfbd6…`, byte-exact | `8e7f5f5f…` -> `36a2c58e…`, byte-exact | `c5175b2c…` -> `1bee687d…`, byte-exact | `07b165dd…` -> `359a1e8e…`, byte-exact | `a2bc2cb0…` -> `b2920958…`, byte-exact | `a2bc2cb0…` -> `b2920958…`, byte-exact | `c5a2def4…` -> `fc492c8c…`, byte-exact | `9ff89040…` -> `edf7751f…`, byte-exact | `a25c26d7…` -> `40bb788e…`, byte-exact | `88b2d714…` -> `f7b7a4e0…`, byte-exact | `d4ecb253…` -> `ef377fc2…`, byte-exact | `145e06b2…` -> `cf423ac5…`, byte-exact | `7a10db87…` -> `ce27ba40…`, byte-exact | `0cd6ee81…` -> `88472966…`, byte-exact | `440dbfa3…` -> `f4f93356…`, byte-exact | `29256a68…` -> `b083e4b2…`, byte-exact |
 
 - `tools/verify_patch.py --all=patches` -> forward and reverse byte-exact for
-  all 19 supported bundle pairs (`ALL_VERSIONS_APPLY_REVERSE_PASS: True`).
+  all 20 supported bundle pairs (`ALL_VERSIONS_APPLY_REVERSE_PASS: True`).
 - No CRLF, no `\ No newline` markers, no malformed hunks.
 - No legacy status-element symbols: `writeStatusContent`, `deleteStatusElement`,
   `statusElementEnabled`, `updateStatus` are absent from both patched bundles.
@@ -398,13 +412,13 @@ failure marks the session `expired`, every later write returns `false` before
 touching the network, and close deletes the frozen card and reports no visible
 reply.
 
-Current patch version: **v5.14** (target build 2026.12.13).
+Current patch version: **v5.15** (target build 2026.12.15).
 
 ## Test results
 
 `tests/run-all.mjs` -> **10/10 suites, 0 failed, 445 assertions** (static count; every build
 from 2026.11.13 up — including 2026.12.1, 2026.12.3/12.4, 2026.12.5, 2026.12.6, 2026.12.7,
-2026.12.10, 2026.12.12 and 2026.12.13 — executes 448, 2026.11.10 / 2026.11.12 execute 293 with the outbound-card,
+2026.12.10, 2026.12.12, 2026.12.13 and 2026.12.15 — executes 448, 2026.11.10 / 2026.11.12 execute 293 with the outbound-card,
 notice-lane and CardKit-contract suites skipped, and the older patched bundles (2026.11.1,
 2026.11.2, 2026.11.5, 2026.11.6, 2026.11.7, 2026.11.9) execute 191 with four suites skipped;
 the 2026.11.3 build carries the same bytes as 11.2, so the 11.2 result covers it):
@@ -1045,6 +1059,32 @@ and reverse byte-exact, monitor and channel); `node tests/run-all.mjs` -> `9/9 s
 2026.11.1 (skipped suites are reported, never counted as passes);
 `python tools/check_docs.py` -> release checks OK; `sha256sum -c` on both `SHA256SUMS` files;
 `bash tools/selftest_install.sh` -> every supported version passes.
+
+## v5.15 — manually rebased onto 2026.12.15
+
+`@openclaw/feishu@2026.12.15` changes runtime code and is not a build-only re-chunk. The
+monitor bundle strips JSDoc comments, regenerates imports and chunk filenames, merges
+`sendChunkedTextReply` into `sendTextReply(text, infoKind, options)`, rewrites
+`sendMediaReplies`, adds `unpackDeliveryError` / `finalizeStreamingDelivery` fallback
+recovery and `SUPPRESSED_FINAL_REASONS`, and restructures streaming close, deferred
+finalization and reply progress callbacks. The channel bundle renames chunks/imports and
+strips comments; its 7 patch hunks re-anchor unchanged.
+
+The reviewed v5.14 change set was rebased by hand onto the new structure. Of 41 monitor
+hunks, 28 re-anchored byte-exactly and 13 were merged around the refactored close,
+delivery, reasoning/commentary routing and reply-callback paths. After regenerating from
+the reviewed pairs, the monitor patch has **42 hunks** (one merged edit region is split by
+the upstream refactor in the clean diff) and the channel patch has **7 hunks**.
+`2026.12.15` is current and the supported set is **20 builds**.
+
+Hashes (2026.12.15): monitor pristine `b083e4b2…` -> patched `29256a68…`, patch
+`562d8144…`; channel pristine `71f1bc79…` -> patched `637ba52f…`, patch `d903e9f2…`.
+
+Verified: `tools/check_docs.py` OK (20 builds, 42/7 hunks, 445 static assertions),
+`tools/verify_patch.py --all=patches` -> `ALL_VERSIONS_APPLY_REVERSE_PASS: True`,
+`tools/pin_release.py --check` OK, `tools/selftest_install.sh` 31/31,
+`tests/run-all.mjs` 10/10 suites on the 2026.12.15 bundle (448 assertions executed),
+`node --check` on both patched bundles, `sha256sum -c` on both checksum files.
 
 ## v5.14 — repository cleanup (no bundle change)
 
