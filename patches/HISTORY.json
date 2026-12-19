@@ -349,7 +349,7 @@
     {
       "version": "2026.12.15",
       "sha256": "29256a68779e25d48824ce4456c515c355abbcc3e06dbdc65bc1929102cd0dbe",
-      "deployed": false
+      "deployed": true
     }
   ],
   "channel": [
@@ -431,7 +431,7 @@
     {
       "version": "2026.12.15",
       "sha256": "637ba52f3e4ad06095870ba5313b8f71566ee0d6fb4ac0f0ce5b7ea0e6ab85a2",
-      "deployed": false
+      "deployed": true
     }
   ]
 }
