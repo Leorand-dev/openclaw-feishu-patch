@@ -343,11 +343,6 @@
     },
     {
       "version": "2026.12.15",
-      "sha256": "4fca17f73349ee3be51462aaee7a8e7efa34898ca56ef9115cee2e359b371a5b",
-      "deployed": false
-    },
-    {
-      "version": "2026.12.15",
       "sha256": "29256a68779e25d48824ce4456c515c355abbcc3e06dbdc65bc1929102cd0dbe",
       "deployed": true
     }
