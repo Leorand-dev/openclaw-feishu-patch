@@ -1,6 +1,7 @@
-# Verification — openclaw-feishu-patch 2026.11.1 / 2026.11.2 / 2026.11.3 / 2026.11.5 / 2026.11.6 / 2026.11.7 / 2026.11.9 / 2026.11.10 / 2026.11.12 / 2026.11.13 / 2026.12.1 / 2026.12.3 / 2026.12.4 / 2026.12.5 / 2026.12.6 / 2026.12.7 / 2026.12.10 / 2026.12.12 / 2026.12.13 / 2026.12.15 / 2026.12.16
+# Verification — openclaw-feishu-patch 2026.11.1 / 2026.11.2 / 2026.11.3 / 2026.11.5 / 2026.11.6 / 2026.11.7 / 2026.11.9 / 2026.11.10 / 2026.11.12 / 2026.11.13 / 2026.12.1 / 2026.12.3 / 2026.12.4 / 2026.12.5 / 2026.12.6 / 2026.12.7 / 2026.12.10 / 2026.12.12 / 2026.12.13 / 2026.12.15 / 2026.12.16 / 2026.12.17
 
-Current supported builds: **`@openclaw/feishu@2026.12.16`** (current),
+Current supported builds: **`@openclaw/feishu@2026.12.17`** (current),
+**`@openclaw/feishu@2026.12.16`**,
 **`@openclaw/feishu@2026.12.15`**,
 **`@openclaw/feishu@2026.12.13`**,
 **`@openclaw/feishu@2026.12.12`**,
@@ -34,6 +35,12 @@ channel bundle renames two dynamic imports and reorders the message-action sende
 URL resolved first, `text`/`message`/`caption` for a media thread-reply). Every edit is
 outside the patch hunks, so the v5.15 change set re-anchors byte-exactly with the same
 patch bytes (42 + 7 hunks); see `## v5.16 — re-anchored onto 2026.12.16`.
+
+2026.12.17 is a build-only re-chunk: the monitor bundle renames three chunk imports and the
+channel bundle renames the same `chat-*.mjs` import plus two dynamic imports; no runtime
+code changed. Every edit is outside the patch hunks, so the v5.16 change set re-anchors
+byte-exactly with the same patch bytes (42 + 7 hunks); see
+`## v5.17 — re-anchored onto 2026.12.17`.
 
 2026.11.3 is a mirrored build: its `monitor.account-*.mjs` is byte-identical
 to the 2026.11.2 pristine bundle, so the release adds it without new patch
@@ -144,19 +151,24 @@ before installing.
 | patched channel bundle, 2026.12.16 | `b0b782baf587a3f61ad04b7c95f88b37686242e6c2eb1959ac0fcdb61a75469d` |
 | pristine bundle, 2026.12.16 | `2a90c5e4286ba98792fcac9b9caa4865df2432fe67d36e95af1308ba8f22f26b` |
 | patched bundle, 2026.12.16 | `80959ba5f2d56218f2194ccb3afcd33b579a9ebbcd4e5be5b440834ea7ec8be5` |
-The bundle files are not redistributed in the public release; hashes are
+| `patches/2026.12.17/feishu-tool-aggregation.patch` | `562d81445319f88e8acc1c999516597474a058e690e882d868a3cfe1a7bc51c3` |
+| `patches/2026.12.17/channel.patch` | `d903e9f2dbb13449be2fc6ccd458992ceee7411e24c7ea17b344fff136cff6fd` |
+| pristine channel bundle, 2026.12.17 | `0d98a6afdb4c189f0f6e4b14e567d3d2ef43a4100d245b5a7bf23531c094fb23` |
+| patched channel bundle, 2026.12.17 | `81f5f8fbd0924e673e7ad77eca32246b09007a2b57b0e1bc3759b02348eaef71` |
+| pristine bundle, 2026.12.17 | `8fd7ba0751a00db814cf9c9ebed80a1deff70dcf680da2839f0e484dfa33bd39` |
+| patched bundle, 2026.12.17 | `6d236844ea75903ff3374d7252dab347d0b73865981ce0d14046f9fbe3159c39` |The bundle files are not redistributed in the public release; hashes are
 reference values for the exact supported builds.
 
 ## Patch shape
 
-| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 | 2026.12.3 / 2026.12.4 | 2026.12.5 | 2026.12.6 | 2026.12.7 | 2026.12.10 | 2026.12.12 | 2026.12.13 | 2026.12.15 | 2026.12.16 |
+| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 | 2026.12.3 / 2026.12.4 | 2026.12.5 | 2026.12.6 | 2026.12.7 | 2026.12.10 | 2026.12.12 | 2026.12.13 | 2026.12.15 | 2026.12.16 | 2026.12.17 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 41 | 41 | 41 | 41 | 41 | 41 | 41 | 41 | 41 | 42 | 42 |
-| forward apply | `6dbfa74b…` -> `258a4c48…`, 32/32 anchors unique | `44f6d50f…` -> `3f881e87…`, 32/32 anchors unique | `8d5cfbd6…` -> `cb9c1eed…`, 31/31 anchors unique | `36a2c58e…` -> `8e7f5f5f…`, 31/31 anchors unique | `1bee687d…` -> `c5175b2c…`, 32/32 anchors unique | `359a1e8e…` -> `07b165dd…`, 32/32 anchors unique | `b2920958…` -> `a2bc2cb0…`, 35/35 anchors unique | `b2920958…` -> `a2bc2cb0…`, 35/35 anchors unique | `fc492c8c…` -> `c5a2def4…`, 41/41 anchors unique | `edf7751f…` -> `9ff89040…`, 41/41 anchors unique | `40bb788e…` -> `a25c26d7…`, 41/41 anchors unique | `f7b7a4e0…` -> `88b2d714…`, 41/41 anchors unique | `ef377fc2…` -> `d4ecb253…`, 41/41 anchors unique | `cf423ac5…` -> `145e06b2…`, 41/41 anchors unique | `ce27ba40…` -> `7a10db87…`, 41/41 anchors unique | `88472966…` -> `0cd6ee81…`, 41/41 anchors unique | `f4f93356…` -> `440dbfa3…`, 41/41 anchors unique | `b083e4b2…` -> `29256a68…`, 42/42 anchors unique | `2a90c5e4…` -> `80959ba5…`, 42/42 anchors unique |
-| reverse apply | `258a4c48…` -> `6dbfa74b…`, byte-exact | `3f881e87…` -> `44f6d50f…`, byte-exact | `cb9c1eed…` -> `8d5cfbd6…`, byte-exact | `8e7f5f5f…` -> `36a2c58e…`, byte-exact | `c5175b2c…` -> `1bee687d…`, byte-exact | `07b165dd…` -> `359a1e8e…`, byte-exact | `a2bc2cb0…` -> `b2920958…`, byte-exact | `a2bc2cb0…` -> `b2920958…`, byte-exact | `c5a2def4…` -> `fc492c8c…`, byte-exact | `9ff89040…` -> `edf7751f…`, byte-exact | `a25c26d7…` -> `40bb788e…`, byte-exact | `88b2d714…` -> `f7b7a4e0…`, byte-exact | `d4ecb253…` -> `ef377fc2…`, byte-exact | `145e06b2…` -> `cf423ac5…`, byte-exact | `7a10db87…` -> `ce27ba40…`, byte-exact | `0cd6ee81…` -> `88472966…`, byte-exact | `440dbfa3…` -> `f4f93356…`, byte-exact | `29256a68…` -> `b083e4b2…`, byte-exact | `80959ba5…` -> `2a90c5e4…`, byte-exact |
+| hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 41 | 41 | 41 | 41 | 41 | 41 | 41 | 41 | 41 | 42 | 42 | 42 |
+| forward apply | `6dbfa74b…` -> `258a4c48…`, 32/32 anchors unique | `44f6d50f…` -> `3f881e87…`, 32/32 anchors unique | `8d5cfbd6…` -> `cb9c1eed…`, 31/31 anchors unique | `36a2c58e…` -> `8e7f5f5f…`, 31/31 anchors unique | `1bee687d…` -> `c5175b2c…`, 32/32 anchors unique | `359a1e8e…` -> `07b165dd…`, 32/32 anchors unique | `b2920958…` -> `a2bc2cb0…`, 35/35 anchors unique | `b2920958…` -> `a2bc2cb0…`, 35/35 anchors unique | `fc492c8c…` -> `c5a2def4…`, 41/41 anchors unique | `edf7751f…` -> `9ff89040…`, 41/41 anchors unique | `40bb788e…` -> `a25c26d7…`, 41/41 anchors unique | `f7b7a4e0…` -> `88b2d714…`, 41/41 anchors unique | `ef377fc2…` -> `d4ecb253…`, 41/41 anchors unique | `cf423ac5…` -> `145e06b2…`, 41/41 anchors unique | `ce27ba40…` -> `7a10db87…`, 41/41 anchors unique | `88472966…` -> `0cd6ee81…`, 41/41 anchors unique | `f4f93356…` -> `440dbfa3…`, 41/41 anchors unique | `b083e4b2…` -> `29256a68…`, 42/42 anchors unique | `2a90c5e4…` -> `80959ba5…`, 42/42 anchors unique | `8fd7ba07…` -> `6d236844…`, 42/42 anchors unique |
+| reverse apply | `258a4c48…` -> `6dbfa74b…`, byte-exact | `3f881e87…` -> `44f6d50f…`, byte-exact | `cb9c1eed…` -> `8d5cfbd6…`, byte-exact | `8e7f5f5f…` -> `36a2c58e…`, byte-exact | `c5175b2c…` -> `1bee687d…`, byte-exact | `07b165dd…` -> `359a1e8e…`, byte-exact | `a2bc2cb0…` -> `b2920958…`, byte-exact | `a2bc2cb0…` -> `b2920958…`, byte-exact | `c5a2def4…` -> `fc492c8c…`, byte-exact | `9ff89040…` -> `edf7751f…`, byte-exact | `a25c26d7…` -> `40bb788e…`, byte-exact | `88b2d714…` -> `f7b7a4e0…`, byte-exact | `d4ecb253…` -> `ef377fc2…`, byte-exact | `145e06b2…` -> `cf423ac5…`, byte-exact | `7a10db87…` -> `ce27ba40…`, byte-exact | `0cd6ee81…` -> `88472966…`, byte-exact | `440dbfa3…` -> `f4f93356…`, byte-exact | `29256a68…` -> `b083e4b2…`, byte-exact | `80959ba5…` -> `2a90c5e4…`, byte-exact | `6d236844…` -> `8fd7ba07…`, byte-exact |
 
 - `tools/verify_patch.py --all=patches` -> forward and reverse byte-exact for
-  all 21 supported bundle pairs (`ALL_VERSIONS_APPLY_REVERSE_PASS: True`).
+  all 22 supported bundle pairs (`ALL_VERSIONS_APPLY_REVERSE_PASS: True`).
 - No CRLF, no `\ No newline` markers, no malformed hunks.
 - No legacy status-element symbols: `writeStatusContent`, `deleteStatusElement`,
   `statusElementEnabled`, `updateStatus` are absent from both patched bundles.
@@ -424,13 +436,13 @@ failure marks the session `expired`, every later write returns `false` before
 touching the network, and close deletes the frozen card and reports no visible
 reply.
 
-Current patch version: **v5.16** (target build 2026.12.16).
+Current patch version: **v5.17** (target build 2026.12.17).
 
 ## Test results
 
 `tests/run-all.mjs` -> **10/10 suites, 0 failed, 445 assertions** (static count; every build
 from 2026.11.13 up — including 2026.12.1, 2026.12.3/12.4, 2026.12.5, 2026.12.6, 2026.12.7,
-2026.12.10, 2026.12.12, 2026.12.13, 2026.12.15 and 2026.12.16 — executes 448, 2026.11.10 / 2026.11.12 execute 293 with the outbound-card,
+2026.12.10, 2026.12.12, 2026.12.13, 2026.12.15, 2026.12.16 and 2026.12.17 — executes 448, 2026.11.10 / 2026.11.12 execute 293 with the outbound-card,
 notice-lane and CardKit-contract suites skipped, and the older patched bundles (2026.11.1,
 2026.11.2, 2026.11.5, 2026.11.6, 2026.11.7, 2026.11.9) execute 191 with four suites skipped;
 the 2026.11.3 build carries the same bytes as 11.2, so the 11.2 result covers it):
@@ -1071,6 +1083,25 @@ and reverse byte-exact, monitor and channel); `node tests/run-all.mjs` -> `9/9 s
 2026.11.1 (skipped suites are reported, never counted as passes);
 `python tools/check_docs.py` -> release checks OK; `sha256sum -c` on both `SHA256SUMS` files;
 `bash tools/selftest_install.sh` -> every supported version passes.
+
+## v5.17 — re-anchored onto 2026.12.17
+
+`@openclaw/feishu@2026.12.17` is a build-only re-chunk. The monitor bundle renames three chunk
+imports (`chat-*.mjs`, `channel-*.mjs`, `monitor-*.mjs`); the channel bundle renames the same
+`chat-*.mjs` import plus two dynamic imports (`monitor-*.mjs`, `channel.runtime-*.mjs`). No
+runtime code changed. None of these edits lands inside a patch hunk, so the reviewed v5.16
+change set re-anchors byte-exactly: every hunk is re-located by its full old block with a
+unique-match assertion and the regenerated patch files are byte-identical to the 2026.12.16
+ones (**42 + 7 hunks**). `2026.12.17` is current and the supported set is **22 builds**.
+
+Hashes (2026.12.17): monitor pristine `8fd7ba07…` -> patched `6d236844…`, patch
+`562d8144…`; channel pristine `0d98a6af…` -> patched `81f5f8fb…`, patch `d903e9f2…`.
+
+Verified: `tools/check_docs.py` OK (22 builds, 42/7 hunks, 445 static assertions),
+`tools/verify_patch.py --all=patches` -> `ALL_VERSIONS_APPLY_REVERSE_PASS: True`,
+`tools/pin_release.py --check` OK, `tools/selftest_install.sh` 33/33,
+`tests/run-all.mjs` 10/10 suites on the 2026.12.17 bundle (448 assertions executed),
+`node --check` on both patched bundles, `sha256sum -c` on both checksum files.
 
 ## v5.16 — re-anchored onto 2026.12.16
 
