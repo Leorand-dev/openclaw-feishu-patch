@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "current": "2026.12.17",
+  "current": "2026.12.18",
   "versions": [
     {
       "version": "2026.11.1",
@@ -299,7 +299,23 @@
         "patch_sha256": "d903e9f2dbb13449be2fc6ccd458992ceee7411e24c7ea17b344fff136cff6fd",
         "patch": "2026.12.17/channel.patch"
       }
+    },
+    {
+      "version": "2026.12.18",
+      "original_sha256": "4f88e6c6307612eb78d46ea24a704be1b8859875bbd8114e8157568444a35f7d",
+      "patched_sha256": "d944d8ffed5e25b2ca47637ef1c04c781208f01cad2edb28cc9f7b34b273684e",
+      "patch_sha256": "721917177eff2d976cb4acbbcebde4aa0b41390f4fedf1f24f4e697f1b26f1e8",
+      "patch": "2026.12.18/feishu-tool-aggregation.patch",
+      "tests": "tests/run-all.mjs",
+      "adapter": "anchor-rebase-v1",
+      "status": "supported",
+      "channel": {
+        "original_sha256": "33ad233af759e27217fcbb993c27f3653e088e05b61365ff8e90d9b4fba93a00",
+        "patched_sha256": "22ba9ba2176e1efa16966014762d6af0a3d3b73b1b62b8a585db62c3c8539c7d",
+        "patch_sha256": "d903e9f2dbb13449be2fc6ccd458992ceee7411e24c7ea17b344fff136cff6fd",
+        "patch": "2026.12.18/channel.patch"
+      }
     }
   ],
-  "patch_version": "5.17"
+  "patch_version": "5.18"
 }

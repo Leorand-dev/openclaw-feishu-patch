@@ -1,12 +1,12 @@
-# OpenClaw 飞书补丁 · 功能备查（v5.17）
+# OpenClaw 飞书补丁 · 功能备查（v5.18）
 
 > 面向运维/排障的速查文档。权威数据以 `patches/MANIFEST.json`、`patches/SHA256SUMS`、`SHA256SUMS` 为准；本文记录**当前行为**与**常用操作**。
-> 最近更新：v5.17 重新锚定到 **2026.12.17**（纯构建重打包：monitor 重命名三处 chunk import；channel 重命名
-> 同一处 chat-*.mjs import 加两处动态 import；运行时逻辑未变）。支持 **22 个 build**、当前 2026.12.17；
-> monitor 补丁 42 hunks、channel 补丁 7 hunks，补丁字节与 v5.16 相同。
+> 最近更新：v5.18 适配 **2026.12.18**（少量运行时改动 + chunk 重命名：`readProviderJsonResponse` 改经本地
+> `provider_http_exports` 调用；`senderOpenId` 改从事件取值、命令探测体加 `isFeishuSenderAuthoredContent` 门控）。
+> 支持 **23 个 build**、当前 2026.12.18；monitor 补丁 42 hunks、channel 补丁 7 hunks（channel 补丁字节与 v5.17 相同）。
 > 发布流程见 `RELEASING.md`。
 >
-> Current patch version: **v5.17** (target build 2026.12.17).
+> Current patch version: **v5.18** (target build 2026.12.18).
 
 ---
 
@@ -30,7 +30,7 @@
 
 ## 2. 支持版本与产物
 
-- 支持 **22 个 build**：`2026.11.1 / 11.2 / 11.3 / 11.5 / 11.6 / 11.7 / 11.9 / 11.10 / 11.12 / 11.13 / 12.1 / 12.3 / 12.4 / 12.5 / 12.6 / 12.7 / 12.10 / 12.12 / 12.13 / 12.15 / 12.16 / 12.17`（当前 `2026.12.17`）
+- 支持 **23 个 build**：`2026.11.1 / 11.2 / 11.3 / 11.5 / 11.6 / 11.7 / 11.9 / 11.10 / 11.12 / 11.13 / 12.1 / 12.3 / 12.4 / 12.5 / 12.6 / 12.7 / 12.10 / 12.12 / 12.13 / 12.15 / 12.16 / 12.17 / 12.18`（当前 `2026.12.18`）
   - 11.2 / 11.3 共用同一 bundle；11.12 复用 11.10 的 patch 字节
   - 12.4 的 monitor 与 channel bundle 与 12.3 逐字节相同，复用 12.3 的 patch 字节
   - 12.5 / 12.6 / 12.7 / 12.10 / 12.12 / 12.13 各自换了上游 bundle，重新锚定后仍是 41 + 7 hunks；
@@ -40,6 +40,10 @@
     改动集原样重新锚定，补丁字节与 12.15 相同（42 + 7 hunks）；
     12.17 是纯构建重打包（monitor 三处 chunk import 重命名；channel 同一处 chat-*.mjs import 加两处动态 import），
     运行时逻辑未变，改动集原样重新锚定，补丁字节与 12.16 相同（42 + 7 hunks）；
+    12.18 带少量运行时改动（`readProviderJsonResponse` 改经本地 `provider_http_exports` chunk 调用；`senderOpenId`
+    改从事件取值；命令探测体加 `isFeishuSenderAuthoredContent` 门控、新增 `CommandInterpretationSuppressed`；
+    非发送者自产内容用基础顺序键），42 个 monitor hunk 中 41 个原样锚定、hunk 2 在调用行合并；channel 仅改 import，
+    仍是 7 hunks（字节不变），monitor 补丁字节因该上下文行而更新；
     12.10 有一处上游改动落在第 16 个 hunk 的锚点内，改动集按“精确计数”手工 rebase（见 README 的 v5.10 一节）；
     12.12 的上游改动都在锚点之外，按“精确计数”把 13 处 monitor + 4 处 channel 改动搬到 12.10 patched bundle；
     12.13 只是重新打包：import 头重排、chunk 文件名重命名、6 处动态 import 更新，运行时逻辑未变，
@@ -51,7 +55,7 @@
   - monitor：`original.mjs`（纯净）、`patched.mjs`（打完后）、`feishu-tool-aggregation.patch`
   - channel（11.13 / 12.1 / 12.3 / 12.5 / 12.6 / 12.7 / 12.10 / 12.12 / 12.13；12.4 镜像自 12.3）：`channel.original.mjs`、
     `channel.patched.mjs`、`channel.patch`
-- 全部 22 个 build 的哈希（v5.17，`2026.12.17` 为当前 build；完整哈希见 `patches/MANIFEST.json`、`SHA256SUMS`）：
+- 全部 23 个 build 的哈希（v5.18，`2026.12.18` 为当前 build；完整哈希见 `patches/MANIFEST.json`、`SHA256SUMS`）：
 
 | 版本 | monitor pristine → patched | monitor patch | channel pristine → patched | channel patch |
 |---|---|---|---|---|
@@ -77,6 +81,7 @@
 | `2026.12.15` | `b083e4b2` → `29256a68` | `562d8144`（42 hunks） | `71f1bc79` → `637ba52f` | `d903e9f2`（7 hunks） |
 | `2026.12.16` | `2a90c5e4` → `80959ba5` | `562d8144`（42 hunks） | `46932f3c` → `b0b782ba` | `d903e9f2`（7 hunks） |
 | `2026.12.17` | `8fd7ba07` → `6d236844` | `562d8144`（42 hunks） | `0d98a6af` → `81f5f8fb` | `d903e9f2`（7 hunks） |
+| `2026.12.18` | `4f88e6c6` → `d944d8ff` | `72191717`（42 hunks） | `33ad233a` → `22ba9ba2` | `d903e9f2`（7 hunks） |
 
 ## 3. 一个回合的生命周期
 
@@ -227,7 +232,7 @@ v5.9 起预算按**序列化后的 JSON 字节**（`cardContentJsonBytes`）计�
 python tools/verify_patch.py --all=patches    # 正向/反向逐版本字节级校验
 python tools/check_docs.py                    # 文档/清单/sums/退出码一致性
 python tools/pin_release.py --check           # 树外信任锚 RELEASE-PINS.json
-bash   tools/selftest_install.sh              # 安装矩阵（33 个用例，内部发布树）
+bash   tools/selftest_install.sh              # 安装矩阵（34 个用例，内部发布树）
 node   tests/run-all.mjs ../patches/<ver>/patched.mjs
 sha256sum -c SHA256SUMS && (cd patches && sha256sum -c SHA256SUMS)
 ```
@@ -248,10 +253,10 @@ sha256sum -c SHA256SUMS && (cd patches && sha256sum -c SHA256SUMS)
 | v5.9 reliability/failure injection | 24 |
 | **合计（静态）** | **445** |
 
-- 执行情况：2026.11.13 及之后（含 12.1 / 12.3 / 12.4 / 12.5 / 12.6 / 12.7 / 12.10 / 12.12 / 12.13 / 12.15 / 12.16 / **12.17**）→ `10/10`，
+- 执行情况：2026.11.13 及之后（含 12.1 / 12.3 / 12.4 / 12.5 / 12.6 / 12.7 / 12.10 / 12.12 / 12.13 / 12.15 / 12.16 / 12.17 / **12.18**）→ `10/10`，
   执行 **448** 条；11.10 / 11.12 → `7/10`（293 条，三个套件跳过）；
   11.1 – 11.9 → `6/10`（191 条，四个套件跳过）。
-- `tools/selftest_install.sh`（内部发布树；需要公开仓库不携带的纯净 bundle 对）跑 33 个用例：22 个 build 的 pristine→patch→幂等→rollback，
+- `tools/selftest_install.sh`（内部发布树；需要公开仓库不携带的纯净 bundle 对）跑 34 个用例：23 个 build 的 pristine→patch→幂等→rollback，
   外加仓库路径含空格、glob 目录、`--` 目标、多余参数、channel 预检、锁冲突、目标漂移、
   `--restart` 失败、无纯净备份等负向用例。
 - 契约套件用**严格 fake**：拒绝更新不存在的元素、拒绝卡片关闭后写入、强制每卡 10 req/s。
@@ -265,10 +270,10 @@ sha256sum -c SHA256SUMS && (cd patches && sha256sum -c SHA256SUMS)
 
 | 项目 | 值 |
 |---|---|
-| 目标 build | `@openclaw/feishu@2026.12.17` |
-| monitor pristine → patched | `8fd7ba07…` → `6d236844…` |
-| channel pristine → patched | `0d98a6af…` → `81f5f8fb…` |
-| 安装后自检 | `status=patched version=2026.12.17`、`10/10` 套件（448 条断言）、`sha256sum -c` 全通过 |
+| 目标 build | `@openclaw/feishu@2026.12.18` |
+| monitor pristine → patched | `4f88e6c6…` → `d944d8ff…` |
+| channel pristine → patched | `33ad233a…` → `22ba9ba2…` |
+| 安装后自检 | `status=patched version=2026.12.18`、`10/10` 套件（448 条断言）、`sha256sum -c` 全通过 |
 | 服务 | systemd `active` / launchd `state=running`，`NRestarts=0`，health `200`，飞书 WebSocket 已重连 |
 | 回滚 | 每个已部署主机保留成对的 `.monitor.backup-*.mjs` / `.channel.backup-*.mjs` |
 
