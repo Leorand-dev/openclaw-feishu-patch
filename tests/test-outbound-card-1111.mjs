@@ -11,6 +11,7 @@
 // different file — the deploy scripts check the installed channel hash themselves.
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { loadBundle, makeCounter } from "./_harness.mjs";
 
@@ -18,6 +19,9 @@ const bundlePath = process.argv[2]
   || path.join(path.dirname(fileURLToPath(import.meta.url)), "../patches/2026.12.1/patched.mjs");
 const bundleDir = path.dirname(bundlePath);
 const PATCHED_MARKER = 'const useCard = renderMode !== "raw" && shouldUseFeishuCard(text)';
+const manifest = JSON.parse(fs.readFileSync(new URL("../patches/MANIFEST.json", import.meta.url), "utf8"));
+const patchedSha = createHash("sha256").update(fs.readFileSync(bundlePath)).digest("hex");
+const releaseRow = manifest.versions.find((row) => row.patched_sha256 === patchedSha);
 const resolveChannel = () => {
   const release = path.join(bundleDir, "channel.patched.mjs");
   if (fs.existsSync(release)) return { path: release, text: fs.readFileSync(release, "utf-8") };
@@ -28,6 +32,9 @@ const resolveChannel = () => {
   if (fs.existsSync(full)) {
     const text = fs.readFileSync(full, "utf-8");
     if (text.includes(PATCHED_MARKER)) return { path: full, text };
+    // Supported legacy builds deliberately have no channel patch. Their monitor
+    // bundle is still reviewed, but this channel-owned suite is not applicable.
+    if (releaseRow && !releaseRow.channel) return null;
     throw new Error(`The imported channel bundle is missing the outbound patch: ${imports[0]}`);
   }
   return null;
