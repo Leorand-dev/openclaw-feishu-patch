@@ -1,11 +1,11 @@
-# OpenClaw 飞书补丁 · 功能备查（v5.19）
+# OpenClaw 飞书补丁 · 功能备查（v5.20）
 
 > 面向运维/排障的速查文档。权威数据以 `patches/MANIFEST.json`、`patches/SHA256SUMS`、`SHA256SUMS` 为准；本文记录**当前行为**与**常用操作**。
-> 最近更新为 v5.19，修复分页与收尾并发、通知路由、媒体文字与安装失败恢复等七项问题。
-> 支持 **23 个 build**，当前仍为 **2026.12.18**。最终补丁哈希与 hunk 数以发布清单为准。
+> 最近更新为 v5.20，在官方 12.19 上游 bundle 上重新锚定；保留 v5.19 全部分页、通知路由与安装恢复修复。
+> 支持 **24 个 build**，当前为 **2026.12.19**。最终补丁哈希与 hunk 数以发布清单为准。
 > 发布流程见 `RELEASING.md`。
 >
-> Current patch version: **v5.19** (target build 2026.12.18).
+> Current patch version: **v5.20** (target build 2026.12.19).
 
 ---
 
@@ -29,7 +29,7 @@
 
 ## 2. 支持版本与产物
 
-- 支持 **23 个 build**：`2026.11.1 / 11.2 / 11.3 / 11.5 / 11.6 / 11.7 / 11.9 / 11.10 / 11.12 / 11.13 / 12.1 / 12.3 / 12.4 / 12.5 / 12.6 / 12.7 / 12.10 / 12.12 / 12.13 / 12.15 / 12.16 / 12.17 / 12.18`（当前 `2026.12.18`）
+- 支持 **24 个 build**：`2026.11.1 / 11.2 / 11.3 / 11.5 / 11.6 / 11.7 / 11.9 / 11.10 / 11.12 / 11.13 / 12.1 / 12.3 / 12.4 / 12.5 / 12.6 / 12.7 / 12.10 / 12.12 / 12.13 / 12.15 / 12.16 / 12.17 / 12.18 / 12.19`（当前 `2026.12.19`）
   - 11.2 / 11.3 共用同一 bundle；11.12 复用 11.10 的 patch 字节
   - 12.4 的 monitor 与 channel bundle 与 12.3 逐字节相同，复用 12.3 的 patch 字节
   - 12.5 / 12.6 / 12.7 / 12.10 / 12.12 / 12.13 各自换了上游 bundle，重新锚定后仍是 41 + 7 hunks；
@@ -43,6 +43,8 @@
     改从事件取值；命令探测体加 `isFeishuSenderAuthoredContent` 门控、新增 `CommandInterpretationSuppressed`；
     非发送者自产内容用基础顺序键），42 个 monitor hunk 中 41 个原样锚定、hunk 2 在调用行合并；channel 仅改 import，
     仍是 7 hunks（字节不变），monitor 补丁字节因该上下文行而更新；
+    12.19 重命名 monitor 的 channel/monitor import 并加强 WebSocket 入口清理、重连 terminator 与持久化失败处理，channel 仅重命名两处动态 import；
+    全部上游修改在 hunk 之外，43 个 monitor 与 8 个 channel hunk 体保持逐字节一致，两个 `.patch` 文件与 12.18 同字节；12.19 patched bundle 因包含上游新代码而更新；
     12.10 有一处上游改动落在第 16 个 hunk 的锚点内，改动集按“精确计数”手工 rebase（见 README 的 v5.10 一节）；
     12.12 的上游改动都在锚点之外，按“精确计数”把 13 处 monitor + 4 处 channel 改动搬到 12.10 patched bundle；
     12.13 只是重新打包：import 头重排、chunk 文件名重命名、6 处动态 import 更新，运行时逻辑未变，
@@ -52,9 +54,9 @@
   同一个 bundle 被别的版本号包装时，仍然按哈希命中正确的行（版本字符串不参与选行）。
 - 内部发布树的原始 bundle 目录 `patches/<ver>/`（镜像版本 11.3 / 11.12 / 12.4 不重复存 bundle）：
   - monitor：`original.mjs`（纯净）、`patched.mjs`（打完后）、`feishu-tool-aggregation.patch`
-  - channel（11.13 / 12.1 / 12.3 / 12.5 / 12.6 / 12.7 / 12.10 / 12.12 / 12.13；12.4 镜像自 12.3）：`channel.original.mjs`、
+  - channel（11.13 / 12.1 / 12.3 / 12.5 / 12.6 / 12.7 / 12.10 / 12.12 / 12.13 / 12.15 / 12.16 / 12.17 / 12.18 / 12.19；12.4 镜像自 12.3）：`channel.original.mjs`、
     `channel.patched.mjs`、`channel.patch`
-- 全部 23 个 build 的哈希（v5.19，`2026.12.18` 为当前 build；完整哈希见 `patches/MANIFEST.json`、`SHA256SUMS`）：
+- 全部 24 个 build 的哈希（v5.20，`2026.12.19` 为当前 build；完整哈希见 `patches/MANIFEST.json`、`SHA256SUMS`）：
 
 | 版本 | monitor pristine → patched | monitor patch | channel pristine → patched | channel patch |
 |---|---|---|---|---|
@@ -81,6 +83,7 @@
 | `2026.12.16` | `2a90c5e4` → `482f3468` | `2bc3e5d5`（43 hunks） | `46932f3c` → `9d628e46` | `cc6fb601`（8 hunks） |
 | `2026.12.17` | `8fd7ba07` → `bf3e9ce2` | `2bc3e5d5`（43 hunks） | `0d98a6af` → `bfb45342` | `cc6fb601`（8 hunks） |
 | `2026.12.18` | `4f88e6c6` → `0e288c2b` | `12200450`（43 hunks） | `33ad233a` → `511585bb` | `cc6fb601`（8 hunks） |
+| `2026.12.19` | `df8cd26d` → `7447d295` | `12200450`（43 hunks） | `377c2a84` → `0966b433` | `cc6fb601`（8 hunks） |
 
 ## 3. 一个回合的生命周期
 
@@ -102,6 +105,8 @@
 
 v5.19 将分页转移与回合最终关闭串行协调。最终关闭在捕获 session 和重置状态前，
 先协调正在执行的分页。分页等待旧页关闭后重新检查关闭状态，避免产生无法收尾的新卡。
+
+v5.20 在 12.19 上保留上述行为；上游 WebSocket 入口清理与重连 terminator 更新均落在补丁锚点之外，未被改写。
 
 ---
 
@@ -244,7 +249,7 @@ v5.9 起预算按**序列化后的 JSON 字节**（`cardContentJsonBytes`）计�
 python tools/verify_patch.py --all=patches    # 正向/反向逐版本字节级校验
 python tools/check_docs.py                    # 文档/清单/sums/退出码一致性
 python tools/pin_release.py --check           # 树外信任锚 RELEASE-PINS.json
-bash   tools/selftest_install.sh              # 安装矩阵（45 个用例，内部发布树）
+bash   tools/selftest_install.sh              # 安装矩阵（46 个用例，内部发布树）
 node   tests/run-all.mjs "$PWD/patches/<ver>/patched.mjs"
 sha256sum -c SHA256SUMS && (cd patches && sha256sum -c SHA256SUMS)
 ```
@@ -266,11 +271,11 @@ sha256sum -c SHA256SUMS && (cd patches && sha256sum -c SHA256SUMS)
 | v5.19 runtime races/notice routing | 36 |
 | **合计（静态）** | **482** |
 
-- v5.19 共 11 个套件，当前 build 通过 `11/11`，执行 485 条断言。
+- v5.20 仍为 11 个套件，当前 build 通过 `11/11`，执行 485 条断言。
   2026.11.9 及以前执行 191 条，通过 6 个套件并跳过 5 个。
   2026.11.10 和 2026.11.12 执行 319 条，通过 8 个套件并跳过 3 个。跳过不算通过。
-- `tools/selftest_install.sh` 需要公开仓库不携带的纯净 bundle 对，共 45 个用例。
-  覆盖 23 个 build 的安装/幂等/回滚，以及 import 选择、双文件替换失败、
+- `tools/selftest_install.sh` 需要公开仓库不携带的纯净 bundle 对，共 46 个用例。
+  覆盖 24 个 build 的安装/幂等/回滚，以及 import 选择、双文件替换失败、
   补偿失败、重复备份轮转等回归。服务管理与健康探测均使用桩，覆盖 Darwin 分支，禁止调用真实服务。
 - `test-v519-runtime.mjs` 提取生产函数并用可延迟 session 与内存传输桩验证分页交错、entry 身份、
   `never` 优先及媒体文字路径，不发送真实飞书消息。
@@ -285,11 +290,11 @@ sha256sum -c SHA256SUMS && (cd patches && sha256sum -c SHA256SUMS)
 
 | 项目 | 值 |
 |---|---|
-| 目标 build | `@openclaw/feishu@2026.12.18` |
-| monitor pristine → patched | `4f88e6c6…` → `0e288c2b…` |
-| channel pristine → patched | `33ad233a…` → `511585bb…` |
-| v5.19 发布门禁 | 23 个 build 矩阵、11/11 当前套件、45 个安装自测与文档/补丁/发布钉全部通过 |
-| v5.19 部署与服务 | 六台 Linux/macOS 主机均已部署；远端 11/11、备份、服务、健康、连接与全部启用账号探测通过 |
+| 目标 build | `@openclaw/feishu@2026.12.19` |
+| monitor pristine → patched | `df8cd26d…` → `7447d295…` |
+| channel pristine → patched | `377c2a84…` → `0966b433…` |
+| v5.20 发布门禁 | 24 个 build 矩阵、11/11 当前套件、46 个安装自测与文档/补丁/发布钉全部通过 |
+| v5.20 部署与服务 | 六台 Linux/macOS 主机均已部署；远端 11/11、pristine 备份、服务、健康、连接与全部启用账号探测通过 |
 | 真实飞书回合 | 尚未完成工具回合与客户端视觉验收 |
 | 回滚材料 | 六台主机均保留成对的 `.monitor.backup-*.mjs` / `.channel.backup-*.mjs` |
 
@@ -311,9 +316,9 @@ sha256sum -c SHA256SUMS && (cd patches && sha256sum -c SHA256SUMS)
   套件只保证正常路径不会触发该分支。
 - 15 s 写入超时在沙箱里以缩小的时间常量验证行为（另有断言确认 bundle 里是 `15e3`）。
 - `--restart` 的 Linux/macOS 分支在 Windows/MSYS 上无法实跑（部署仍走原有重启路径）。
-- v5.19 自测通过命令桩覆盖 Linux/Darwin 分支，仅验证分支和错误处理，未证明真实服务管理或飞书投递。
-- `HISTORY.json` 的 `deployed` 标记：v5.19 的 12.18 monitor 与 channel 当前产物均已标为
-  `deployed: true`；历史条目的标记保持不变。
+- v5.20 自测通过命令桩覆盖 Linux/Darwin 分支，仅验证分支和错误处理，未证明真实服务管理或飞书投递。
+- `HISTORY.json` 的 `deployed` 标记：v5.19 的 12.18 monitor 与 channel 产物保持已部署；
+  v5.20 的 12.19 monitor 与 channel 当前产物均已标为 `deployed: true`；历史条目保持不变。
 - **插件 lifecycle reload 会重写 monitor 产物**：2026.12.3 网关在插件元数据变化时会
   重新生成 `.setup/monitor.account-*.mjs`（并留下 `.monitor.backup-<时间戳>.mjs`），
   那一刻补丁会丢（产物会变成另一份 build）。

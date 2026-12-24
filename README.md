@@ -7,7 +7,7 @@
 [![verify-patch](https://github.com/Leorand-dev/openclaw-feishu-patch/actions/workflows/verify.yml/badge.svg)](https://github.com/Leorand-dev/openclaw-feishu-patch/actions/workflows/verify.yml)
 &nbsp;·&nbsp; **English** · [简体中文](README.zh-CN.md)
 
-Current patch version: **v5.19** · current target: `2026.12.18`
+Current patch version: **v5.20** · current target: `2026.12.19`
 
 Developed by **微智实验室** using **MiniMax M4**.
 
@@ -68,7 +68,7 @@ Requirements: Linux, macOS or WSL; `bash`; `patch`; and the platform integrity u
 | upstream series | supported builds |
 |---|---|
 | 2026.11 | `2026.11.1`, `2026.11.2`, `2026.11.3`, `2026.11.5`, `2026.11.6`, `2026.11.7`, `2026.11.9`, `2026.11.10`, `2026.11.12`, `2026.11.13` |
-| 2026.12 | `2026.12.1`, `2026.12.3`, `2026.12.4`, `2026.12.5`, `2026.12.6`, `2026.12.7`, `2026.12.10`, `2026.12.12`, `2026.12.13`, `2026.12.15`, `2026.12.16`, `2026.12.17`, `2026.12.18` |
+| 2026.12 | `2026.12.1`, `2026.12.3`, `2026.12.4`, `2026.12.5`, `2026.12.6`, `2026.12.7`, `2026.12.10`, `2026.12.12`, `2026.12.13`, `2026.12.15`, `2026.12.16`, `2026.12.17`, `2026.12.18`, `2026.12.19` |
 
 `2026.11.8` and `2026.10.10` are not supported by this release.
 
@@ -104,17 +104,11 @@ The card is designed to avoid:
 - a late final payload replacing text the user already read;
 - an empty process panel on a plain question-and-answer turn.
 
-## What changed in v5.19
+## What changed in v5.20
 
-- **Safer page closing.** Page transitions finish before final close captures the active session and page state.
-- **Correct revised answers.** A changed final answer is not cut using an offset from an older snapshot.
-- **Growth during close.** Text that grows while page closing is in flight is paged again before final delivery.
-- **Notice routing.** A completed write from an old card cannot restore or update a newer turn entry.
-- **Media text.** Explicit `never` routing wins over block hooks, including TTS and separately sent media text.
-- **Channel selection.** The installer follows the channel file actually imported by the monitor.
-- **Two-file recovery.** Monitor and channel files are prepared and checked before replacement; a second-file failure triggers compensation and a truthful recovery report.
-- **Backup rotation.** The newest pristine copy of each distinct source is protected without retaining every duplicate.
-- **Isolated installer tests.** Service managers and health probes are stubbed on Linux and macOS.
+- **Upstream `2026.12.19` support.** The monitor and channel patches were re-anchored onto the official 12.19 bundles.
+- **WebSocket lifecycle preserved.** Upstream's ingress cleanup, reconnect and persistence-failure handling remains intact; the patch does not modify those paths.
+- **v5.19 fixes retained.** Paging/final-close coordination, revised-answer handling, notice routing, explicit `never` media routing, import-based channel selection, two-file recovery and backup rotation all remain in place.
 
 ## Installation safety
 
@@ -142,11 +136,11 @@ python3 tools/verify_patch.py --all=patches
 python3 tools/pin_release.py --check
 ```
 
-Current v5.19 results:
+Current v5.20 results:
 
 - current build: 11/11 suites passed, 0 failed, 485 assertions executed;
-- all 23 supported builds: runtime matrix passed;
-- installer self-test: 45 cases passed, 0 failed;
+- all 24 supported builds: runtime matrix passed;
+- installer self-test: 46 cases passed, 0 failed;
 - deployment: all six production hosts passed remote tests, backup, service, health,
   connection and enabled-account probe checks;
 - CI: fetches every supported upstream build, applies and reverses the patch, runs installer checks and test suites.

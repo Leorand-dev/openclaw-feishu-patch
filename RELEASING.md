@@ -7,13 +7,14 @@ bumped patch version, a `v<version>` tag, a GitHub Release, a green CI run, and
 
 ## Versioning
 
-- The current patch release is v5.19, with **23 supported builds** and
-  `2026.12.18` still current. This release fixes runtime races, notice/media routing,
-  import-based channel selection, two-file replacement recovery, test isolation and
-  duplicate backup retention. The upstream pristine bundles are unchanged.
+- The current patch release is v5.20, with **24 supported builds** and
+  `2026.12.19` current. `2026.12.19` renames monitor/channel chunks and hardens
+  WebSocket ingress cleanup, reconnect and persistence-failure handling. All upstream
+  edits are outside the reviewed hunks, so the 43 + 8 hunk bodies and both patch files
+  remain unchanged; the patched outputs include the new upstream code.
 - `patches/MANIFEST.json` -> `patch_version` is `major.minor` and is the release
   identity. It is independent of the supported upstream builds (`2026.11.1` …
-  `2026.12.18`).
+  `2026.12.19`).
 - Bump `minor` for every release (`5.5` -> `5.6` -> `5.7`). Bump `major` only when
   a previously supported build is dropped or the install path changes
   incompatibly.
@@ -42,7 +43,7 @@ bumped patch version, a `v<version>` tag, a GitHub Release, a green CI run, and
 5. **Gates** (all green before publishing):
    - `python tools/check_docs.py` -> `release checks OK`
    - `python tools/verify_patch.py --all=patches` -> `ALL_VERSIONS_APPLY_REVERSE_PASS: True`
-    - `bash tools/selftest_install.sh` -> `SELFTEST ok=45 failed=0`
+    - `bash tools/selftest_install.sh` -> `SELFTEST ok=46 failed=0`
     - `node tests/run-all.mjs "$PWD/patches/<current>/patched.mjs"` -> `11/11 suites passed`
    - `bash -n install.sh` and `bash install.sh --version` shows the new version
 6. **Publish.** Run the release pipeline (kept outside this repository): it builds the
@@ -100,7 +101,7 @@ The GitHub Release body must contain:
 ## Safety rails
 
 - Fill `482`, `485`, `36`
-  and `45` from the final suite list and gate output before publishing.
+  and `46` from the final suite list and gate output before publishing.
   Synchronize current hash/hunk tables in the detailed release documents from the
   final manifest and reviewed artifacts; do not copy them into either README.
   Preserve versioned historical hashes and test facts, including v5.18's 445 static
@@ -111,7 +112,7 @@ The GitHub Release body must contain:
   failed second replacement. Compensation can fail. Report the actual remaining state
   and retain recovery material. Do not describe the pair as an atomic transaction.
 - Keep local regression results, deployment health and real Feishu acceptance separate.
-  v5.19 has no completed real Feishu tool-turn or client visual acceptance record.
+  v5.20 has no completed real Feishu tool-turn or client visual acceptance record.
 - Never put the GitHub PAT in command text; read it from the local secret file.
 - Release notes, tags, commit messages and repo docs must not contain local host information:
   scan them before publishing (see the workspace conventions document).  Fixing a
