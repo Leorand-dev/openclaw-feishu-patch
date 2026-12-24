@@ -144,7 +144,7 @@ Current v5.20 results:
 - deployment: all six production hosts passed remote tests, backup, service, health,
   connection and enabled-account probe checks;
 - client visual acceptance: passed (confirmed 2026-12-24);
-- CI: fetches every supported upstream build, applies and reverses the patch, runs installer checks and test suites.
+- CI: all 24 matrix jobs passed on GitHub Actions, covering patch apply/reverse, installer checks and test suites.
 
 The v5.20 client visual acceptance was confirmed as passed on 2026-12-24. Local tests and deployment health remain separate evidence; repeat visual confirmation for future releases or when the client layout changes.
 

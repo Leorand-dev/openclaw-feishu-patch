@@ -192,7 +192,7 @@ python3 tools/pin_release.py --check
   and health probes, including Darwin. Backup rotation protects only the newest copy of
   each distinct pristine hash and counts duplicates normally. The new runtime suite brings
   the list to 11 suites. All six production hosts passed the v5.19 deployment and independent
-  remote checks. Real Feishu tool-turn and visual acceptance remain pending.
+  remote checks. At the time of the v5.19 release, real Feishu tool-turn and visual acceptance had not been recorded.
 - v5.18: 23 builds supported, `2026.12.18` is current. Upstream 12.18 renames chunks and
   re-exports `readProviderJsonResponse` through a local `provider-http-*.mjs` chunk (3
   call sites now `(0, provider_http_exports.readProviderJsonResponse)(...)`), derives

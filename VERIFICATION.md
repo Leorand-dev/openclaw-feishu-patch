@@ -78,6 +78,7 @@ v5.20 keeps **24 supported builds** and current `2026.12.19`. It re-anchors the 
 change set onto the upstream 12.19 bundles without changing patch bytes or hunk contents;
 details are in the v5.20 section below. Current artifact tables describe v5.20. Versioned
 release sections retain the hashes and test facts recorded for those historical releases.
+The v5.20 client visual acceptance was confirmed as passed on 2026-12-24.
 
 ## Artifacts
 
@@ -1158,6 +1159,11 @@ acceptance boundary recorded at release time. Local function tests, installer fa
 injection, service health and connection readiness remain separate evidence layers, and
 future releases or client layout changes should still be visually confirmed.
 
+Publication: GitHub Release `v5.20` was published from tag commit
+`09751a87584345c45abce0639b56ecee668763fc`; GitHub Actions passed all 24 matrix jobs for
+the release. The tag is immutable. The later client-acceptance confirmation was recorded
+in main-branch docs and in the Release body without moving the tag.
+
 ## v5.19 — runtime races and installer failure recovery
 
 The supported set remains **23 builds**, with `2026.12.18` current. The upstream pristine
@@ -1198,10 +1204,10 @@ macOS). Each host passed the installer check, release checksum verification, the
 connection status and every enabled account probe. No status issues or reconnect attempts were
 reported. The deployed monitor and channel entries are marked in `patches/HISTORY.json`.
 
-No real Feishu tool turn or client visual acceptance has been completed for v5.19.
-Local function tests, installer fault injection, service health and connection readiness
-provide their respective evidence only. Real-client acceptance must still confirm paging,
-one-card flow, progress/panel placement, completion and absence of residual loading.
+At the time of the v5.19 release, no real Feishu tool turn or client visual acceptance had
+been recorded for that build. Local function tests, installer fault injection, service
+health and connection readiness provided their respective evidence only. The current
+v5.20 visual acceptance is recorded above and is not retroactively claimed for v5.19.
 
 ## v5.18 — re-anchored onto 2026.12.18
 

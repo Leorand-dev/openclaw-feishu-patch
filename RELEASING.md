@@ -81,6 +81,9 @@ The GitHub Release body must contain:
   the tag is a new version and a new Release.
 - Docs-only commits after a tag stay on `main` and are covered by the next
   release; they must not carry a new tag of their own.
+- If client visual acceptance is confirmed after the release, record it in the
+  main-branch verification docs and update the GitHub Release body in place; never
+  move the tag. This is a docs-only follow-up, not a new patch release.
 - **Single exception — desensitisation.** If local identifiers ever reach the
   history, the history may be rewritten and the tags recreated *once*, and only
   with all of: a pre-scrub bundle archived outside this repository, a
@@ -129,6 +132,7 @@ The GitHub Release body must contain:
 - **每次更新都要发版**：改 `patch_version` → 更新文档 → `finalize.py` → 过门禁 →
   推 `main` → 打 `v<版本>` tag 并写 Release → 部署 → 在 `HISTORY.json` 标记已部署。
 - 只改文档/工具时补丁字节与上一版相同，Release 里写明“字节未变”，不要静默改 `main`。
+- 视觉验收确认晚于 tag 时，只在 `main` 的验证文档和 GitHub Release 正文中补记，绝不移动 tag。
 - tag 一旦发布不再移动；发现问题就涨版本重发。
 - Release 说明必须含：变更说明、各 build 哈希表、安装命令、验证命令与结果、部署结论（不含主机标识）、
   中文摘要。
