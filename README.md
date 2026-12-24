@@ -143,9 +143,10 @@ Current v5.20 results:
 - installer self-test: 46 cases passed, 0 failed;
 - deployment: all six production hosts passed remote tests, backup, service, health,
   connection and enabled-account probe checks;
+- client visual acceptance: passed (confirmed 2026-12-24);
 - CI: fetches every supported upstream build, applies and reverses the patch, runs installer checks and test suites.
 
-Local tests and deployment health do not replace client acceptance. A real Feishu tool turn and visual review are still required to confirm the final card layout in the Feishu client.
+The v5.20 client visual acceptance was confirmed as passed on 2026-12-24. Local tests and deployment health remain separate evidence; repeat visual confirmation for future releases or when the client layout changes.
 
 ## Installer reference
 
@@ -183,7 +184,7 @@ Then restart the gateway through the host's normal service manager. Rollback val
 - **The patch disappeared after a plugin upgrade**: upgrades replace `dist/`; run the installer again.
 - **The gateway is handling a turn**: wait until the turn finishes before restarting.
 - **`recovery=incomplete`**: review the reported target state and retained backups before restarting.
-- **The card still needs visual confirmation**: run one real Feishu tool turn and check the status line, process panel, final answer and absence of residual loading.
+- **Visual confirmation after a rollout**: run one real Feishu tool turn and check the status line, process panel, final answer and absence of residual loading.
 
 ## Documentation
 

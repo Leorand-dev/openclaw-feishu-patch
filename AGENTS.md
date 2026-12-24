@@ -181,7 +181,7 @@ python3 tools/pin_release.py --check
   hunk bodies are byte-identical, and both patch files keep their 12.18 bytes. The patched
   outputs change because they include the new upstream code. All 24 supported builds passed
   the local runtime matrix. All six production hosts completed the v5.20 rollout and passed
-  independent remote checks. Real Feishu tool-turn and visual acceptance remain pending.
+  independent remote checks. Client visual acceptance was confirmed as passed on 2026-12-24.
 - v5.19 keeps 23 builds and current `2026.12.18`. Paging transitions coordinate with final
   close before session capture and reset, and recheck the closing state after awaiting a
   page. Notice completion refreshes only the same registered entry. Explicit `never`

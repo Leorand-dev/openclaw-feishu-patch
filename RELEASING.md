@@ -112,7 +112,8 @@ The GitHub Release body must contain:
   failed second replacement. Compensation can fail. Report the actual remaining state
   and retain recovery material. Do not describe the pair as an atomic transaction.
 - Keep local regression results, deployment health and real Feishu acceptance separate.
-  v5.20 has no completed real Feishu tool-turn or client visual acceptance record.
+  v5.20 client visual acceptance was confirmed as passed on 2026-12-24; do not carry that
+  confirmation forward to future releases or changed client layouts.
 - Never put the GitHub PAT in command text; read it from the local secret file.
 - Release notes, tags, commit messages and repo docs must not contain local host information:
   scan them before publishing (see the workspace conventions document).  Fixing a

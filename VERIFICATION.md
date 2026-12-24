@@ -1153,9 +1153,10 @@ health checks, Feishu connection status and every enabled account probe. The dep
 monitor and channel entries are marked in `patches/HISTORY.json`. No status issues or
 reconnect attempts were reported.
 
-No real Feishu tool turn or client visual acceptance has been completed for v5.20.
-Local function tests, installer fault injection, service health and connection readiness
-remain separate from real-client acceptance.
+The v5.20 client visual acceptance was confirmed as passed on 2026-12-24. This closes the
+acceptance boundary recorded at release time. Local function tests, installer fault
+injection, service health and connection readiness remain separate evidence layers, and
+future releases or client layout changes should still be visually confirmed.
 
 ## v5.19 — runtime races and installer failure recovery
 
