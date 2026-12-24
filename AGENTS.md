@@ -4,7 +4,7 @@ This repository installs a build-pinned patch for the OpenClaw Feishu channel
 plugin. Use these steps when a user asks you to install, verify or roll back the
 patch.
 
-Current patch version: **v5.18** (target build 2026.12.18).
+Current patch version: **v5.19** (target build 2026.12.18).
 
 ## Preconditions
 
@@ -61,27 +61,27 @@ sha256: cb9c1eedd73958b3084c72e5a44aa3df3871cd088c9b87e281c4e97f82f3e7e1   # 202
 sha256: 8e7f5f5f4ffbea6fa5b2291953cc323c61881981ee1e58b3e238c5bb736587dd   # 2026.11.6
 sha256: c5175b2cbe946cd60c1df09871e0ccdb25e2c99ccb22a1774105df4ab8b35965   # 2026.11.7
 sha256: 07b165dd19a4b529571b22646d7f8441fa34b07f41926cf37f1e8e268e091bc7   # 2026.11.9
-sha256: a2bc2cb01b0ba24dc8a359926c5c784003083dad91910247b663a461df463d9b   # 2026.11.10
-sha256: a2bc2cb01b0ba24dc8a359926c5c784003083dad91910247b663a461df463d9b   # 2026.11.12
-sha256: c5a2def42b1f6f1738aff6ab1abfade257754f73ba66a070be996c845d3d0705   # 2026.11.13
-sha256: 9ff89040f423c76815baf6fe7a12aa823aaac791564c68667497cf8ccf249779   # 2026.12.1
-sha256: a25c26d7b0d58f378c57c37477aae31b7122c39c5c3d5c3346b83b3bb323c196   # 2026.12.3 / 2026.12.4
-sha256: 88b2d71466242d6d0ade024313100dcb61be5c53324f6a9986dd0581c06ff73d   # 2026.12.5
-sha256: d4ecb25356a92f3b85b62fa53ea8c9da53d286bb1c8b54b8e49f5e9935aba5bd   # 2026.12.6
-sha256: 145e06b25e3db54b7617a3e6c4cb94e95d96a3b5dafc9e83c734be4fee1527b4   # 2026.12.7
-sha256: 7a10db8760c9ec579c8fcd5d8a7ec811a4effd422118811556d767047a0ccb3f   # 2026.12.10
-sha256: 0cd6ee81a1b12611392f8cbfd87d43c4ee8483ec8cb5d46fc637d9210dbce310   # 2026.12.12
-sha256: 440dbfa3b88a6ea753263bd561bc0b827a8745b9f7474f99b851439578c38a44   # 2026.12.13
-sha256: 29256a68779e25d48824ce4456c515c355abbcc3e06dbdc65bc1929102cd0dbe   # 2026.12.15
-sha256: 80959ba5f2d56218f2194ccb3afcd33b579a9ebbcd4e5be5b440834ea7ec8be5   # 2026.12.16
-sha256: 6d236844ea75903ff3374d7252dab347d0b73865981ce0d14046f9fbe3159c39   # 2026.12.17
-sha256: d944d8ffed5e25b2ca47637ef1c04c781208f01cad2edb28cc9f7b34b273684e   # 2026.12.18
+sha256: 4b2a5a25fbcab1c78d22ce03e931262b88f160c702d7f16aec98928eb8022008   # 2026.11.10
+sha256: 4b2a5a25fbcab1c78d22ce03e931262b88f160c702d7f16aec98928eb8022008   # 2026.11.12
+sha256: 26510bf2d28d68e626a4ac4750518122643415a4f86d71c5706b1d1858c3a1bc   # 2026.11.13
+sha256: 20dac2495f5e3e3a2b4eb1aada58286637e65c2b5ed9d494d30783ddf13f826e   # 2026.12.1
+sha256: da2fdfdb2446c0a062cc140bb8325ba8b4f0fc0b22b7500097ac79f168587622   # 2026.12.3 / 2026.12.4
+sha256: b04bb8970f311a7f9cab606b28d83217488a3290f8d63d36d6cb8b3d9345bc1f   # 2026.12.5
+sha256: ab38b9a766ea2b52c63a52e23775c2903e432819faaa789d545c09dc8035f1d3   # 2026.12.6
+sha256: 2e2aa1469554f72c1f43b6ca478646ebe164543042d535164da64d59df37125c   # 2026.12.7
+sha256: 12447487d5c3c65d5558b8d6494049b212facb45fefb740ad171e175960a59e6   # 2026.12.10
+sha256: 4af8bad374cb8af7a8b2f732ef81b0bac98f2508da73dfa8bfa818833c13e041   # 2026.12.12
+sha256: bd7e668f8134bea237f789ffdc5b0ed8cbd2302120a1d587abcc8ab64a4bb451   # 2026.12.13
+sha256: 4829fe77f6e61a2654a3fb048c770240b785472d3cf1788751a2013ec0d33671   # 2026.12.15
+sha256: 482f3468baa17cc43314f5e8ed7a9ec510b48f3b5412dbe8ce0ba7352d135c3e   # 2026.12.16
+sha256: bf3e9ce209e3104998c2faa8aff922effa2c6eb2b45421b6e139d658c604f82a   # 2026.12.17
+sha256: 0e288c2bf353d9bc7b362e8b36f7357ac8a1034f30864e672bfdf798cad3e1b7   # 2026.12.18
 ```
 
 `./install.sh --rollback "$TARGET"` restores the newest pristine backup (monitor and
 channel) and leaves the target untouched when no pristine backup exists;
 `./install.sh --restart "$TARGET"` applies the patch and restarts the gateway with a health
-probe (Linux) or prints the `launchctl` command (macOS). `tools/selftest_install.sh` (internal
+probe through `systemctl` on Linux or `launchctl` on macOS. `tools/selftest_install.sh` (internal
 release tree; it needs the pristine bundles the public repository does not ship) runs the
 whole install matrix locally.
 Restart the OpenClaw gateway using the host's normal supervisor (for example
@@ -106,11 +106,11 @@ You can inspect state without changing files:
 ./install.sh --dry-run "$TARGET"
 ```
 
-Expected: `10/10 suites passed, 0 failed` on the 2026.11.13 build and every later one
-(2026.12.1 / 2026.12.3 / 2026.12.4 / 2026.12.5 / 2026.12.6 / 2026.12.7 / 2026.12.10 / 2026.12.12 / 2026.12.13 / 2026.12.15 / 2026.12.16 / 2026.12.17 / 2026.12.18), with
-448 assertions executed; 2026.11.10/2026.11.12 run `7/10` with 293 assertions and three
-skipped suites, the older builds `6/10` with 191. `tools/check_docs.py` counts 445 assertions
-statically. On a pristine target of any supported build, `--check` reports
+The v5.19 current build passes `11/11 suites passed, 0 failed`, with 482 assertions
+in the static inventory and 485 assertions executed. Builds through 2026.11.9 execute
+191 assertions in 6 suites and skip 5 suites. Builds 2026.11.10 and 2026.11.12 execute
+319 assertions in 8 suites and skip 3 suites. The installer matrix contains 45 cases.
+On a pristine target of any supported build, `--check` reports
 `status=pristine`; after installation it reports `status=patched`.
 
 Optional mechanical check:
@@ -172,6 +172,17 @@ python3 tools/pin_release.py --check
   streaming is on, so core never posts its own per-tool progress message (with
   `renderMode=card` each of those became its own bubble); the final reply still uses the
   normal path.
+- v5.19 keeps 23 builds and current `2026.12.18`. Paging transitions coordinate with final
+  close before session capture and reset, and recheck the closing state after awaiting a
+  page. Notice completion refreshes only the same registered entry. Explicit `never`
+  wins over block hooks and is set for TTS and separately sent media text. Channel
+  selection follows the monitor import. Install and rollback stage and validate both
+  files before replacement and attempt compensation on a second-file failure. Compensation
+  can fail and its remaining state must be reported. Installer tests stub service managers
+  and health probes, including Darwin. Backup rotation protects only the newest copy of
+  each distinct pristine hash and counts duplicates normally. The new runtime suite brings
+  the list to 11 suites. All six production hosts passed the v5.19 deployment and independent
+  remote checks. Real Feishu tool-turn and visual acceptance remain pending.
 - v5.18: 23 builds supported, `2026.12.18` is current. Upstream 12.18 renames chunks and
   re-exports `readProviderJsonResponse` through a local `provider-http-*.mjs` chunk (3
   call sites now `(0, provider_http_exports.readProviderJsonResponse)(...)`), derives
@@ -248,9 +259,10 @@ python3 tools/pin_release.py --check
   (60 KB) are covered since v5.4 (two pages / 44 KB before); beyond that the v4.8
   fallback (discard + messages) still applies,
   and an over-budget last page is never written oversize. Keep `#content` answer-only on
-  every page. Paging is refused in `renderMode: "text"` and while a turn close is
-  draining; the close freezes `answerPageOffset` before the state reset and writes that
-  page's slice (v5.0.1).
+  every page. Paging is refused in `renderMode: "text"`. Since v5.19 final close drains
+  page transitions before capturing the active session and page offset, then resets state
+  and writes that page's slice. Discard marks the turn closing before awaiting the chain,
+  and a page transition rechecks closing state after awaiting the old page.
 - v5.0 completion line: `✅ 完成 · N 个工具 · K 失败 · S 子代理 · 1m12s · 共 2 页`.
   No model label (reviewed out: the card can be read in a group chat) and no token count
   (core keeps usage in `agentMeta.usage` and does not expose it to channel hooks), so the
@@ -269,8 +281,8 @@ for the turn answer is unaffected.
 
 Non-answer text the channel sends on a notice lane (`sessions_yield` follow-ups,
 cron/announce notices, agent `message` sends) is folded into the turn's card. The channel
-bundle resolves the lane with `resolveFeishuNoticeLane(ctx)` (`block` → `progress`,
-`final` → `never`, an explicit `never` → `never`, otherwise `notice`) and asks
+bundle resolves the lane with `resolveFeishuNoticeLane(ctx)` (explicit `never` first,
+then `final` → `never`, `block` → `progress`, otherwise `notice`) and asks
 `globalThis.__feishuNoticeBusV2` (protocol version 2) before sending; the monitor bundle
 answers only for lane `progress`/`notice`, so a v5.2 channel is never folded. Keys are
 normalized (`chat:oc_x` / `feishu:chat:oc_x` / `oc_x` → `oc_x`) and account-scoped, so a DM
@@ -303,10 +315,13 @@ answer paging covers three pages (66 KB).
 - **Do not** restart the gateway mid-turn. Restart recovery may produce temporary
   standalone progress posts because no streaming card exists yet; the next turn
   after the gateway is healthy returns to the single-card flow.
-- If installation fails the target is left untouched (the patch is applied to a
-  temp copy and only `mv`-ed into place after the post-patch hash matches); a
-  backup of the previous file stays next to the target. Report the error; do not
-  retry with fuzzy patching.
+- Install and rollback stage and hash-check both files before replacing either target.
+  A second-file replacement failure triggers compensation for the first file. Compensation
+  can also fail, so report the actual remaining hashes and retained recovery material.
+  Do not restart a mixed pair or retry with fuzzy patching.
+- Recovery reports `recovery=restored` or `recovery=incomplete`, actual/expected target
+  hashes and backup paths/hashes. Compensation failure preserves the original error code.
+  Forced termination or power loss cannot execute compensation.
 - A new deployment is only verified after one real Feishu tool turn: single
   card, `⏳ 思考中...` prewarm line, grey progress line, expandable
   `🧾 过程记录` with summary + groups, final `✅ 完成`, no residual loading.
@@ -318,10 +333,12 @@ answer paging covers three pages (66 KB).
   the lock is at least 15 minutes old; the reclaim is an atomic rename, and the installer
   only ever removes a lock it created itself. `--rollback` takes the same lock. Do not
   delete a lock that belongs to a running install.
-- The channel bundle is pre-flighted (candidate, hash, patch file) **before** the monitor is
-  touched: a channel problem exits `4` with nothing modified.
-- Backups rotate (newest three) but one pristine copy **per distinct pristine hash** is kept,
-  for the monitor and for the channel bundle.
+- The channel bundle is selected from the monitor import and pre-flighted before either
+  target changes. An ambiguous import or pre-flight failure changes neither target and
+  exits `4` for installation or `6` for rollback. A later replacement failure requires
+  checking the compensation result.
+- Backup rotation protects the newest pristine copy **per distinct pristine hash** for
+  monitor and channel separately. Duplicate pristine copies count toward normal retention.
 - A card's streaming window ends 10 minutes after the card is created: the first
   late write returns `200850` (`card streaming timeout`) and later ones `300309`
   (`streaming mode is closed`). On 2026.11.7 the card-write layer (`putElement()`)
@@ -345,9 +362,7 @@ new version.
 
 ```sh
 TARGET=$(ls ~/.openclaw/npm/projects/*/node_modules/@openclaw/feishu/dist/.setup/monitor.account-*.mjs | head -1)
-# Newest backup may be the previous patch; use the pristine copy --check reports.
-PRISTINE_BACKUP=$(./install.sh --check "$TARGET" | sed -n 's/.*pristine_backup=\([^ ]*\).*/\1/p')
-cp -p "$PRISTINE_BACKUP" "$TARGET"
+./install.sh --rollback "$TARGET"
 systemctl --user restart openclaw-gateway.service
 ```
 
@@ -357,9 +372,9 @@ systemctl --user restart openclaw-gateway.service
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | plugin build | `2026.11.1` | `2026.11.2`, `2026.11.3` | `2026.11.5` | `2026.11.6` | `2026.11.7` | `2026.11.9` | `2026.11.10` | `2026.11.12` | `2026.11.13` | `2026.12.1` | `2026.12.3`, `2026.12.4` | `2026.12.5` | `2026.12.6` | `2026.12.7` | `2026.12.10` | `2026.12.12` | `2026.12.13` | `2026.12.15` | `2026.12.16` | `2026.12.17` | `2026.12.18` |
 | pristine SHA-256 | `6dbfa74bcad154b68d206f7d54883b8679a3b308332954a29f2d0f91af7bddb7` | `44f6d50f1fe6dbfa9cfb12aef47e954589391929721d985deb2ecf976de4aab6` | `8d5cfbd6d9baf330da775a20850de522e62802d211d43f8af91f5063266d9e07` | `36a2c58e4e0b8887e372cf881321c4c0c876a35e9039f5b6b72326122d29517c` | `1bee687d4849b1628d536ee8490f66b6ae761d2bfc980fd24ffaa53a4259d74e` | `359a1e8eb4e072a0f6cccd3f0b7cb63a4cec4194d678e87c286737a4bab5b880` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327` | `edf7751f083494d54130cb2f0a8c53859e85bd0e28fa3348841cf599dbca2abf` | `40bb788ef026b58e6f6a9f5e99f31a5a6d0ba3c3df1b5434fd19acac705db6d6` | `f7b7a4e088c0ed9678281655c9ac6939dfa202ccdb4b2f7a82a116687160a972` | `ef377fc23399b307d57e4857a7c7710409a62772ad8886dc45676666bda0671e` | `cf423ac5003f8af67e35dc996b0b32ec6d05e9b1b1a01c87a0841c3c8f5d29b0` | `ce27ba40f42d2e868cd0bdec16ed3940dc3432badfb9700c17cccba3fa900709` | `88472966d80142df786f13d2a0eb076b23169f366f471261d8a6b4dccaf6750a` | `f4f9335649f30377d6a6f45ace85b9703683c0ff6009e197ec8441a8a4797000` | `b083e4b21c5a44e29e71d26a47dd11569162e8487def73b27259a43b1a990a05` | `2a90c5e4286ba98792fcac9b9caa4865df2432fe67d36e95af1308ba8f22f26b` | `8fd7ba0751a00db814cf9c9ebed80a1deff70dcf680da2839f0e484dfa33bd39` | `4f88e6c6307612eb78d46ea24a704be1b8859875bbd8114e8157568444a35f7d` |
-| patched SHA-256 | `258a4c484ce018f1bf23330488f103ce059fd01c113b11df90a23169213c17ec` | `3f881e87fd5f763ad9bcf2b599858618eca17f98872aa0deb8bdcfa0480cd38e` | `cb9c1eedd73958b3084c72e5a44aa3df3871cd088c9b87e281c4e97f82f3e7e1` | `8e7f5f5f4ffbea6fa5b2291953cc323c61881981ee1e58b3e238c5bb736587dd` | `c5175b2cbe946cd60c1df09871e0ccdb25e2c99ccb22a1774105df4ab8b35965` | `07b165dd19a4b529571b22646d7f8441fa34b07f41926cf37f1e8e268e091bc7` | `a2bc2cb01b0ba24dc8a359926c5c784003083dad91910247b663a461df463d9b` | `a2bc2cb01b0ba24dc8a359926c5c784003083dad91910247b663a461df463d9b` | `c5a2def42b1f6f1738aff6ab1abfade257754f73ba66a070be996c845d3d0705` | `9ff89040f423c76815baf6fe7a12aa823aaac791564c68667497cf8ccf249779` | `a25c26d7b0d58f378c57c37477aae31b7122c39c5c3d5c3346b83b3bb323c196` | `88b2d71466242d6d0ade024313100dcb61be5c53324f6a9986dd0581c06ff73d` | `d4ecb25356a92f3b85b62fa53ea8c9da53d286bb1c8b54b8e49f5e9935aba5bd` | `145e06b25e3db54b7617a3e6c4cb94e95d96a3b5dafc9e83c734be4fee1527b4` | `7a10db8760c9ec579c8fcd5d8a7ec811a4effd422118811556d767047a0ccb3f` | `0cd6ee81a1b12611392f8cbfd87d43c4ee8483ec8cb5d46fc637d9210dbce310` | `440dbfa3b88a6ea753263bd561bc0b827a8745b9f7474f99b851439578c38a44` | `29256a68779e25d48824ce4456c515c355abbcc3e06dbdc65bc1929102cd0dbe` | `80959ba5f2d56218f2194ccb3afcd33b579a9ebbcd4e5be5b440834ea7ec8be5` | `6d236844ea75903ff3374d7252dab347d0b73865981ce0d14046f9fbe3159c39` | `d944d8ffed5e25b2ca47637ef1c04c781208f01cad2edb28cc9f7b34b273684e` |
-| patch SHA-256 | `96e8d56000099b288abd3f4ad18b5a1c25d48e970178f79a5f568402af7fe78d` | `7c7bd2e92f065e534ea1b5a3af1f68f98718310e33bce8cbc1e4e81ff4a50b35` | `f8854896382e11bfa59b309721fb43fcb5377cee62190e00aee1d94ab6d1769e` | `6cfb4e64dab5822619ce826ae61d57d3ffaa4ceb9fb71896e827c391a1728133` | `60176a5546782dc821a7611015c96d2bb72da4ad0b3762035cbd901fbf9769c5` | `7dc969f49c0da7a7f18569c772ba0a27b93de7b637990d3f5f8af42e03cb42a0` | `6bf7536c8b70c0fe58290791e6f6d9e8bfde98de91b10b456a7379bd5889f2b5` | `6bf7536c8b70c0fe58290791e6f6d9e8bfde98de91b10b456a7379bd5889f2b5` | `5d6fd5ecf6a3393db7289fb4474c74b50aaaf013f66c8c56f2cf1bc5ac6077b5` | `0cf4ad2c45f7de23c88126af1dd499bfb8a9936598002fc76f75dc22b914c615` | `5cf36f8e392800c67848ca615e0b328e4ff4a91753fc634e047881d3c49a2e05` | `1a7bd212b86d5490c3f7a1debecb9ef95c8493049aa81b8b0ab62612934737f3` | `73ecf83056fd8e95285c768b86125975ac68968447e8b1a9cfe7a55f10cc46ff` | `f54b24d316d1848a1c3c8b1d9fc3cea4972b14df9a8bd8d496fdea0435d495a5` | `744054439a65c68867a57a51c050d4ed962d966e574ac033362ac9f505f54814` | `bd8ddff2aee41167d7cda69aa4a415c768959396206fa59ddca6a53d462b7a53` | `bd8ddff2aee41167d7cda69aa4a415c768959396206fa59ddca6a53d462b7a53` | `562d81445319f88e8acc1c999516597474a058e690e882d868a3cfe1a7bc51c3` | `562d81445319f88e8acc1c999516597474a058e690e882d868a3cfe1a7bc51c3` | `562d81445319f88e8acc1c999516597474a058e690e882d868a3cfe1a7bc51c3` | `721917177eff2d976cb4acbbcebde4aa0b41390f4fedf1f24f4e697f1b26f1e8` |
-| patch hunks | 32 | 32 | 31 | 31 | 32 | 32 | 35 | 35 | 41 | 41 | 41 | 41 | 41 | 41 | 41 | 41 | 41 | 42 | 42 | 42 | 42 |
-| test assertions | 445 | 445 | 445 | 445 | 445 | 445 | 445 | 445 | 445 | 445 | 445 | 445 | 445 | 445 | 445 | 445 | 445 | 445 | 445 | 445 | 445 |
+| patched SHA-256 | `258a4c484ce018f1bf23330488f103ce059fd01c113b11df90a23169213c17ec` | `3f881e87fd5f763ad9bcf2b599858618eca17f98872aa0deb8bdcfa0480cd38e` | `cb9c1eedd73958b3084c72e5a44aa3df3871cd088c9b87e281c4e97f82f3e7e1` | `8e7f5f5f4ffbea6fa5b2291953cc323c61881981ee1e58b3e238c5bb736587dd` | `c5175b2cbe946cd60c1df09871e0ccdb25e2c99ccb22a1774105df4ab8b35965` | `07b165dd19a4b529571b22646d7f8441fa34b07f41926cf37f1e8e268e091bc7` | `4b2a5a25fbcab1c78d22ce03e931262b88f160c702d7f16aec98928eb8022008` | `4b2a5a25fbcab1c78d22ce03e931262b88f160c702d7f16aec98928eb8022008` | `26510bf2d28d68e626a4ac4750518122643415a4f86d71c5706b1d1858c3a1bc` | `20dac2495f5e3e3a2b4eb1aada58286637e65c2b5ed9d494d30783ddf13f826e` | `da2fdfdb2446c0a062cc140bb8325ba8b4f0fc0b22b7500097ac79f168587622` | `b04bb8970f311a7f9cab606b28d83217488a3290f8d63d36d6cb8b3d9345bc1f` | `ab38b9a766ea2b52c63a52e23775c2903e432819faaa789d545c09dc8035f1d3` | `2e2aa1469554f72c1f43b6ca478646ebe164543042d535164da64d59df37125c` | `12447487d5c3c65d5558b8d6494049b212facb45fefb740ad171e175960a59e6` | `4af8bad374cb8af7a8b2f732ef81b0bac98f2508da73dfa8bfa818833c13e041` | `bd7e668f8134bea237f789ffdc5b0ed8cbd2302120a1d587abcc8ab64a4bb451` | `4829fe77f6e61a2654a3fb048c770240b785472d3cf1788751a2013ec0d33671` | `482f3468baa17cc43314f5e8ed7a9ec510b48f3b5412dbe8ce0ba7352d135c3e` | `bf3e9ce209e3104998c2faa8aff922effa2c6eb2b45421b6e139d658c604f82a` | `0e288c2bf353d9bc7b362e8b36f7357ac8a1034f30864e672bfdf798cad3e1b7` |
+| patch SHA-256 | `96e8d56000099b288abd3f4ad18b5a1c25d48e970178f79a5f568402af7fe78d` | `7c7bd2e92f065e534ea1b5a3af1f68f98718310e33bce8cbc1e4e81ff4a50b35` | `f8854896382e11bfa59b309721fb43fcb5377cee62190e00aee1d94ab6d1769e` | `6cfb4e64dab5822619ce826ae61d57d3ffaa4ceb9fb71896e827c391a1728133` | `60176a5546782dc821a7611015c96d2bb72da4ad0b3762035cbd901fbf9769c5` | `7dc969f49c0da7a7f18569c772ba0a27b93de7b637990d3f5f8af42e03cb42a0` | `51a0fc65db158f4ba2e71b67827758ef3e3fe772fff0ddd77803bfeda8a2538d` | `51a0fc65db158f4ba2e71b67827758ef3e3fe772fff0ddd77803bfeda8a2538d` | `6c5caadbe3d4b5b67a98a90bf226cbda6187d318228662362afdb8c092799e04` | `8661adf4afa31a67bf07dd405d28ca22b652dfa8f3a3df7e37b033848c55398d` | `9ae1ec2ec69954e3168fb02859c14581e59ca8755d227e7a1c34e77b756f7b77` | `9562d4bd87b250bb0a2f6a3d5cf1a28d9a8fa8b054a5cc0ef02969a87bf3cd4d` | `8c9bafb5cf3b6c273874c8dda80fdbc5daed6f3b377455aa0e887548ccc4d446` | `3b5e865002b5398110aeeb83a8e3ae1939c1c76c0b353b251262f05a1859e810` | `76d1c697da02738745d276ec4f11620ebe56e44b3decd30e36b262f867789c7e` | `bc531dd7ae328eff8e6b34ae807c83b2ddf3384aac8cf612e31398855a3fd8b6` | `bc531dd7ae328eff8e6b34ae807c83b2ddf3384aac8cf612e31398855a3fd8b6` | `2bc3e5d5fb42bdb94374fa700f5467b3afab20d1d59685053b6d3d4b0ba33c7b` | `2bc3e5d5fb42bdb94374fa700f5467b3afab20d1d59685053b6d3d4b0ba33c7b` | `2bc3e5d5fb42bdb94374fa700f5467b3afab20d1d59685053b6d3d4b0ba33c7b` | `12200450c4ec25936ca4e5a2cebbf87c85830bafd9f85d5cfd5972a765841eb3` |
+| patch hunks | 32 | 32 | 31 | 31 | 32 | 32 | 40 | 40 | 44 | 44 | 44 | 44 | 44 | 44 | 44 | 44 | 44 | 43 | 43 | 43 | 43 |
+| test assertions | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 |
 
 See `README.md` for behavior and limitations.

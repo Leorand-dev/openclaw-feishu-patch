@@ -21,13 +21,14 @@ const PATCHED_MARKER = 'const useCard = renderMode !== "raw" && shouldUseFeishuC
 const resolveChannel = () => {
   const release = path.join(bundleDir, "channel.patched.mjs");
   if (fs.existsSync(release)) return { path: release, text: fs.readFileSync(release, "utf-8") };
-  const live = fs.readdirSync(bundleDir)
-    .filter((name) => name.startsWith("channel-") && name.endsWith(".mjs"))
-    .sort();
-  for (const name of live) {
-    const full = path.join(bundleDir, name);
+  const monitorText = fs.readFileSync(bundlePath, "utf-8");
+  const imports = [...new Set([...monitorText.matchAll(/\bfrom\s+["']\.\/(channel-[^/"']+\.mjs)["']/g)].map((match) => match[1]))];
+  if (imports.length !== 1) return null;
+  const full = path.join(bundleDir, imports[0]);
+  if (fs.existsSync(full)) {
     const text = fs.readFileSync(full, "utf-8");
     if (text.includes(PATCHED_MARKER)) return { path: full, text };
+    throw new Error(`The imported channel bundle is missing the outbound patch: ${imports[0]}`);
   }
   return null;
 };
@@ -62,7 +63,7 @@ ok("v5.3 a closed card keeps its state so it can be continued", monitor.includes
 ok("v5.3 the card accepts a delivery notice and reopens for it", monitor.includes('async appendNotice(text, lane = "notice")') && monitor.includes('await entry.session.appendNotice(clean, lane === "progress" ? "progress" : "notice")'));
 ok("v5.3 the dispatcher registers the card under every outbound target", monitor.includes("feishuNoticeBus.register(noticeTargets?.length ? noticeTargets : sendTarget, session, account.accountId);"));
 ok("v5.3 long texts are never swallowed into the card", monitor.includes("clean.length > FEISHU_NOTICE_MAX_CHARS"));
-ok("v5.3 answers, captions, tts and comment targets are pinned to the never lane", channel.split('noticeLane: "never"').length - 1 === 4);
+ok("v5.19 answers, captions, tts and comment targets are pinned to the never lane", channel.split('noticeLane: "never"').length - 1 >= 5);
 ok("v5.3 the reply text lane follows the turn hook", channel.includes("noticeLane: resolveFeishuNoticeLane(ctx),"));
 ok("v5.3 the gate is skipped for an explicit reply anchor", channel.includes('if (noticeLane !== "never" && !replyToMessageId && !replyInThread)'));
 ok("v5.3 a v5.2 channel is never folded by the v2 bus", monitor.includes('if (lane !== "progress" && lane !== "notice") return null;'));
@@ -76,6 +77,7 @@ if (laneStart >= 0 && laneEnd > laneStart) {
   ok("v5.3 a final payload never folds", resolveLane({ replyPayloadSendingHook: { kind: "final" } }) === "never");
   ok("v5.3 an agent-initiated send rides the notice lane", resolveLane({}) === "notice");
   ok("v5.3 an explicit never lane wins", resolveLane({ noticeLane: "never" }) === "never");
+  ok("v5.19 an explicit never lane wins over a block hook", resolveLane({ noticeLane: "never", replyPayloadSendingHook: { kind: "block" } }) === "never");
   ok("v5.3 a hook-less final answer never folds", resolveLane({ replyPayloadSendingHook: { kind: "final" }, noticeLane: "notice" }) === "never");
 } else {
   ok("v5.3 the lane resolver is present in the channel bundle", false);

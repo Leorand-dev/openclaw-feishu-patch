@@ -501,7 +501,7 @@
 +			}
 +			const ok = await entry.session.appendNotice(clean, lane === "progress" ? "progress" : "notice").catch(() => false);
 +			if (!ok) return null;
-+			touch(key, entry.session);
++			if (cards.get(key) === entry) touch(key, entry.session);
 +			return { messageId: entry.session.noticeMessageId(), cardId: entry.session.noticeCardId(), chatId: to, kind: "card-notice" };
 +		}
 +	};
@@ -1178,7 +1178,7 @@
  				await removeTypingIndicator({
  					cfg,
  					state: typingState,
-@@ -1458,12 +2356,40 @@
+@@ -1458,12 +2356,41 @@
  	let previewBlockOffset = 0;
  	let reasoningText = "";
  	let statusLine = "";
@@ -1203,6 +1203,7 @@
 +	let toolHeartbeatTimer = null;
 +	let answerPageIndex = 1;
 +	let answerPageOffset = 0;
++	let answerPagePrefix = "";
 +	let answerPagePending = false;
 +	let turnClosing = false;
 +	let idleHoldTimer = null;
@@ -1219,7 +1220,7 @@
  	let sentIndependentBlockText = false;
  	let partialUpdateQueue = Promise.resolve();
  	let streamingStartPromise = null;
-@@ -1475,30 +2401,493 @@
+@@ -1475,30 +2402,505 @@
  	let activeIdleSideEffectsPromise = null;
  	let idleRequestedForReply = false;
  	let replyLifecycleStateInitialized = false;
@@ -1591,7 +1592,7 @@
 +	 */
 +	const answerPageText = (fullText) => {
 +		const text = String(fullText ?? "");
-+		if (answerPageOffset <= 0) return text;
++		if (answerPageOffset <= 0 || !text.startsWith(answerPagePrefix)) return text;
 +		return text.length > answerPageOffset ? text.slice(answerPageOffset) : "";
 +	};
 +	const answerPageBytes = (text) => cardContentJsonBytes(text);
@@ -1635,15 +1636,19 @@
 +			// text is skipped for the rest of the turn.
 +			const pageClosed = pageResult !== null && pageResult !== void 0 && pageResult.visibleReplySent === true && pageResult.content === pageText;
 +			if (!pageClosed) return false;
-+			answerPageOffset += cut;
++			answerPagePrefix += pageText;
++			answerPageOffset = answerPagePrefix.length;
++			// A discard may have arrived during close. Keep the visible prefix, not a new preview.
++			if (turnClosing) return false;
 +			answerPageIndex += 1;
 +			streaming = null;
 +			streamingStartPromise = null;
-+			partialUpdateQueue = Promise.resolve();
++			// Keep one queue across pages: the turn close must await this entire handoff.
 +			startStreaming();
 +			if (streamingStartPromise) await streamingStartPromise;
 +			const remainder = answerPageText(fullText);
-+			if (remainder && streaming?.isActive()) await streaming.update(remainder).catch((error) => {
++			const preview = answerPageBytes(remainder) <= ANSWER_PAGE_MAX_BYTES ? remainder : remainder.slice(0, fitAnswerPageCut(remainder, ANSWER_PAGE_MAX_BYTES));
++			if (!turnClosing && preview && streaming?.isActive()) await streaming.update(preview).catch((error) => {
 +				params.runtime.error?.(`feishu[${account.accountId}] answer page update failed: ${String(error)}`);
 +				return false;
 +			});
@@ -1657,6 +1662,11 @@
 +		// v5.0.1: `renderMode: "text"` means "no cards"; paging must not turn a long answer into
 +		// one. A closing turn must not open a card either.
 +		if (turnClosing || !streamingEnabled || renderMode === "raw" || renderMode === "text") return false;
++		if (answerPagePrefix && !String(fullText ?? "").startsWith(answerPagePrefix)) {
++			answerPagePrefix = "";
++			answerPageOffset = 0;
++			answerPageIndex = 1;
++		}
 +		if (answerPageBytes(fullText) <= ANSWER_PAGE_MAX_BYTES) return false;
 +		if (answerPageIndex >= ANSWER_PAGE_MAX_COUNT && answerPageBytes(answerPageText(fullText)) > ANSWER_PAGE_MAX_BYTES) return false;
 +		let broke = false;
@@ -1674,6 +1684,9 @@
 -			text: combined,
 -			accountId: account.accountId,
 -			runtime: params.runtime
++		// The close owns the queue tail, including any start/prewarm replay. It reads the
++		// latest streamText after draining; do not append work behind its barrier.
++		if (inFlightStreamingClose) return;
 +		if (prewarmStatusLine && statusLine !== prewarmStatusLine) prewarmStatusLine = "";
 +		if (prewarmStatusLine && String(combined ?? "").trim()) {
 +			statusLine = "";
@@ -1693,7 +1706,7 @@
 +				params.runtime.error?.(`feishu[${account.accountId}] answer paging failed: ${String(error)}`);
 +			}
 +			const session = streaming;
-+			if (!session?.isActive()) return;
++			if (turnClosing || !session?.isActive()) return;
 +			const pageText = answerPageText(combined);
 +			// v5.0.1: past the last page the card must not be written oversize (that trips the
 +			// content write breaker); the final fallback (discard + message) takes over instead.
@@ -1725,7 +1738,7 @@
  			if (previewText.startsWith(nextText, offset)) {
  				previewBlockOffset = offset + nextText.length;
  				return;
-@@ -1508,8 +2897,7 @@
+@@ -1508,8 +2910,7 @@
  			previewText = nextText;
  			streamText = `${snapshotBaseText}${nextText}`;
  		}
@@ -1735,7 +1748,7 @@
  	};
  	const startStreaming = () => {
  		if (!streamingEnabled || streamingStartPromise || streaming || isStreamingStartBackedOff(account.accountId)) return;
-@@ -1521,8 +2909,10 @@
+@@ -1521,8 +2922,10 @@
  				httpTimeoutMs: resolveConfiguredHttpTimeoutMs(account)
  			} : null;
  			if (!creds) return;
@@ -1747,7 +1760,7 @@
  			try {
  				const cardHeader = resolveCardHeader(agentId, identity);
  				const cardNote = resolveCardNote(agentId, identity, responsePrefixContextProvider());
-@@ -1535,6 +2925,10 @@
+@@ -1535,6 +2938,10 @@
  					note: cardNote
  				});
  				streamingStartBackoffUntilByAccount.delete(account.accountId);
@@ -1758,7 +1771,7 @@
  			} catch (error) {
  				streamingStartBackoffUntilByAccount.set(account.accountId, performance.now() + STREAMING_START_FAILURE_BACKOFF_MS);
  				params.runtime.error(`feishu[${account.accountId}]: streaming start failed; using non-streaming card fallback for ${STREAMING_START_FAILURE_BACKOFF_MS / 1e3}s: ${String(error)}`);
-@@ -1546,6 +2940,7 @@
+@@ -1546,6 +2953,7 @@
  		})();
  	};
  	const resetStreamingState = () => {
@@ -1766,7 +1779,7 @@
  		streaming = null;
  		streamingStartPromise = null;
  		partialUpdateQueue = Promise.resolve();
-@@ -1553,10 +2948,36 @@
+@@ -1553,40 +2961,92 @@
  		lastPartial = "";
  		reasoningText = "";
  		statusLine = "";
@@ -1797,29 +1810,55 @@
 +		callStartTimes.clear();
 +		answerPageIndex = 1;
 +		answerPageOffset = 0;
++		answerPagePrefix = "";
 +		answerPagePending = false;
 +		turnStartedAt = 0;
 +		if (!heldClose) toolFailureCount = 0;
  	};
  	const performStreamingClose = async (disposition) => {
- 		const streamingToClose = streaming;
-@@ -1568,6 +2989,15 @@
- 		const updateQueueToClose = partialUpdateQueue;
+-		const streamingToClose = streaming;
+-		if (!streamingToClose) return lastStreamingSettlement ?? {
++		if (!streaming && !answerPageOffset) return lastStreamingSettlement ?? {
+ 			disposition,
+ 			result: noVisibleFeishuReplyDelivery
+ 		};
++		// v5.19: a page close can retire the current session and start another. Let the
++		// bounded queue finish before capturing either the session or its offset. Only
++		// discard cancels a transition; ordinary idle must still deliver the remainder.
++		if (disposition === "discarded") turnClosing = true;
++		await partialUpdateQueue.catch((error) => params.runtime.error?.(`feishu[${account.accountId}] streaming queue drain failed: ${String(error)}`));
++		// A final snapshot may have grown while the queue was draining.
++		if (disposition === "closed") for (let attempt = 0; attempt < ANSWER_PAGE_MAX_COUNT; attempt += 1) {
++			const snapshot = buildContentText(reasoningText, streamText);
++			await ensureAnswerPaging(snapshot).catch((error) => params.runtime.error?.(`feishu[${account.accountId}] final answer paging failed: ${String(error)}`));
++			if (snapshot === buildContentText(reasoningText, streamText)) break;
++		}
++		const streamingToClose = streaming;
+ 		const startPromiseToClose = streamingStartPromise;
+-		const updateQueueToClose = partialUpdateQueue;
  		const finalizedAnswerText = streamText;
  		const finalizedReasoningText = reasoningText;
 +		const heldClose = idleHeldClose;
 +		// v5.0.1: the close must know which page it is closing *before* `resetStreamingState()`
 +		// clears the offset, and it must not let a queued write open a fresh page while it drains.
-+		const pageOffsetToClose = answerPageOffset;
++		const pagePrefixToClose = answerPagePrefix;
++		const pageOffsetToClose = String(finalizedAnswerText ?? "").startsWith(pagePrefixToClose) ? pagePrefixToClose.length : 0;
 +		turnClosing = true;
 +		toolPhaseCompleted = true;
-+		const finalStatusLine = disposition === "closed" ? heldClose ? buildHeldStatusLine() : buildFinalStatusLine(streamingToClose.noticeCount) : "";
++		const finalStatusLine = disposition === "closed" ? heldClose ? buildHeldStatusLine() : buildFinalStatusLine(streamingToClose?.noticeCount) : "";
 +		const finalDetails = disposition === "closed" ? toolEvents.length === 0 ? String(reasoningText ?? "").trim() ? buildThinkingDetailsElement() : "empty" : buildDetailsElement() : void 0;
 +		const finalDetailsFallback = disposition === "closed" ? buildDetailsContent() : "";
  		const outcome = {
  			disposition,
- 			content: finalizedAnswerText
-@@ -1579,14 +3009,18 @@
+-			content: finalizedAnswerText
++			content: finalizedAnswerText,
++			pageOffset: pageOffsetToClose,
++			pagePrefix: pagePrefixToClose
+ 		};
+ 		resetStreamingState();
+ 		try {
+ 			if (startPromiseToClose) await startPromiseToClose;
+-			await updateQueueToClose;
  			let result = noVisibleFeishuReplyDelivery;
  			let finalizationError;
  			if (streamingToClose?.isActive()) {
@@ -1841,15 +1880,18 @@
  					}
  				} catch (error) {
  					if (!isChannelPartialDeliveryError(error)) throw error;
-@@ -1594,6 +3028,7 @@
+@@ -1594,8 +3054,9 @@
  					finalizationError = error;
  				}
  				result = closed;
 +				if (disposition === "closed" && finalizationError === void 0) lastClosedSession = streamingToClose;
  				if (result.visibleReplySent) visibleReplySent = true;
- 				if (disposition === "closed" && result.visibleReplySent && finalizedAnswerText && (finalizationError === void 0 || result.content === text)) deliveredFinalTexts.add(finalizedAnswerText);
+-				if (disposition === "closed" && result.visibleReplySent && finalizedAnswerText && (finalizationError === void 0 || result.content === text)) deliveredFinalTexts.add(finalizedAnswerText);
++				if (disposition === "closed" && result.visibleReplySent && result.finalTextAccepted !== false && finalizedAnswerText && (finalizationError === void 0 || result.content === text)) deliveredFinalTexts.add(finalizedAnswerText);
  			}
-@@ -1608,6 +3043,8 @@
+ 			return {
+ 				...outcome,
+@@ -1608,6 +3069,8 @@
  				result: noVisibleFeishuReplyDelivery,
  				error
  			};
@@ -1858,7 +1900,13 @@
  		}
  	};
  	const closeStreaming = (disposition = "closed") => {
-@@ -1644,8 +3081,18 @@
+@@ -1639,13 +3102,24 @@
+ 		if (inFlightStreamingClose && !streaming) return;
+ 		const outcome = await closeStreaming("discarded");
+ 		if (outcome.error !== void 0) throw toStringifiedError(outcome.error);
++		return outcome.pagePrefix ?? "";
+ 	};
+ 	const updateStreamingStatusLine = (nextStatusLine, startIfNeeded = true) => {
  		statusLine = nextStatusLine;
  		if (!Boolean(streaming?.isActive() || streamingStartPromise) && (!startIfNeeded || renderMode !== "card")) return false;
  		startStreaming();
@@ -1878,7 +1926,7 @@
  	};
  	const sendChunkedTextReply = async (paramsLocal) => {
  		const header = paramsLocal.useCard ? resolveCardHeader(agentId, identity) : void 0;
-@@ -1675,6 +3122,7 @@
+@@ -1675,6 +3149,7 @@
  					text: chunk,
  					...mentions.length > 0 ? { mentions } : {}
  				};
@@ -1886,7 +1934,82 @@
  				const result = paramsLocal.useCard ? await sendStructuredCardFeishu({
  					...sendParams,
  					header,
-@@ -1908,6 +3356,7 @@
+@@ -1779,23 +3254,39 @@
+ 		return true;
+ 	};
+ 	const streamingRecoveries = /* @__PURE__ */ new WeakMap();
+-	const ensureVisibleStreamingDelivery = async (result, content, infoKind) => {
++	const ensureVisibleStreamingDelivery = async ({ result, pageOffset, pagePrefix, content: fullText }, content, infoKind) => {
+ 		if (result?.visibleReplySent === true && result.finalTextAccepted !== false || !content?.trim()) return result;
++		// Never replay pages that closeWithResult already confirmed as visible.
++		const confirmedPrefix = pagePrefix ?? fullText?.slice(0, pageOffset) ?? "";
++		const paged = pageOffset && confirmedPrefix && content.startsWith(confirmedPrefix);
++		const tail = paged ? content.slice(pageOffset) : content;
++		const remaining = paged && result.visibleReplySent && result.content && tail.startsWith(result.content) ? tail.slice(result.content.length) : tail;
++		if (!remaining) return { ...result, visibleReplySent: true, finalTextAccepted: true, content };
+ 		let recoveries = result && streamingRecoveries.get(result);
+ 		const pending = recoveries?.get(content);
+ 		if (pending) return pending;
+ 		const recovery = sendChunkedTextReply({
+-			text: content,
+-			useCard: withinCardTableLimit(content),
++			text: remaining,
++			useCard: withinCardTableLimit(remaining),
+ 			infoKind,
+ 			preparedPostText: true
+ 		}).then((delivered) => {
++			if (remaining !== content) {
++				delivered = mergeFeishuReplyDeliveryResults([result, delivered], content);
++				if (infoKind === "final") deliveredFinalTexts.add(content);
++			}
+ 			lastStreamingSettlement = {
+ 				disposition: "closed",
+ 				result: delivered,
+ 				content
+ 			};
+ 			return delivered;
++		}).catch((fallbackError) => {
++			const partial = isChannelPartialDeliveryError(fallbackError) ? fallbackError.deliveryResult : void 0;
++			const cause = partial && fallbackError instanceof Error ? fallbackError.cause ?? fallbackError : fallbackError;
++			const acceptedTail = paged && result.visibleReplySent && result.content && tail.startsWith(result.content) ? result.content : "";
++			const retainedContent = paged ? `${confirmedPrefix}${acceptedTail}${partial?.content ?? ""}` : partial?.content ?? result?.content;
++			throw createFeishuPartialReplyDeliveryError(cause, mergeFeishuReplyDeliveryResults([result, ...partial ? [partial] : []].filter(Boolean), retainedContent));
+ 		});
+ 		if (result) {
+ 			if (!recoveries) {
+@@ -1813,10 +3304,12 @@
+ 			try {
+ 				do {
+ 					const completions = pendingStreamingDeliveries.splice(0);
+-					const closeOutcome = streaming || inFlightStreamingClose ? await closeStreaming() : completions.length > 0 && lastStreamingSettlement ? lastStreamingSettlement : {
++					const closeOutcome = streaming || answerPageOffset || inFlightStreamingClose ? await closeStreaming() : completions.length > 0 && lastStreamingSettlement ? lastStreamingSettlement : {
+ 						disposition: "closed",
+ 						result: noVisibleFeishuReplyDelivery
+ 					};
++					// An idle preview can finish without a deferred final. Recover its missing tail too.
++					if (!completions.length && closeOutcome.pageOffset && closeOutcome.disposition === "closed") await ensureVisibleStreamingDelivery(closeOutcome, closeOutcome.content, "final");
+ 					for (const completion of completions) {
+ 						const deliveryError = closeOutcome.error;
+ 						if (closeOutcome.disposition === "discarded") {
+@@ -1827,7 +3320,7 @@
+ 						}
+ 						let providerFinalized = closeOutcome.result;
+ 						try {
+-							providerFinalized = await ensureVisibleStreamingDelivery(providerFinalized, completion.result.content, completion.infoKind);
++							providerFinalized = await ensureVisibleStreamingDelivery(closeOutcome, completion.result.content, completion.infoKind);
+ 						} catch (fallbackError) {
+ 							const fallbackPartial = isChannelPartialDeliveryError(fallbackError) ? fallbackError.deliveryResult : void 0;
+ 							const fallbackCause = fallbackPartial && fallbackError instanceof Error ? fallbackError.cause ?? fallbackError : fallbackError;
+@@ -1866,7 +3359,7 @@
+ 		finalizationError = settlement?.error;
+ 		const discarded = settlement?.disposition === "discarded";
+ 		try {
+-			if (!discarded) finalized = await ensureVisibleStreamingDelivery(finalized, paramsLocal.content, paramsLocal.infoKind) ?? finalized;
++			if (!discarded) finalized = await ensureVisibleStreamingDelivery(settlement, paramsLocal.content, paramsLocal.infoKind) ?? finalized;
+ 		} catch (fallbackError) {
+ 			fallbackPartial = isChannelPartialDeliveryError(fallbackError) ? fallbackError.deliveryResult : void 0;
+ 			const fallbackCause = fallbackPartial && fallbackError instanceof Error ? fallbackError.cause ?? fallbackError : fallbackError;
+@@ -1908,6 +3401,7 @@
  				replyLifecycleStateInitialized = true;
  				deliveredFinalTexts.clear();
  				lastStreamingSettlement = void 0;
@@ -1894,7 +2017,7 @@
  				sentIndependentBlockText = false;
  				idleRequestedForReply = false;
  				visibleReplySent = false;
-@@ -1916,9 +3365,38 @@
+@@ -1916,9 +3410,38 @@
  			if (previewStreamingEnabled && renderMode === "card") startStreaming();
  			await typingCallbacks?.onReplyStart?.();
  		},
@@ -1934,7 +2057,7 @@
  		}
  	};
  	const handleDeliveryError = async (error, info) => {
-@@ -1942,6 +3420,20 @@
+@@ -1942,6 +3465,20 @@
  			};
  		},
  		deliver: async (inputPayload, info) => {
@@ -1955,7 +2078,7 @@
  			const prepared = await renderFeishuReplyPayload(inputPayload, {
  				to: sendTarget,
  				identity,
-@@ -1949,6 +3441,23 @@
+@@ -1949,6 +3486,23 @@
  			});
  			const rendered = consumeFeishuPresentationFallbackMarker(prepared.payload);
  			const payload = rendered.payload;
@@ -1979,7 +2102,7 @@
  			const presentationCard = prepared.card;
  			const hasPresentationFallback = rendered.presentationFallback?.hasVisibleContent === true;
  			const hasIndependentPresentation = presentationCard !== void 0 || hasPresentationFallback;
-@@ -1962,6 +3471,10 @@
+@@ -1962,6 +3516,10 @@
  			const text = info?.kind === "final" && !hasIndependentPresentation ? mergeStreamingFinalText(streamText, payload.isError ? reply.text : `${snapshotBaseText.slice(0, prefixLength)}${reply.text}`, payload.isError === true && hasStreamingFinalText) : reply.text;
  			const hasText = reply.hasText;
  			const hasMedia = reply.hasMedia;
@@ -1990,7 +2113,7 @@
  			const ttsSupplement = getReplyPayloadTtsSupplement(payload);
  			const ttsTextAlreadyVisible = ttsSupplement?.visibleTextAlreadyDelivered === true;
  			const hasVoiceMedia = hasMedia && reply.mediaUrls.some((mediaUrl) => shouldSuppressFeishuTextForVoiceMedia({
-@@ -1969,11 +3482,17 @@
+@@ -1969,11 +3527,17 @@
  				...payload.audioAsVoice === true ? { audioAsVoice: true } : {},
  				ttsSupplement
  			}));
@@ -2010,7 +2133,16 @@
  			const shouldDeliverText = hasText && (!hasVoiceMedia || hasPresentationFallback) && !skipTextForDuplicateFinal;
  			const shouldDiscardStreamingPreview = info?.kind === "final" && !(hasIndependentPresentation && payload.isError === true && hasStreamingFinalText) && (hasIndependentPresentation || finalTextExceedsStreamingLimit || hasMedia && (hasVoiceMedia && !shouldDeliverText && !ttsTextAlreadyVisible || skipTextForDuplicateFinal));
  			const priorClosedStreamingSettlement = info?.kind === "final" && hasText && skipTextForDuplicateFinal && lastStreamingSettlement?.content === text ? lastStreamingSettlement : void 0;
-@@ -2024,6 +3543,28 @@
+@@ -1997,7 +3561,7 @@
+ 					});
+ 				}
+ 			};
+-			if (shouldDiscardStreamingPreview) await discardStreamingPreview();
++			const discardedPrefix = shouldDiscardStreamingPreview ? await discardStreamingPreview() : "";
+ 			if (presentationCard) {
+ 				if (hasMedia) await collectDelivery(sendMediaReplies(payload));
+ 				await collectDelivery(sendCardFeishu({
+@@ -2024,17 +3588,39 @@
  					return mergeFeishuReplyDeliveryResults(deliveredResults, text);
  				}
  				const matchingClosingStream = inFlightStreamingClose !== void 0 && closingStreamingText === text;
@@ -2039,7 +2171,11 @@
  				if (!matchingClosingStream && (info?.kind === "block" || info?.kind === "final" && useStreamingCard)) {
  					startStreaming();
  					if (streamingStartPromise) await streamingStartPromise;
-@@ -2034,7 +3575,7 @@
+ 				}
+-				if ((info?.kind === "block" || info?.kind === "final") && (streaming?.isActive() || matchingClosingStream)) {
++				if ((info?.kind === "block" || info?.kind === "final") && (streaming?.isActive() || answerPagePending || matchingClosingStream)) {
+ 					if (!matchingClosingStream) {
+ 						if (info?.kind === "block") queueStreamingUpdate(text, "delta");
  						if (info?.kind === "final") {
  							streamText = text;
  							hasStreamingFinalText = true;
@@ -2048,7 +2184,26 @@
  						}
  					}
  					if (hasMedia) try {
-@@ -2098,6 +3639,13 @@
+@@ -2048,14 +3634,16 @@
+ 					}
+ 					return deferStreamingDelivery(mergeFeishuReplyDeliveryResults(deliveredResults, text), info?.kind);
+ 				}
++				const confirmedPrefix = discardedPrefix || answerPagePrefix;
++				const fallbackText = confirmedPrefix && text.startsWith(confirmedPrefix) ? text.slice(confirmedPrefix.length) : text;
+ 				if (useStaticCard || useStreamingCard && !isStreamingStartBackedOff(account.accountId) && withinCardTableLimit(text)) deliveredResults.push(await sendChunkedTextReply({
+-					text,
++					text: fallbackText,
+ 					useCard: true,
+ 					infoKind: info?.kind
+ 				}));
+ 				else {
+ 					const firstChunkMentions = info?.kind === "final" && mentionTargets?.length ? mentionTargets : void 0;
+-					deliveredResults.push(await sendTextReply(text, info?.kind, firstChunkMentions));
++					deliveredResults.push(await sendTextReply(fallbackText, info?.kind, firstChunkMentions));
+ 				}
+ 			}
+ 			if (hasMedia) await collectDelivery(sendMediaReplies(payload, !shouldDeliverText && !ttsTextAlreadyVisible && hasVoiceMedia && hasText ? { fallbackText: text } : void 0));
+@@ -2098,6 +3686,13 @@
  				if (activeReplyKey && activeFeishuReplySenders.get(activeReplyKey) === sendMessageToolReply) activeFeishuReplySenders.delete(activeReplyKey);
  			},
  			onModelSelected,
@@ -2062,7 +2217,7 @@
  			disableBlockStreaming: !coreBlockStreamingEnabled,
  			preserveProgressCallbackStartOrder: previewStreamingEnabled ? true : void 0,
  			onPartialReply: previewStreamingEnabled ? (payload) => {
-@@ -2107,30 +3655,68 @@
+@@ -2107,30 +3702,68 @@
  					trim: "both"
  				});
  				if (!cleaned) return false;
@@ -2134,7 +2289,7 @@
  				const statusLineLocal = formatChannelProgressDraftLineForEntry(account.config, {
  					event: "item",
  					itemKind,
-@@ -2145,11 +3731,33 @@
+@@ -2145,11 +3778,33 @@
  				lastPartial = "";
  				previewText = "";
  				previewBlockOffset = 0;
@@ -2171,7 +2326,7 @@
  		},
  		ensureNoVisibleReplyFallback
  	};
-@@ -3008,6 +4616,7 @@
+@@ -3008,6 +4663,7 @@
  			chatId: ctx.chatId,
  			sendTarget: feishuReplyTarget,
  			sourceTarget: feishuTo,
@@ -2179,7 +2334,7 @@
  			replyToMessageId: replyTargetMessageId,
  			typingTargetMessageId,
  			skipReplyToInMessages: !isGroup && !directThreadReply,
-@@ -3110,7 +4719,8 @@
+@@ -3110,7 +4766,8 @@
  						agentId,
  						allowReasoningPreview,
  						identity: resolveAgentOutboundIdentity(cfg, agentId),

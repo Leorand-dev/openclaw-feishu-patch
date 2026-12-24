@@ -18,9 +18,8 @@
 #   1  usage error, or the target is not a recognised build (status=unknown)
 #   2  the patch does not apply, or a hash verification failed
 #   3  another install holds the lock
-#   4  the channel-bundle phase failed (a pre-flight failure leaves every file
-#      untouched; if the channel bundle changes between the pre-flight and the
-#      write, the monitor is already patched and --rollback restores it)
+#   4  the channel-bundle phase failed (staging leaves live files untouched;
+#      a commit failure attempts compensation and reports both remaining hashes)
 #   5  --restart could not restart the gateway or the health probe failed
 #   6  rollback / in-place upgrade is impossible (no hash-matching pristine backup)
 #
@@ -117,7 +116,7 @@ sum() {
 }
 
 # BEGIN GENERATED VERSIONS
-PATCH_VERSION="5.18"
+PATCH_VERSION="5.19"
 VERSIONS=(
   "2026.11.1	6dbfa74bcad154b68d206f7d54883b8679a3b308332954a29f2d0f91af7bddb7	258a4c484ce018f1bf23330488f103ce059fd01c113b11df90a23169213c17ec	96e8d56000099b288abd3f4ad18b5a1c25d48e970178f79a5f568402af7fe78d	patches/2026.11.1/feishu-tool-aggregation.patch	-	-	-	-"
   "2026.11.2	44f6d50f1fe6dbfa9cfb12aef47e954589391929721d985deb2ecf976de4aab6	3f881e87fd5f763ad9bcf2b599858618eca17f98872aa0deb8bdcfa0480cd38e	7c7bd2e92f065e534ea1b5a3af1f68f98718310e33bce8cbc1e4e81ff4a50b35	patches/2026.11.2/feishu-tool-aggregation.patch	-	-	-	-"
@@ -126,22 +125,22 @@ VERSIONS=(
   "2026.11.6	36a2c58e4e0b8887e372cf881321c4c0c876a35e9039f5b6b72326122d29517c	8e7f5f5f4ffbea6fa5b2291953cc323c61881981ee1e58b3e238c5bb736587dd	6cfb4e64dab5822619ce826ae61d57d3ffaa4ceb9fb71896e827c391a1728133	patches/2026.11.6/feishu-tool-aggregation.patch	-	-	-	-"
   "2026.11.7	1bee687d4849b1628d536ee8490f66b6ae761d2bfc980fd24ffaa53a4259d74e	c5175b2cbe946cd60c1df09871e0ccdb25e2c99ccb22a1774105df4ab8b35965	60176a5546782dc821a7611015c96d2bb72da4ad0b3762035cbd901fbf9769c5	patches/2026.11.7/feishu-tool-aggregation.patch	-	-	-	-"
   "2026.11.9	359a1e8eb4e072a0f6cccd3f0b7cb63a4cec4194d678e87c286737a4bab5b880	07b165dd19a4b529571b22646d7f8441fa34b07f41926cf37f1e8e268e091bc7	7dc969f49c0da7a7f18569c772ba0a27b93de7b637990d3f5f8af42e03cb42a0	patches/2026.11.9/feishu-tool-aggregation.patch	-	-	-	-"
-  "2026.11.10	b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc	a2bc2cb01b0ba24dc8a359926c5c784003083dad91910247b663a461df463d9b	6bf7536c8b70c0fe58290791e6f6d9e8bfde98de91b10b456a7379bd5889f2b5	patches/2026.11.10/feishu-tool-aggregation.patch	-	-	-	-"
-  "2026.11.12	b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc	a2bc2cb01b0ba24dc8a359926c5c784003083dad91910247b663a461df463d9b	6bf7536c8b70c0fe58290791e6f6d9e8bfde98de91b10b456a7379bd5889f2b5	patches/2026.11.12/feishu-tool-aggregation.patch	-	-	-	-"
-  "2026.11.13	fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327	c5a2def42b1f6f1738aff6ab1abfade257754f73ba66a070be996c845d3d0705	5d6fd5ecf6a3393db7289fb4474c74b50aaaf013f66c8c56f2cf1bc5ac6077b5	patches/2026.11.13/feishu-tool-aggregation.patch	cb2e5061d1215ce632b12136ae678966e490f4fed6847fc542ac133787728527	cbeb3da81659313a14ee03ed7d52bb8b435b54667d051218db5cc4bfec5a03c3	6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a0711379afd0	patches/2026.11.13/channel.patch"
-  "2026.12.1	edf7751f083494d54130cb2f0a8c53859e85bd0e28fa3348841cf599dbca2abf	9ff89040f423c76815baf6fe7a12aa823aaac791564c68667497cf8ccf249779	0cf4ad2c45f7de23c88126af1dd499bfb8a9936598002fc76f75dc22b914c615	patches/2026.12.1/feishu-tool-aggregation.patch	553a51b9493f22510ffa7d05ff187ce69c86878bd1a3c9aee620d44745395d78	57b05a0f06b33af6cd070e5a86ba1daae9ae0bb72f49b2465f80f068e77ce6b6	6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a0711379afd0	patches/2026.12.1/channel.patch"
-  "2026.12.3	40bb788ef026b58e6f6a9f5e99f31a5a6d0ba3c3df1b5434fd19acac705db6d6	a25c26d7b0d58f378c57c37477aae31b7122c39c5c3d5c3346b83b3bb323c196	5cf36f8e392800c67848ca615e0b328e4ff4a91753fc634e047881d3c49a2e05	patches/2026.12.3/feishu-tool-aggregation.patch	c5abbbb12076e5b2a22ad5e08d36141bc3c77f80790929d480cf570bedf60abb	21850018f85569fe415a5985c638c9f938b02d8bd9130b30ec23184591b5f05c	6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a0711379afd0	patches/2026.12.3/channel.patch"
-  "2026.12.4	40bb788ef026b58e6f6a9f5e99f31a5a6d0ba3c3df1b5434fd19acac705db6d6	a25c26d7b0d58f378c57c37477aae31b7122c39c5c3d5c3346b83b3bb323c196	5cf36f8e392800c67848ca615e0b328e4ff4a91753fc634e047881d3c49a2e05	patches/2026.12.4/feishu-tool-aggregation.patch	c5abbbb12076e5b2a22ad5e08d36141bc3c77f80790929d480cf570bedf60abb	21850018f85569fe415a5985c638c9f938b02d8bd9130b30ec23184591b5f05c	6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a0711379afd0	patches/2026.12.4/channel.patch"
-  "2026.12.5	f7b7a4e088c0ed9678281655c9ac6939dfa202ccdb4b2f7a82a116687160a972	88b2d71466242d6d0ade024313100dcb61be5c53324f6a9986dd0581c06ff73d	1a7bd212b86d5490c3f7a1debecb9ef95c8493049aa81b8b0ab62612934737f3	patches/2026.12.5/feishu-tool-aggregation.patch	45eee7f09b95ee346a2f42643638998d8d06c1c6ce6beb8af435330887d08e77	e19b57cfd6416fba0610a41e51cc6c79d321cf853be88eddf0a27d3884d5a1c9	6d5d04ae2f8d3ae294cd018a1b134fc3b2868a4ebb40e4dc6099a0711379afd0	patches/2026.12.5/channel.patch"
-  "2026.12.6	ef377fc23399b307d57e4857a7c7710409a62772ad8886dc45676666bda0671e	d4ecb25356a92f3b85b62fa53ea8c9da53d286bb1c8b54b8e49f5e9935aba5bd	73ecf83056fd8e95285c768b86125975ac68968447e8b1a9cfe7a55f10cc46ff	patches/2026.12.6/feishu-tool-aggregation.patch	5888794d3e49e605aad1b9c35bf7e72b5c945f0e4dcd11cae628d9d570bba60d	72192aa537179b20e901ee06a34ae0830b426e442d7558e825a8ba5d28eb98a3	ab3eb23866ac0f065fd922533f0fd35c64756de7490148ecdb1868636a8581c2	patches/2026.12.6/channel.patch"
-  "2026.12.7	cf423ac5003f8af67e35dc996b0b32ec6d05e9b1b1a01c87a0841c3c8f5d29b0	145e06b25e3db54b7617a3e6c4cb94e95d96a3b5dafc9e83c734be4fee1527b4	f54b24d316d1848a1c3c8b1d9fc3cea4972b14df9a8bd8d496fdea0435d495a5	patches/2026.12.7/feishu-tool-aggregation.patch	25322483e98b380fc14e563abff8c8d6a5de951402a01941836657e743a53865	e62c578b86147821fdc99c8dc25647e62d29a231cb0cb2bf226bb29ab2e59065	b41ddb1016ab0d3b4d626ecea8e54de0f0b9cd22c9a0b463d55682b4a88afa93	patches/2026.12.7/channel.patch"
-  "2026.12.10	ce27ba40f42d2e868cd0bdec16ed3940dc3432badfb9700c17cccba3fa900709	7a10db8760c9ec579c8fcd5d8a7ec811a4effd422118811556d767047a0ccb3f	744054439a65c68867a57a51c050d4ed962d966e574ac033362ac9f505f54814	patches/2026.12.10/feishu-tool-aggregation.patch	77c009eb8ce0502de8300962a8b5db2b57f537af32d1b15c639bbcdda7373aab	f12c11f60b4055e2121dfe6f3292070bdc9fc482693f524c6a6b3a7c92258573	b41ddb1016ab0d3b4d626ecea8e54de0f0b9cd22c9a0b463d55682b4a88afa93	patches/2026.12.10/channel.patch"
-  "2026.12.12	88472966d80142df786f13d2a0eb076b23169f366f471261d8a6b4dccaf6750a	0cd6ee81a1b12611392f8cbfd87d43c4ee8483ec8cb5d46fc637d9210dbce310	bd8ddff2aee41167d7cda69aa4a415c768959396206fa59ddca6a53d462b7a53	patches/2026.12.12/feishu-tool-aggregation.patch	becb90667303ed49d2a0fe32f6acad634f7d9aa1c2336ab3593b8d6b4c73fe53	569822ec4cad33090027f1a39febbd35bb79d74ab3cae88a4cee0c196e432373	b41ddb1016ab0d3b4d626ecea8e54de0f0b9cd22c9a0b463d55682b4a88afa93	patches/2026.12.12/channel.patch"
-  "2026.12.13	f4f9335649f30377d6a6f45ace85b9703683c0ff6009e197ec8441a8a4797000	440dbfa3b88a6ea753263bd561bc0b827a8745b9f7474f99b851439578c38a44	bd8ddff2aee41167d7cda69aa4a415c768959396206fa59ddca6a53d462b7a53	patches/2026.12.13/feishu-tool-aggregation.patch	4071b2003d8df548d4863ff72f96a0668cef685fd7c93039116095a696c50817	1ab6e5dc5252a85e5c288d41a99607e404c1cf755c1dcaaf56d97d98879f21fb	d23e2f43cc90fda91699a9709865b7a4770f7a72d93bba8112b5a7e074e965a3	patches/2026.12.13/channel.patch"
-  "2026.12.15	b083e4b21c5a44e29e71d26a47dd11569162e8487def73b27259a43b1a990a05	29256a68779e25d48824ce4456c515c355abbcc3e06dbdc65bc1929102cd0dbe	562d81445319f88e8acc1c999516597474a058e690e882d868a3cfe1a7bc51c3	patches/2026.12.15/feishu-tool-aggregation.patch	71f1bc79679de8c733ac85c887b31f9ffec532b8874b848bd9203ed1bc5f1ff5	637ba52f3e4ad06095870ba5313b8f71566ee0d6fb4ac0f0ce5b7ea0e6ab85a2	d903e9f2dbb13449be2fc6ccd458992ceee7411e24c7ea17b344fff136cff6fd	patches/2026.12.15/channel.patch"
-  "2026.12.16	2a90c5e4286ba98792fcac9b9caa4865df2432fe67d36e95af1308ba8f22f26b	80959ba5f2d56218f2194ccb3afcd33b579a9ebbcd4e5be5b440834ea7ec8be5	562d81445319f88e8acc1c999516597474a058e690e882d868a3cfe1a7bc51c3	patches/2026.12.16/feishu-tool-aggregation.patch	46932f3ce2d20d77f45a7865345005d5d042b9e335ea190e7ace0575e79e3226	b0b782baf587a3f61ad04b7c95f88b37686242e6c2eb1959ac0fcdb61a75469d	d903e9f2dbb13449be2fc6ccd458992ceee7411e24c7ea17b344fff136cff6fd	patches/2026.12.16/channel.patch"
-  "2026.12.17	8fd7ba0751a00db814cf9c9ebed80a1deff70dcf680da2839f0e484dfa33bd39	6d236844ea75903ff3374d7252dab347d0b73865981ce0d14046f9fbe3159c39	562d81445319f88e8acc1c999516597474a058e690e882d868a3cfe1a7bc51c3	patches/2026.12.17/feishu-tool-aggregation.patch	0d98a6afdb4c189f0f6e4b14e567d3d2ef43a4100d245b5a7bf23531c094fb23	81f5f8fbd0924e673e7ad77eca32246b09007a2b57b0e1bc3759b02348eaef71	d903e9f2dbb13449be2fc6ccd458992ceee7411e24c7ea17b344fff136cff6fd	patches/2026.12.17/channel.patch"
-  "2026.12.18	4f88e6c6307612eb78d46ea24a704be1b8859875bbd8114e8157568444a35f7d	d944d8ffed5e25b2ca47637ef1c04c781208f01cad2edb28cc9f7b34b273684e	721917177eff2d976cb4acbbcebde4aa0b41390f4fedf1f24f4e697f1b26f1e8	patches/2026.12.18/feishu-tool-aggregation.patch	33ad233af759e27217fcbb993c27f3653e088e05b61365ff8e90d9b4fba93a00	22ba9ba2176e1efa16966014762d6af0a3d3b73b1b62b8a585db62c3c8539c7d	d903e9f2dbb13449be2fc6ccd458992ceee7411e24c7ea17b344fff136cff6fd	patches/2026.12.18/channel.patch"
+  "2026.11.10	b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc	4b2a5a25fbcab1c78d22ce03e931262b88f160c702d7f16aec98928eb8022008	51a0fc65db158f4ba2e71b67827758ef3e3fe772fff0ddd77803bfeda8a2538d	patches/2026.11.10/feishu-tool-aggregation.patch	-	-	-	-"
+  "2026.11.12	b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc	4b2a5a25fbcab1c78d22ce03e931262b88f160c702d7f16aec98928eb8022008	51a0fc65db158f4ba2e71b67827758ef3e3fe772fff0ddd77803bfeda8a2538d	patches/2026.11.12/feishu-tool-aggregation.patch	-	-	-	-"
+  "2026.11.13	fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327	26510bf2d28d68e626a4ac4750518122643415a4f86d71c5706b1d1858c3a1bc	6c5caadbe3d4b5b67a98a90bf226cbda6187d318228662362afdb8c092799e04	patches/2026.11.13/feishu-tool-aggregation.patch	cb2e5061d1215ce632b12136ae678966e490f4fed6847fc542ac133787728527	18c94a789d7c161e63549e66345c3c2a3e56d4476adb7c12b8ecb69d44e5ffcb	6123935d7eb80cf69c3194bf4f746e130bf77106b6b49d5da00d95be7539996c	patches/2026.11.13/channel.patch"
+  "2026.12.1	edf7751f083494d54130cb2f0a8c53859e85bd0e28fa3348841cf599dbca2abf	20dac2495f5e3e3a2b4eb1aada58286637e65c2b5ed9d494d30783ddf13f826e	8661adf4afa31a67bf07dd405d28ca22b652dfa8f3a3df7e37b033848c55398d	patches/2026.12.1/feishu-tool-aggregation.patch	553a51b9493f22510ffa7d05ff187ce69c86878bd1a3c9aee620d44745395d78	8faceb4898ebbaa8fd6536cb0a7e15648846b61b9369ee94d4a1e5c6ea456875	6123935d7eb80cf69c3194bf4f746e130bf77106b6b49d5da00d95be7539996c	patches/2026.12.1/channel.patch"
+  "2026.12.3	40bb788ef026b58e6f6a9f5e99f31a5a6d0ba3c3df1b5434fd19acac705db6d6	da2fdfdb2446c0a062cc140bb8325ba8b4f0fc0b22b7500097ac79f168587622	9ae1ec2ec69954e3168fb02859c14581e59ca8755d227e7a1c34e77b756f7b77	patches/2026.12.3/feishu-tool-aggregation.patch	c5abbbb12076e5b2a22ad5e08d36141bc3c77f80790929d480cf570bedf60abb	bd1f398152a072135768f0cc62356fdb5e322601a3752ab8435955e07948fe49	6123935d7eb80cf69c3194bf4f746e130bf77106b6b49d5da00d95be7539996c	patches/2026.12.3/channel.patch"
+  "2026.12.4	40bb788ef026b58e6f6a9f5e99f31a5a6d0ba3c3df1b5434fd19acac705db6d6	da2fdfdb2446c0a062cc140bb8325ba8b4f0fc0b22b7500097ac79f168587622	9ae1ec2ec69954e3168fb02859c14581e59ca8755d227e7a1c34e77b756f7b77	patches/2026.12.4/feishu-tool-aggregation.patch	c5abbbb12076e5b2a22ad5e08d36141bc3c77f80790929d480cf570bedf60abb	bd1f398152a072135768f0cc62356fdb5e322601a3752ab8435955e07948fe49	6123935d7eb80cf69c3194bf4f746e130bf77106b6b49d5da00d95be7539996c	patches/2026.12.4/channel.patch"
+  "2026.12.5	f7b7a4e088c0ed9678281655c9ac6939dfa202ccdb4b2f7a82a116687160a972	b04bb8970f311a7f9cab606b28d83217488a3290f8d63d36d6cb8b3d9345bc1f	9562d4bd87b250bb0a2f6a3d5cf1a28d9a8fa8b054a5cc0ef02969a87bf3cd4d	patches/2026.12.5/feishu-tool-aggregation.patch	45eee7f09b95ee346a2f42643638998d8d06c1c6ce6beb8af435330887d08e77	dfdc698e35d572fe17cf775b8798a1a599874518122261a9ca95c825fb488bc0	6123935d7eb80cf69c3194bf4f746e130bf77106b6b49d5da00d95be7539996c	patches/2026.12.5/channel.patch"
+  "2026.12.6	ef377fc23399b307d57e4857a7c7710409a62772ad8886dc45676666bda0671e	ab38b9a766ea2b52c63a52e23775c2903e432819faaa789d545c09dc8035f1d3	8c9bafb5cf3b6c273874c8dda80fdbc5daed6f3b377455aa0e887548ccc4d446	patches/2026.12.6/feishu-tool-aggregation.patch	5888794d3e49e605aad1b9c35bf7e72b5c945f0e4dcd11cae628d9d570bba60d	06f02d68e8f04023e6173658347ac223fc33e809c5bbc5339f6edd818b36aee8	24da58f6bb6bc18f36e20e4feefa0000c34501f9a40225992fe6569f0ec30ea3	patches/2026.12.6/channel.patch"
+  "2026.12.7	cf423ac5003f8af67e35dc996b0b32ec6d05e9b1b1a01c87a0841c3c8f5d29b0	2e2aa1469554f72c1f43b6ca478646ebe164543042d535164da64d59df37125c	3b5e865002b5398110aeeb83a8e3ae1939c1c76c0b353b251262f05a1859e810	patches/2026.12.7/feishu-tool-aggregation.patch	25322483e98b380fc14e563abff8c8d6a5de951402a01941836657e743a53865	accf2b92f3b749a2fb8834c66a7e761ad72f2363957cd20069cf9ea0efa5ea9f	0d168da014d363cc6f46ee0e3972067c9dc1e29cc0fbbfc39d9974674841e3c3	patches/2026.12.7/channel.patch"
+  "2026.12.10	ce27ba40f42d2e868cd0bdec16ed3940dc3432badfb9700c17cccba3fa900709	12447487d5c3c65d5558b8d6494049b212facb45fefb740ad171e175960a59e6	76d1c697da02738745d276ec4f11620ebe56e44b3decd30e36b262f867789c7e	patches/2026.12.10/feishu-tool-aggregation.patch	77c009eb8ce0502de8300962a8b5db2b57f537af32d1b15c639bbcdda7373aab	357f18c8d510e33793dca1008e94ee1a4ba0af90e77e531ce0febdf5684b4dd1	0d168da014d363cc6f46ee0e3972067c9dc1e29cc0fbbfc39d9974674841e3c3	patches/2026.12.10/channel.patch"
+  "2026.12.12	88472966d80142df786f13d2a0eb076b23169f366f471261d8a6b4dccaf6750a	4af8bad374cb8af7a8b2f732ef81b0bac98f2508da73dfa8bfa818833c13e041	bc531dd7ae328eff8e6b34ae807c83b2ddf3384aac8cf612e31398855a3fd8b6	patches/2026.12.12/feishu-tool-aggregation.patch	becb90667303ed49d2a0fe32f6acad634f7d9aa1c2336ab3593b8d6b4c73fe53	65e86e054dd898b2cc71b099c5c5570d028ab0f8b647adf19a7f79d58f85b064	0d168da014d363cc6f46ee0e3972067c9dc1e29cc0fbbfc39d9974674841e3c3	patches/2026.12.12/channel.patch"
+  "2026.12.13	f4f9335649f30377d6a6f45ace85b9703683c0ff6009e197ec8441a8a4797000	bd7e668f8134bea237f789ffdc5b0ed8cbd2302120a1d587abcc8ab64a4bb451	bc531dd7ae328eff8e6b34ae807c83b2ddf3384aac8cf612e31398855a3fd8b6	patches/2026.12.13/feishu-tool-aggregation.patch	4071b2003d8df548d4863ff72f96a0668cef685fd7c93039116095a696c50817	a9ccf8c899d9753cbdc0faf8fa8351c1e7011de591d994276a19f76e94ee5d7b	a622550e73ced6f2a250abda7fe3aafd2fc3ea84805c3ff4f90685e1c2c423c4	patches/2026.12.13/channel.patch"
+  "2026.12.15	b083e4b21c5a44e29e71d26a47dd11569162e8487def73b27259a43b1a990a05	4829fe77f6e61a2654a3fb048c770240b785472d3cf1788751a2013ec0d33671	2bc3e5d5fb42bdb94374fa700f5467b3afab20d1d59685053b6d3d4b0ba33c7b	patches/2026.12.15/feishu-tool-aggregation.patch	71f1bc79679de8c733ac85c887b31f9ffec532b8874b848bd9203ed1bc5f1ff5	420a049932fd923be5c4d36754190d90613d92d3bfb15fb2dc5e1114801222d3	cc6fb6016041616be9635aa6c4addf69898f28d23aa49c825812b18c3ff61ce3	patches/2026.12.15/channel.patch"
+  "2026.12.16	2a90c5e4286ba98792fcac9b9caa4865df2432fe67d36e95af1308ba8f22f26b	482f3468baa17cc43314f5e8ed7a9ec510b48f3b5412dbe8ce0ba7352d135c3e	2bc3e5d5fb42bdb94374fa700f5467b3afab20d1d59685053b6d3d4b0ba33c7b	patches/2026.12.16/feishu-tool-aggregation.patch	46932f3ce2d20d77f45a7865345005d5d042b9e335ea190e7ace0575e79e3226	9d628e466a45eba19bda74ecebae365202421f9487d348584dfc213d16494ee4	cc6fb6016041616be9635aa6c4addf69898f28d23aa49c825812b18c3ff61ce3	patches/2026.12.16/channel.patch"
+  "2026.12.17	8fd7ba0751a00db814cf9c9ebed80a1deff70dcf680da2839f0e484dfa33bd39	bf3e9ce209e3104998c2faa8aff922effa2c6eb2b45421b6e139d658c604f82a	2bc3e5d5fb42bdb94374fa700f5467b3afab20d1d59685053b6d3d4b0ba33c7b	patches/2026.12.17/feishu-tool-aggregation.patch	0d98a6afdb4c189f0f6e4b14e567d3d2ef43a4100d245b5a7bf23531c094fb23	bfb453425795d0e461eb22af9fdd7e3d02373ce321b4ed9ac64f5ded7812bb4b	cc6fb6016041616be9635aa6c4addf69898f28d23aa49c825812b18c3ff61ce3	patches/2026.12.17/channel.patch"
+  "2026.12.18	4f88e6c6307612eb78d46ea24a704be1b8859875bbd8114e8157568444a35f7d	0e288c2bf353d9bc7b362e8b36f7357ac8a1034f30864e672bfdf798cad3e1b7	12200450c4ec25936ca4e5a2cebbf87c85830bafd9f85d5cfd5972a765841eb3	patches/2026.12.18/feishu-tool-aggregation.patch	33ad233af759e27217fcbb993c27f3653e088e05b61365ff8e90d9b4fba93a00	511585bb050d819957d5bd9a5a3c9798a0c5882e131d73bf6450caf986a1c3ec	cc6fb6016041616be9635aa6c4addf69898f28d23aa49c825812b18c3ff61ce3	patches/2026.12.18/channel.patch"
 )
 # END GENERATED VERSIONS
 # BEGIN GENERATED UPGRADES
@@ -177,6 +176,8 @@ KNOWN_PATCHED=(
   "de622dc85af4bda699de4c8d5d31964388da541c5d61971a365308fcd3b378c6 2026.11.12"
   "f9a3dabbcf14a1d2368062dcc75e48840deca9e774e3f3eb43ddeb14e3017e68 2026.11.12"
   "a6414dccf83a901c464e0403be0749e935ae8fc4432ce0e0e679a6e3209d1cfd 2026.11.12"
+  "a2bc2cb01b0ba24dc8a359926c5c784003083dad91910247b663a461df463d9b 2026.11.12"
+  "35d5b59c72d028d513b04f3f9050b9e78922ed32afc02bd5f25ba6ac5c091c5a 2026.11.12"
   "c24e1f7828e999b5794ef8fe3d5672fbf3217bb9b6573e525fd25a91d20fc9c5 2026.11.13"
   "790684aeede85363552facdbc9cdd032f2e17b0b1055b630b956cae39ebde4d5 2026.11.13"
   "1d88b2a39b6d7de875e28038b33686fb76815e02b21317ad5fa087431b6676c1 2026.11.13"
@@ -188,6 +189,8 @@ KNOWN_PATCHED=(
   "fd7382d4a6550efc62ea054f9ad4425364c74a315aec45eff41bccb19b3317f9 2026.11.13"
   "5ce6e1cc63400b49da12e725c8cd29521600dda65da60370d636bcb44b7bb548 2026.11.13"
   "42d6eeff2298cc337cbdc9959f7541e540a2b6a9d20ce491b026727e709e39a7 2026.11.13"
+  "c5a2def42b1f6f1738aff6ab1abfade257754f73ba66a070be996c845d3d0705 2026.11.13"
+  "44fed6d80de388e4b8a43c8a8c359014c2cc42070774296f11f576eb73f5c5b8 2026.11.13"
   "38414a346e21e5668f59f460acf0dfe635a12f10a184832fd32f7f41e4a28c54 2026.12.1"
   "8a45cae5d27aeaf3d5861083d1953329f8b60e40d643d78959bb659af4d52fb8 2026.12.1"
   "065ea3ef33727e056f2fcf53a1e2a41c5669921bc22e09c0d1a88bd722bc9f3b 2026.12.1"
@@ -195,15 +198,39 @@ KNOWN_PATCHED=(
   "eab86f511548ed16d34464649a470e391727e5bc40034129bc429e24de43e2fa 2026.12.1"
   "3a03e6b6a5d2a62725e9d8b29f4ee72b4035f58292172bfd6770a9110fa3e0e1 2026.12.1"
   "c3e48c774467ca5cc973b2d68d34a3e6ce08d2996045cc794c98ef57264167f3 2026.12.1"
+  "9ff89040f423c76815baf6fe7a12aa823aaac791564c68667497cf8ccf249779 2026.12.1"
+  "089d352bb17387146771c44b6dd49d3870250b549e11848d3c1d0c1c96693af0 2026.12.1"
   "12af77d78b137dfe3289b1e65cc51d0f9b2557a336aee0cc279ea92d15858574 2026.12.4"
   "8c44b42bbeb07fb5a267f837b0a4286095aa6f4c6a0014093b82ee0d0e96ddd5 2026.12.4"
+  "a25c26d7b0d58f378c57c37477aae31b7122c39c5c3d5c3346b83b3bb323c196 2026.12.4"
+  "ed815e032929c2a433b57714abe6c86619dddfd3ffc61f0880151e11d049e56f 2026.12.4"
   "518bb75affe05e193677a81dfc6a31b3f438bb7014f63f4318ceb8769e1d0384 2026.12.5"
   "308234e3f75fc2c62fa28859584882a7c6f0abd6499edbf897b17401a3a9d49c 2026.12.5"
+  "88b2d71466242d6d0ade024313100dcb61be5c53324f6a9986dd0581c06ff73d 2026.12.5"
+  "0d13d2509bd99c7e74db5db4523a45e7a93cec6e50c1cb6b4a0fadbf9a22a96c 2026.12.5"
   "154051ba2eec34ccb18dd4844f5aba03d0a7c102d61801e34d51eab497f854a6 2026.12.6"
   "d45c4543f8a478ae446c64bbc7108aee0b8fd8e830d1484f3a71f928adc917e8 2026.12.6"
+  "d4ecb25356a92f3b85b62fa53ea8c9da53d286bb1c8b54b8e49f5e9935aba5bd 2026.12.6"
+  "0186491f9bfaaeaee016b89f522ee0460ee0f5c77c4c7ee74bba533d6ce96d43 2026.12.6"
   "beb265387d1cdd045a8967ef360a157e8addc78f761b147521f737129c78d3d2 2026.12.7"
   "04805f04ecf49ce17f7ba06a132c717632efd7653c7286228c95be83b6052268 2026.12.7"
+  "145e06b25e3db54b7617a3e6c4cb94e95d96a3b5dafc9e83c734be4fee1527b4 2026.12.7"
+  "02fb13a294043064be67f4be23bf36d29a15cd83082477a25bf669a6099ab73b 2026.12.7"
   "367690efa1081275250864844dd3ce265ee365cc40e852b047967570dbf94107 2026.12.10"
+  "7a10db8760c9ec579c8fcd5d8a7ec811a4effd422118811556d767047a0ccb3f 2026.12.10"
+  "ec86e4854b91edcba9edb5c30e4699e49f9ef969f326704f4f67bc93dd236774 2026.12.10"
+  "0cd6ee81a1b12611392f8cbfd87d43c4ee8483ec8cb5d46fc637d9210dbce310 2026.12.12"
+  "4373b3bff0db10c0bdbd538a341ed905f8a77f231d573746c79d2498f2ce25ab 2026.12.12"
+  "440dbfa3b88a6ea753263bd561bc0b827a8745b9f7474f99b851439578c38a44 2026.12.13"
+  "21ec22345c71e96f0fdf6679320230c5c4d7f83a7b9c2f96167d35c9766e741c 2026.12.13"
+  "29256a68779e25d48824ce4456c515c355abbcc3e06dbdc65bc1929102cd0dbe 2026.12.15"
+  "e33403b2359e8a08913d4336fc6510ac724c0b4efa371ae938b5f9b4bf09d5c7 2026.12.15"
+  "80959ba5f2d56218f2194ccb3afcd33b579a9ebbcd4e5be5b440834ea7ec8be5 2026.12.16"
+  "bbabc5017bb28455fc4df7bc58233a795f94be58ccdba1f72c71ee20774be717 2026.12.16"
+  "6d236844ea75903ff3374d7252dab347d0b73865981ce0d14046f9fbe3159c39 2026.12.17"
+  "cf4abd22d4dbd7d56cbc10695294f92525cf5de5aa3d29effccf9f4ee9c5e65f 2026.12.17"
+  "d944d8ffed5e25b2ca47637ef1c04c781208f01cad2edb28cc9f7b34b273684e 2026.12.18"
+  "b5fbef5c60bd5598bbe1404cf8de94a1954db169baeb362a931a762f649ae817 2026.12.18"
 )
 # END GENERATED KNOWN_PATCHED
 # BEGIN GENERATED KNOWN_CHANNEL_PATCHED
@@ -212,9 +239,22 @@ KNOWN_CHANNEL_PATCHED=(
   "c8ca508eae3cfd0a93e73014d9039362b43a5db9e5fd6a52e1585fa61b71ac74 2026.11.13"
   "e1bbaba0d5a5fb3c05968e0553f3bd421064a7d462474caf831fa5db6b6db204 2026.11.13"
   "cf05375d661e33c62169767532e40d3063b2595cbc1e5aea438d23c7a775cb37 2026.11.13"
+  "cbeb3da81659313a14ee03ed7d52bb8b435b54667d051218db5cc4bfec5a03c3 2026.11.13"
   "43c110cd819fef007f13f73ff0964d62d45762849f937b1ced6050b5a6f7c382 2026.12.1"
   "65722611154b7940004e315b57d3aa49380cc2c7e92b5c85191308a3930d1e61 2026.12.1"
   "5192b517894dc886a481e1cd08821623e08d62facd4cb9bd79d45673e51305f5 2026.12.1"
+  "57b05a0f06b33af6cd070e5a86ba1daae9ae0bb72f49b2465f80f068e77ce6b6 2026.12.1"
+  "21850018f85569fe415a5985c638c9f938b02d8bd9130b30ec23184591b5f05c 2026.12.4"
+  "e19b57cfd6416fba0610a41e51cc6c79d321cf853be88eddf0a27d3884d5a1c9 2026.12.5"
+  "72192aa537179b20e901ee06a34ae0830b426e442d7558e825a8ba5d28eb98a3 2026.12.6"
+  "e62c578b86147821fdc99c8dc25647e62d29a231cb0cb2bf226bb29ab2e59065 2026.12.7"
+  "f12c11f60b4055e2121dfe6f3292070bdc9fc482693f524c6a6b3a7c92258573 2026.12.10"
+  "569822ec4cad33090027f1a39febbd35bb79d74ab3cae88a4cee0c196e432373 2026.12.12"
+  "1ab6e5dc5252a85e5c288d41a99607e404c1cf755c1dcaaf56d97d98879f21fb 2026.12.13"
+  "637ba52f3e4ad06095870ba5313b8f71566ee0d6fb4ac0f0ce5b7ea0e6ab85a2 2026.12.15"
+  "b0b782baf587a3f61ad04b7c95f88b37686242e6c2eb1959ac0fcdb61a75469d 2026.12.16"
+  "81f5f8fbd0924e673e7ad77eca32246b09007a2b57b0e1bc3759b02348eaef71 2026.12.17"
+  "22ba9ba2176e1efa16966014762d6af0a3d3b73b1b62b8a585db62c3c8539c7d 2026.12.18"
 )
 # END GENERATED KNOWN_CHANNEL_PATCHED
 
@@ -502,7 +542,6 @@ prune_backups() {
         *) kept="$kept$sha "; out "kept pristine backup: $b"; continue ;;
       esac
     fi
-    if [ -n "$want_target" ] && [ "$sha" = "$want_target" ]; then continue; fi
     if rm -f "$b" 2>/dev/null; then out "pruned backup: $b"; fi
   done
   return 0
@@ -527,7 +566,6 @@ prune_channel_backups() {
         *) kept="$kept$sha "; out "kept pristine channel backup: $b"; continue ;;
       esac
     fi
-    if [ -n "$want_target" ] && [ "$sha" = "$want_target" ]; then continue; fi
     if rm -f "$b" 2>/dev/null; then out "pruned channel backup: $b"; fi
   done
   return 0
@@ -599,31 +637,103 @@ verify_patch_file() {
   fi
 }
 
-# restore_atomic <src> <dest> <expected_sha> <label> <exit_code>: copy to a temp
-# file in the destination directory, verify its hash, then `mv -f` it into
-# place. The live file is never touched unless the bytes are exactly the
-# expected ones.
-restore_atomic() {
-  local src="$1" dest="$2" want="$3" label="$4" code="$5" dir tmp got
-  dir="$(dirname "$dest")"
-  tmp="$(mktemp "$dir/.rollback.XXXXXX")" || die_code "$code" "could not create a temp file in $dir"
-  register_tmp "$tmp"
-  if ! cp -p "$src" "$tmp"; then
-    die_code "$code" "could not stage $src in $tmp"
+# stage_copy <src> <dest> <expected_sha> <label> <exit_code>
+# The caller commits only after every requested file has been staged and verified.
+STAGED=""
+stage_copy() {
+  local src="$1" dest="$2" want="$3" label="$4" code="$5" got
+  STAGED="$(mktemp "$(dirname "$dest")/.rollback.XXXXXX")" || die_code "$code" "could not create a temp file next to $dest"
+  register_tmp "$STAGED"
+  if ! cp -p "$src" "$STAGED"; then
+    die_code "$code" "could not stage $src; live files were not modified"
   fi
-  got="$(sum "$tmp" 2>/dev/null || true)"
-  if [ -z "$got" ]; then
-    die_code "$code" "could not hash the staged $label"
-  fi
+  got="$(sum "$STAGED" 2>/dev/null || true)"
   if [ "$got" != "$want" ]; then
-    die_code "$code" "staged $label hash mismatch (got $got, expected $want); $dest was not modified"
+    die_code "$code" "staged $label hash mismatch (got ${got:-unreadable}, expected $want); live files were not modified"
   fi
   capture_perms "$dest"
-  apply_perms "$tmp"
-  if ! mv -f "$tmp" "$dest"; then
-    die_code "$code" "could not replace $dest"
+  apply_perms "$STAGED"
+}
+
+# Keep verified pre-transaction copies until the whole commit succeeds. Persistent
+# backups survive even when compensation fails or the process is interrupted.
+TX_M_TMP=""; TX_C_TMP=""; TX_M_BAK=""; TX_C_BAK=""
+TX_M_SHA=""; TX_C_SHA=""; TX_M_WANT=""; TX_C_WANT=""
+TX_M_TOUCHED=0; TX_C_TOUCHED=0; TX_ACTIVE=0
+backup_live() {
+  local dest="$1" prefix="$2" want="$3" code="$4"
+  SAVED="$(next_backup_path "$(dirname "$dest")" "$prefix")"
+  if ! cp -p "$dest" "$SAVED" || [ "$(sum "$SAVED" 2>/dev/null || true)" != "$want" ]; then
+    die_code "$code" "could not create a verified backup of $dest (backup: $SAVED); live files were not modified"
   fi
-  return 0
+  out "backup: $SAVED"
+}
+
+# Recovery never exits early. Report actual live and backup hashes for both files
+# even if an I/O failure also prevents restoring one of them.
+recover_one() {
+  local dest="$1" bak="$2" want="$3" tmp
+  [ "$(sum "$dest" 2>/dev/null || true)" != "$want" ] || return 0
+  tmp="$(mktemp "$(dirname "$dest")/.recover.XXXXXX")" || return 1
+  register_tmp "$tmp"
+  cp -p "$bak" "$tmp" || return 1
+  [ "$(sum "$tmp" 2>/dev/null || true)" = "$want" ] || return 1
+  mv -f "$tmp" "$dest" || return 1
+  [ "$(sum "$dest" 2>/dev/null || true)" = "$want" ]
+}
+recover_transaction() {
+  local failed=0
+  TX_ACTIVE=0
+  if [ "$TX_C_TOUCHED" = "1" ]; then
+    recover_one "$C_FILE" "$TX_C_BAK" "$TX_C_SHA" || failed=1
+  fi
+  if [ "$TX_M_TOUCHED" = "1" ]; then
+    recover_one "$TARGET" "$TX_M_BAK" "$TX_M_SHA" || failed=1
+  fi
+  if [ "$(sum "$TARGET" 2>/dev/null || true)" != "$TX_M_SHA" ]; then failed=1; fi
+  if [ "$C_HAS" = "1" ] && [ "$(sum "$C_FILE" 2>/dev/null || true)" != "$TX_C_SHA" ]; then failed=1; fi
+  if [ "$failed" = "0" ]; then err "recovery=restored"; else err "recovery=incomplete; do not restart the gateway"; fi
+  err "recovery monitor target=$TARGET sha256=$(sum "$TARGET" 2>/dev/null || printf '%s' unreadable) expected_sha256=$TX_M_SHA backup=${TX_M_BAK:-none} backup_sha256=$(sum "${TX_M_BAK:-}" 2>/dev/null || printf '%s' unavailable)"
+  if [ "$C_HAS" = "1" ]; then
+    err "recovery channel target=$C_FILE sha256=$(sum "$C_FILE" 2>/dev/null || printf '%s' unreadable) expected_sha256=$TX_C_SHA backup=${TX_C_BAK:-none} backup_sha256=$(sum "${TX_C_BAK:-}" 2>/dev/null || printf '%s' unavailable)"
+  fi
+  err "transaction failed; gateway was not restarted"
+}
+commit_transaction() {
+  local mcode="$1" ccode="$2" failure="" code="$1"
+  # Refuse drift before either replacement. Also check the channel again after
+  # the monitor rename, since two file renames are not a single atomic operation.
+  if [ "$(sum "$TARGET" 2>/dev/null || true)" != "$TX_M_SHA" ]; then
+    die_code "$mcode" "monitor changed before commit; live files were not modified by this transaction"
+  fi
+  if [ "$C_HAS" = "1" ] && [ "$(sum "$C_FILE" 2>/dev/null || true)" != "$TX_C_SHA" ]; then
+    die_code "$ccode" "channel changed before commit; live files were not modified by this transaction"
+  fi
+  TX_ACTIVE=1
+  if [ -n "$TX_M_TMP" ]; then
+    TX_M_TOUCHED=1
+    if ! mv -f "$TX_M_TMP" "$TARGET" || [ "$(sum "$TARGET" 2>/dev/null || true)" != "$TX_M_WANT" ]; then
+      failure="could not replace and verify monitor bundle"
+    fi
+  fi
+  if [ -z "$failure" ] && [ "$C_HAS" = "1" ] && [ "$(sum "$C_FILE" 2>/dev/null || true)" != "$TX_C_SHA" ]; then
+    failure="channel changed during commit"; code="$ccode"
+  fi
+  if [ -z "$failure" ] && [ -n "$TX_C_TMP" ]; then
+    TX_C_TOUCHED=1
+    if ! mv -f "$TX_C_TMP" "$C_FILE" || [ "$(sum "$C_FILE" 2>/dev/null || true)" != "$TX_C_WANT" ]; then
+      failure="could not replace and verify channel bundle"; code="$ccode"
+    fi
+  fi
+  if [ -z "$failure" ] && [ -n "$TX_M_TMP" ] && [ "$(sum "$TARGET" 2>/dev/null || true)" != "$TX_M_WANT" ]; then
+    failure="monitor hash changed during commit"; code="$mcode"
+  fi
+  if [ -n "$failure" ]; then
+    err "error: $failure"
+    recover_transaction
+    exit "$code"
+  fi
+  TX_ACTIVE=0
 }
 
 # ---- optional second target: the outbound channel bundle -------------------
@@ -633,38 +743,29 @@ restore_atomic() {
 C_HAS=0; C_FILE=""; C_STATE="none"; C_SHA=""; C_SRC=""
 C_PRISTINE=""; C_PATCHED=""; C_PATCH_SHA=""; C_PATCH=""
 
-# pick_channel_file: choose the live channel chunk next to the monitor target.
-# Every candidate is hashed and matched against this build's pristine / patched
-# / known-older hash instead of blindly taking the first glob hit, and review
-# copies staged by CI or a release checkout are skipped.
+# Hash-identified supported monitors use one static channel import per line.
+# Accept that exact bundled form, including single quotes. Fail closed when it
+# cannot identify a unique local import. No directory scan or hash preference
+# may redirect a write to a review copy that the monitor does not import.
 pick_channel_file() {
-  local dir="$1" f base sha first=""
+  local dir="$1" line path="" found="" re
   C_FILE=""; C_CANDIDATES=""
-  enumerate_in_dir "$dir" "channel-"
-  for f in ${ENUM[@]+"${ENUM[@]}"}; do
-    base="$(basename "$f")"
-    case "$base" in
-      channel.original.mjs|channel.patched.mjs|channel-original.mjs|channel-patched.mjs) continue ;;
-    esac
-    [ -n "$first" ] || first="$f"
-    sha="$(sum "$f" 2>/dev/null || true)"
-    C_CANDIDATES="${C_CANDIDATES}${base}=${sha:-unreadable} "
-    if [ -z "$sha" ]; then continue; fi
-    if [ "$sha" = "$C_PRISTINE" ] || [ "$sha" = "$C_PATCHED" ]; then
-      C_FILE="$f"
-      return 0
+  re="^[[:space:]]*import[[:space:]]+.*[[:space:]]from[[:space:]]+[\"'](\./channel-[A-Za-z0-9_-]+\.mjs)[\"'][[:space:]]*;[[:space:]]*$"
+  while IFS= read -r line || [ -n "$line" ]; do
+    line="${line%$'\r'}"
+    if [[ "$line" =~ $re ]]; then
+      path="${BASH_REMATCH[1]}"
+      if [ -n "$found" ] && [ "$found" != "$path" ]; then
+        C_CANDIDATES="ambiguous-static-imports=$found,$path"
+        return 1
+      fi
+      found="$path"
     fi
-    if known_channel_patched "$sha" "$C_VER"; then
-      if [ -z "$C_FILE" ]; then C_FILE="$f"; fi
-    fi
-  done
-  if [ -n "$C_FILE" ]; then return 0; fi
-  # No candidate matched; keep the first one for diagnostics.
-  if [ -n "$first" ]; then
-    C_FILE="$first"
-    return 0
-  fi
-  return 1
+  done < "$TARGET"
+  if [ -z "$found" ]; then C_CANDIDATES="static-channel-import=missing"; return 1; fi
+  C_FILE="$dir/${found#./}"
+  C_CANDIDATES="static-import=$found"
+  [ -f "$C_FILE" ]
 }
 
 C_VER=""; C_CANDIDATES=""
@@ -705,7 +806,7 @@ channel_report() {
   local ver="$1"
   case "$C_STATE" in
     none) out "channel=none version=$ver" ;;
-    missing) out "channel=missing version=$ver (no channel-*.mjs next to the target)" ;;
+    missing) out "channel=missing version=$ver target=$C_FILE reason=$C_CANDIDATES" ;;
     pristine) out "channel=pristine version=$ver target=$C_FILE" ;;
     patched) out "channel=patched version=$ver target=$C_FILE" ;;
     outdated) out "channel=patched version=$ver outdated=true pristine_backup=$C_SRC target=$C_FILE" ;;
@@ -723,7 +824,7 @@ channel_preflight() {
   case "$C_STATE" in
     none|patched) return 0 ;;
     missing)
-      err "error: build $ver needs a channel patch but no channel-*.mjs was found next to $TARGET."
+      err "error: build $ver needs a uniquely identified existing static channel import in $TARGET ($C_CANDIDATES)."
       err "  reinstall @openclaw/feishu $ver (it restores dist/ as pristine), then re-run this installer."
       die_code "$EX_CHANNEL" "channel pre-flight failed; nothing was modified"
       ;;
@@ -752,63 +853,55 @@ channel_preflight() {
   return 0
 }
 
-# channel_apply <version>: write phase. Runs only after a successful pre-flight
-# and after the monitor has been replaced; the live channel file is backed up
-# first and only replaced by an `mv` of hash-verified bytes.
-channel_apply() {
-  local ver="$1" dir bak tmp from new
+# Stage the channel before committing either live bundle.
+channel_stage() {
+  local ver="$1" dir from new old_file="$C_FILE" old_sha="$C_SHA"
   channel_inspect "$ver"
+  if [ "$C_FILE" != "$old_file" ] || [ "$C_SHA" != "$old_sha" ]; then
+    die_code "$EX_CHANNEL" "channel changed after pre-flight; live files were not modified"
+  fi
+  TX_C_SHA="$C_SHA"
   case "$C_STATE" in
     none) out "channel=none version=$ver"; return 0 ;;
     patched) out "channel=patched version=$ver target=$C_FILE"; return 0 ;;
     missing|unknown|outdated-nobackup)
-      err "error: the channel bundle changed after the pre-flight (state=$C_STATE)."
-      die_code "$EX_CHANNEL" "the monitor is already patched; run --rollback to restore it"
-      ;;
+      die_code "$EX_CHANNEL" "channel changed after pre-flight; live files were not modified" ;;
   esac
   dir="$(dirname "$C_FILE")"
-  bak="$(next_backup_path "$dir" ".channel.backup-")"
-  if ! cp -p "$C_FILE" "$bak"; then
-    die_code "$EX_CHANNEL" "could not back up the channel bundle: $C_FILE"
-  fi
-  if [ "$(sum "$bak" 2>/dev/null || true)" != "$C_SHA" ]; then
-    rm -f "$bak" 2>/dev/null || true
-    die_code "$EX_CHANNEL" "channel backup verification failed (backup: $bak); the live bundle was not modified"
-  fi
-  out "channel backup: $bak"
-  tmp="$(mktemp "$dir/.channel.patch.XXXXXX")" || die_code "$EX_CHANNEL" "could not create a temp file in $dir"
-  register_tmp "$tmp"
+  backup_live "$C_FILE" ".channel.backup-" "$C_SHA" "$EX_CHANNEL"
+  TX_C_BAK="$SAVED"
+  TX_C_TMP="$(mktemp "$dir/.channel.patch.XXXXXX")" || die_code "$EX_CHANNEL" "could not create a temp file in $dir"
+  register_tmp "$TX_C_TMP"
   from="$C_FILE"
-  if [ "$C_STATE" = "outdated" ]; then
-    from="$C_SRC"
-    out "restoring pristine channel $ver from $(basename "$C_SRC")"
+  if [ "$C_STATE" = "outdated" ]; then from="$C_SRC"; fi
+  if ! cp -p "$from" "$TX_C_TMP" || ! run_patch "$TX_C_TMP" "$C_PATCH"; then
+    die_code "$EX_CHANNEL" "channel staging failed; live files were not modified (backup: $TX_C_BAK)"
   fi
-  if ! cp -p "$from" "$tmp"; then
-    die_code "$EX_CHANNEL" "could not stage the channel bundle in $tmp (backup: $bak)"
-  fi
-  if ! run_patch "$tmp" "$C_PATCH"; then
-    die_code "$EX_CHANNEL" "channel patch failed; the live bundle was not modified (backup: $bak)"
-  fi
-  new="$(sum "$tmp" 2>/dev/null || true)"
+  new="$(sum "$TX_C_TMP" 2>/dev/null || true)"
   if [ "$new" != "$C_PATCHED" ]; then
-    die_code "$EX_CHANNEL" "post-patch channel hash mismatch (got ${new:-unreadable}, expected $C_PATCHED); the live bundle was not modified (backup: $bak)"
+    die_code "$EX_CHANNEL" "post-patch channel hash mismatch (got ${new:-unreadable}, expected $C_PATCHED); live files were not modified (backup: $TX_C_BAK)"
   fi
   capture_perms "$C_FILE"
-  apply_perms "$tmp"
-  if ! mv -f "$tmp" "$C_FILE"; then
-    die_code "$EX_CHANNEL" "could not replace the channel bundle: $C_FILE (backup: $bak)"
+  apply_perms "$TX_C_TMP"
+  TX_C_WANT="$C_PATCHED"
+}
+
+channel_apply() {
+  local ver="$1"
+  TX_M_SHA="$CUR"
+  channel_stage "$ver"
+  commit_transaction "$EX_PATCH" "$EX_CHANNEL"
+  if [ -n "$TX_C_TMP" ]; then
+    out "channel patched OK: $C_FILE"
+    out "channel sha256: $C_PATCHED"
+    prune_channel_backups "$(dirname "$C_FILE")" "$C_PRISTINE"
   fi
-  rm -f "$tmp.orig" "$tmp.rej" 2>/dev/null || true
-  out "channel patched OK: $C_FILE"
-  out "channel sha256: $new"
-  prune_channel_backups "$dir" "$C_PRISTINE"
-  return 0
 }
 
 # ---- rollback ---------------------------------------------------------------
 # rollback_phase: put the pristine monitor bundle (and, when this build has one,
 # the pristine channel bundle) back from the newest hash-matching backup. Every
-# source is located BEFORE anything is written, so a rollback never half-applies.
+# source is staged and verified before commit, with compensation on failure.
 rollback_phase() {
   local ver="$1" pristine need_monitor=0 src="" need_channel=0 csrc=""
   if ! row_for_version "$ver"; then
@@ -826,7 +919,11 @@ rollback_phase() {
   fi
   channel_inspect "$ver"
   case "$C_STATE" in
-    none|missing|pristine) need_channel=0 ;;
+    none|pristine) need_channel=0 ;;
+    missing|unknown)
+      err "error: rollback cannot identify a supported imported channel (state=$C_STATE target=$C_FILE sha256=${C_SHA:-unreadable} $C_CANDIDATES)."
+      die_code "$EX_NOBACKUP" "rollback is impossible; nothing was modified"
+      ;;
     patched)
       need_channel=1
       csrc="$(channel_pristine_backup "$(dirname "$C_FILE")" "$C_PRISTINE" || true)"
@@ -834,10 +931,6 @@ rollback_phase() {
         err "error: no pristine channel backup (.channel.backup-*.mjs with sha256 $C_PRISTINE) in $(dirname "$C_FILE")."
         die_code "$EX_NOBACKUP" "rollback is impossible; nothing was modified"
       fi
-      ;;
-    unknown)
-      out "channel rollback skipped: $C_FILE is not a recognised $ver build; channel left unchanged."
-      need_channel=0
       ;;
     outdated|outdated-nobackup)
       need_channel=1
@@ -848,8 +941,21 @@ rollback_phase() {
       fi
       ;;
   esac
+  TX_M_SHA="$CUR"; TX_C_SHA="$C_SHA"
   if [ "$need_monitor" = "1" ]; then
-    restore_atomic "$src" "$TARGET" "$pristine" "monitor bundle" "$EX_NOBACKUP"
+    backup_live "$TARGET" ".monitor.backup-" "$CUR" "$EX_NOBACKUP"
+    TX_M_BAK="$SAVED"
+    stage_copy "$src" "$TARGET" "$pristine" "monitor bundle" "$EX_NOBACKUP"
+    TX_M_TMP="$STAGED"; TX_M_WANT="$pristine"
+  fi
+  if [ "$need_channel" = "1" ]; then
+    backup_live "$C_FILE" ".channel.backup-" "$C_SHA" "$EX_NOBACKUP"
+    TX_C_BAK="$SAVED"
+    stage_copy "$csrc" "$C_FILE" "$C_PRISTINE" "channel bundle" "$EX_NOBACKUP"
+    TX_C_TMP="$STAGED"; TX_C_WANT="$C_PRISTINE"
+  fi
+  commit_transaction "$EX_NOBACKUP" "$EX_NOBACKUP"
+  if [ "$need_monitor" = "1" ]; then
     out "rolled back monitor: $TARGET"
     out "restored from: $src"
     out "sha256: $pristine"
@@ -857,11 +963,12 @@ rollback_phase() {
     out "already pristine (plugin build $ver; $TARGET)"
   fi
   if [ "$need_channel" = "1" ]; then
-    restore_atomic "$csrc" "$C_FILE" "$C_PRISTINE" "channel bundle" "$EX_NOBACKUP"
     out "rolled back channel: $C_FILE"
     out "restored from: $csrc"
     out "channel sha256: $C_PRISTINE"
   fi
+  prune_backups "$DIR" "$pristine"
+  if [ "$C_HAS" = "1" ]; then prune_channel_backups "$DIR" "$C_PRISTINE"; fi
   return 0
 }
 
@@ -1078,6 +1185,7 @@ acquire_lock() {
 
 cleanup() {
   local f owner
+  if [ "$TX_ACTIVE" = "1" ]; then recover_transaction; fi
   if [ ${#TMPFILES[@]} -gt 0 ]; then
     for f in "${TMPFILES[@]}"; do
       rm -f "$f" "$f.rej" "$f.orig" 2>/dev/null || true
@@ -1302,18 +1410,19 @@ if [ "$NEW" != "$EXPECTED_PATCHED" ]; then
 fi
 capture_perms "$TARGET"
 apply_perms "$TMP"
-if ! mv -f "$TMP" "$TARGET"; then
-  die_code "$EX_PATCH" "could not replace target: $TARGET (backup: $BAK)"
-fi
-# A patch applied with an offset still yields the expected bytes and GNU patch
-# leaves a .orig behind in that case; never leave it in the plugin directory.
-rm -f "$TMP.orig" "$TMP.rej" 2>/dev/null || true
+# Finish staging the second file while the live monitor is still unchanged.
+TX_M_TMP="$TMP"; TX_M_BAK="$BAK"; TX_M_SHA="$CUR"; TX_M_WANT="$NEW"
+channel_stage "$VER"
+commit_transaction "$EX_PATCH" "$EX_CHANNEL"
 
 out "patched OK: $TARGET"
 out "sha256: $NEW"
 prune_backups "$DIR" "$TARGET_PRISTINE"
-
-channel_apply "$VER"
+if [ -n "$TX_C_TMP" ]; then
+  out "channel patched OK: $C_FILE"
+  out "channel sha256: $C_PATCHED"
+  prune_channel_backups "$(dirname "$C_FILE")" "$C_PRISTINE"
+fi
 
 out "Restart the gateway for the change to take effect."
 if [ "$RESTART" = "1" ]; then

@@ -149,11 +149,12 @@ const pageText = extractArrow(src, "answerPageText");
 const pageCut = extractArrow(src, "fitAnswerPageCut");
 const pageBox = new Function(`
   let answerPageOffset = 0;
+  let answerPagePrefix = "";
   ${cardJsonBudget(src)}
   const answerPageBytes = (text) => cardContentJsonBytes(text);
   ${pageText}
   ${pageCut}
-  return { text: answerPageText, bytes: answerPageBytes, cut: fitAnswerPageCut, setOffset: (v) => { answerPageOffset = v; } };
+  return { text: answerPageText, bytes: answerPageBytes, cut: fitAnswerPageCut, setOffset: (v) => { answerPageOffset = v; answerPagePrefix = "abcdefghij".slice(0, v); } };
 `)();
 
 const wide = "汉".repeat(9000);
@@ -192,6 +193,7 @@ const pagingBox = new Function(`
   let partialUpdateQueue = Promise.resolve();
   let answerPageIndex = 1;
   let answerPageOffset = 0;
+  let answerPagePrefix = "";
   let answerPagePending = false;
   let turnClosing = false;
   const ANSWER_PAGE_MAX_BYTES = ${pageMaxBytes};
@@ -257,11 +259,13 @@ ok("v5.0 the completion line carries no model label",
 // ------------------------------------- v5.0.1 review fixes (regressions) --------
 // P0: the turn close captured its session before the queue drained and reset the page offset
 // first, so a paged answer was written into one card at full size and a page opened during the
-// drain was never closed. The close now freezes the offset and forbids paging while it runs.
+// drain was never closed. The close drains paging, then captures the confirmed prefix
+// and the final page offset before resetting state.
 const closeStart = src.indexOf("const performStreamingClose = async (");
 const closeBody = src.slice(closeStart, src.indexOf("\n\tconst closeStreaming = ", closeStart));
 ok("v5.0.1 the close freezes the page offset before the state reset",
-  closeBody.includes("const pageOffsetToClose = answerPageOffset;")
+  (closeBody.includes("const pageOffsetToClose = answerPageOffset;")
+    || closeBody.includes('const pageOffsetToClose = String(finalizedAnswerText ?? "").startsWith(pagePrefixToClose) ? pagePrefixToClose.length : 0;'))
   && closeBody.indexOf("const pageOffsetToClose") < closeBody.indexOf("resetStreamingState();"));
 ok("v5.0.1 the close writes the page slice, not the whole answer",
   closeBody.includes('String(finalizedAnswerText ?? "").slice(pageOffsetToClose)')

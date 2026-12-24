@@ -6,10 +6,10 @@
  }
 +/** v5.3: only a lane the caller marked as a notice lane may fold into the turn card. */
 +function resolveFeishuNoticeLane(ctx) {
++	if (ctx?.noticeLane === "never") return "never";
 +	const kind = ctx?.replyPayloadSendingHook?.kind;
-+	if (kind === "block") return "progress";
 +	if (kind === "final") return "never";
-+	return ctx?.noticeLane === "never" ? "never" : "notice";
++	return kind === "block" ? "progress" : "notice";
 +}
  async function sendOutboundText(params) {
 -	const { cfg, to, text, accountId, replyToMessageId, replyInThread, onDeliveryResult } = params;
@@ -38,7 +38,15 @@
  	const tableMode = resolveMarkdownTableMode({
  		cfg,
  		channel: "feishu"
-@@ -1042,6 +1061,7 @@
+@@ -1020,6 +1039,7 @@
+ 	for (const chunk of textChunks) lastResult = await sendText({
+ 		...ctx,
+ 		text: chunk,
++		noticeLane: "never",
+ 		replyToId: nextReplyToId()
+ 	});
+ 	return lastResult;
+@@ -1042,6 +1062,7 @@
  		for (const chunk of chunkFeishuMarkdown(text, FEISHU_TEXT_CHUNK_LIMIT)) lastResult = await sendText({
  			...ctx,
  			text: chunk,
@@ -46,7 +54,7 @@
  			replyToId: nextReplyToId()
  		});
  	}
-@@ -1220,6 +1240,7 @@
+@@ -1220,6 +1241,7 @@
  					return toFeishuOutboundResult(await sendOutboundText({
  						...sendParams,
  						text: await buildFeishuMediaFallbackText({}),
@@ -54,7 +62,7 @@
  						...deliveryOptions
  					}));
  				}
-@@ -1228,6 +1249,7 @@
+@@ -1228,6 +1250,7 @@
  			if (parseFeishuCommentTarget(to)) return toFeishuOutboundResult(await sendOutboundText({
  				...sendParams,
  				text,
@@ -62,7 +70,7 @@
  				...deliveryOptions
  			}));
  			const card = readNativeFeishuCardJson(text);
-@@ -1246,6 +1268,7 @@
+@@ -1246,6 +1269,7 @@
  					title,
  					template: "blue"
  				} : void 0,
@@ -70,7 +78,7 @@
  				...deliveryOptions
  			}));
  		},
-@@ -1275,6 +1298,7 @@
+@@ -1275,6 +1299,7 @@
  			const sendText = (value, replyMode = nextReplyMode()) => sendOutboundText({
  				...sendParams,
  				text: value,

@@ -152,6 +152,7 @@ export function v50Prelude(src) {
   let toolHeartbeatTimer = null;
   let answerPageIndex = 1;
   let answerPageOffset = 0;
+  let answerPagePrefix = "";
   let answerPagePending = false;
   const toolCallIndex = new Map();
   const callStartTimes = new Map();

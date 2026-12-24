@@ -8,7 +8,8 @@ import { fileURLToPath } from "node:url";
 const dir = path.dirname(fileURLToPath(import.meta.url));
 // v5.4: one list for run-all, check_docs and the docs (tests/suites.json).
 const suites = JSON.parse(fs.readFileSync(path.join(dir, "suites.json"), "utf8")).map((entry) => entry.file);
-const bundle = process.argv[2] || path.join(dir, "../patches/2026.11.1/patched.mjs");
+// Resolve before each suite switches its working directory to tests/.
+const bundle = process.argv[2] ? path.resolve(process.argv[2]) : path.join(dir, "../patches/2026.11.1/patched.mjs");
 
 let passed = 0;
 const failed = [];

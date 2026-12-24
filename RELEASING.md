@@ -7,6 +7,10 @@ bumped patch version, a `v<version>` tag, a GitHub Release, a green CI run, and
 
 ## Versioning
 
+- The current patch release is v5.19, with **23 supported builds** and
+  `2026.12.18` still current. This release fixes runtime races, notice/media routing,
+  import-based channel selection, two-file replacement recovery, test isolation and
+  duplicate backup retention. The upstream pristine bundles are unchanged.
 - `patches/MANIFEST.json` -> `patch_version` is `major.minor` and is the release
   identity. It is independent of the supported upstream builds (`2026.11.1` …
   `2026.12.18`).
@@ -26,10 +30,11 @@ bumped patch version, a `v<version>` tag, a GitHub Release, a green CI run, and
    then the channel pair into `patches/<build>/channel.*` and re-run `tools/finalize.py`
    so the `channel` sub-entry is regenerated from the file pair.
 2. **Bump** `patch_version` in `patches/MANIFEST.json`.
-3. **Docs.** Update `README.md` / `README.zh-CN.md` (regenerate them with the helper
-   script kept outside this repository), `AGENTS.md`, `VERIFICATION.md` (needs a
-   `## v<version> — …` section), `FUNCTION-REFERENCE.md`. Hashes, hunk counts and
-   assertion counts are checked mechanically.
+3. **Docs.** Keep `README.md` / `README.zh-CN.md` concise and digest-free: supported
+   builds, installation, behaviour, verification, recovery and links to detail docs.
+   Update `AGENTS.md`, `VERIFICATION.md` (needs a `## v<version> — …` section) and
+   `FUNCTION-REFERENCE.md` with the exact build records. Hashes, hunk counts and
+   assertion counts are checked mechanically in those detailed documents.
 4. **Finalize.** `python tools/finalize.py` — it regenerates the installer blocks
    (`PATCH_VERSION`, `VERSIONS`, `UPGRADES`, `KNOWN_PATCHED`, `KNOWN_CHANNEL_PATCHED`),
    `patches/SHA256SUMS` and the root `SHA256SUMS`. It must run last after any
@@ -37,8 +42,8 @@ bumped patch version, a `v<version>` tag, a GitHub Release, a green CI run, and
 5. **Gates** (all green before publishing):
    - `python tools/check_docs.py` -> `release checks OK`
    - `python tools/verify_patch.py --all=patches` -> `ALL_VERSIONS_APPLY_REVERSE_PASS: True`
-   - `bash tools/selftest_install.sh` -> `SELFTEST ok=34 failed=0`
-   - `node tests/run-all.mjs "$PWD/patches/<current>/patched.mjs"` -> `10/10 suites passed`
+    - `bash tools/selftest_install.sh` -> `SELFTEST ok=45 failed=0`
+    - `node tests/run-all.mjs "$PWD/patches/<current>/patched.mjs"` -> `11/11 suites passed`
    - `bash -n install.sh` and `bash install.sh --version` shows the new version
 6. **Publish.** Run the release pipeline (kept outside this repository): it builds the
    public tree from this one, validates both sums files and `check_docs.py` against that
@@ -94,6 +99,19 @@ The GitHub Release body must contain:
 
 ## Safety rails
 
+- Fill `482`, `485`, `36`
+  and `45` from the final suite list and gate output before publishing.
+  Synchronize current hash/hunk tables in the detailed release documents from the
+  final manifest and reviewed artifacts; do not copy them into either README.
+  Preserve versioned historical hashes and test facts, including v5.18's 445 static
+  checks, 448 executed assertions, 10 suites and 34 installer cases.
+- Keep service-management and health-probe stubs active throughout installer self-tests,
+  including Darwin. Test commands must never reach a real gateway service.
+- A two-file install or rollback uses staged, validated outputs and compensation for a
+  failed second replacement. Compensation can fail. Report the actual remaining state
+  and retain recovery material. Do not describe the pair as an atomic transaction.
+- Keep local regression results, deployment health and real Feishu acceptance separate.
+  v5.19 has no completed real Feishu tool-turn or client visual acceptance record.
 - Never put the GitHub PAT in command text; read it from the local secret file.
 - Release notes, tags, commit messages and repo docs must not contain local host information:
   scan them before publishing (see the workspace conventions document).  Fixing a

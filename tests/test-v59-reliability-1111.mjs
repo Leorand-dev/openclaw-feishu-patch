@@ -186,6 +186,7 @@ if (hasPaging) {
     let partialUpdateQueue = Promise.resolve();
     let answerPageIndex = 1;
     let answerPageOffset = 0;
+    let answerPagePrefix = "";
     let answerPagePending = false;
     let turnClosing = false;
     const ANSWER_PAGE_MAX_BYTES = ${pageMaxBytes};

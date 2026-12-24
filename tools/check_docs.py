@@ -4,7 +4,8 @@
 
 Fails when
   * a required public doc is missing, or a supported build's hashes are missing
-    from the public docs / installer;
+    from the detailed release docs / installer (the READMEs intentionally stay
+    digest-free);
   * the generated installer blocks are stale or malformed;
   * the on-disk artifacts do not hash to patches/MANIFEST.json, or do not hash
     to the out-of-tree trust anchor RELEASE-PINS.json;
@@ -28,6 +29,8 @@ MANIFEST = rc.MANIFEST_PATH
 HISTORY = rc.HISTORY_PATH
 INSTALLER = rc.INSTALLER
 DOCS = [ROOT / "README.md", ROOT / "README.zh-CN.md", ROOT / "AGENTS.md", ROOT / "VERIFICATION.md"]
+README_DOCS = {ROOT / "README.md", ROOT / "README.zh-CN.md"}
+HASH_DOCS = [ROOT / "AGENTS.md", ROOT / "VERIFICATION.md"]
 ZH_DOCS = {"README.zh-CN.md"}
 TESTS = rc.TESTS
 
@@ -289,7 +292,7 @@ def main():
                 fail("%s %s is not a 64-char sha256" % (entry["version"], key))
             if value not in installer:
                 fail("install.sh is missing %s %s=%s" % (entry["version"], key, value))
-        for doc in present_docs:
+        for doc in HASH_DOCS:
             text = doc.read_text(encoding="utf-8")
             for key in ("original_sha256", "patched_sha256", "patch_sha256"):
                 if entry[key] not in text:
@@ -388,7 +391,7 @@ def main():
                 fail("install.sh UPGRADES block is stale for %s" % upgrade["patch"])
             if upgrade["patch_sha256"] not in sums:
                 fail("patches/SHA256SUMS is missing %s" % upgrade["patch"])
-            for doc in present_docs:
+            for doc in HASH_DOCS:
                 if upgrade["from_sha256"] not in doc.read_text(encoding="utf-8"):
                     fail("%s is missing the upgradable source SHA-256 %s"
                          % (doc.name, upgrade["from_sha256"]))
@@ -489,6 +492,15 @@ def main():
             if "**%d/%d suites, 0 failed, %d assertions**" % (
                     len(counts), len(counts), assertion_total) not in text:
                 fail("%s test summary must state %d assertions" % (doc.name, assertion_total))
+        elif doc in README_DOCS:
+            # The public READMEs are intentionally concise: list every supported
+            # build, but leave digests and generated build tables to the detailed
+            # release documents.
+            for version in supported_versions:
+                if "`%s`" % version not in text:
+                    fail("%s must list supported build %s" % (doc.name, version))
+            if re.search(r"\b[0-9a-f]{64}\b", text) or re.search(r"(?i)sha-?256", text):
+                fail("%s must not contain build digests or digest algorithm names" % doc.name)
         else:
             if hunk_row not in text:
                 fail("%s patch-hunk row must read %s" % (doc.name, hunk_row))

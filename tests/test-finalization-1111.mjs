@@ -60,8 +60,11 @@ ok("a shrinking content snapshot bypasses the throttle", src.includes("!isStream
 // the real card-write methods of the bundle under test.
 const hasReopen = src.includes("async putElement(element, operation, action, body, token) {");
 // v5.4: the completion line reports folded notices; older bundles call it without arguments.
-const hasV54 = src.includes("buildFinalStatusLine(streamingToClose.noticeCount)");
-const finalStatusCall = hasV54
+const hasV519 = src.includes("buildFinalStatusLine(streamingToClose?.noticeCount)");
+const hasV54 = hasV519 || src.includes("buildFinalStatusLine(streamingToClose.noticeCount)");
+const finalStatusCall = hasV519
+  ? "heldClose ? buildHeldStatusLine() : buildFinalStatusLine(streamingToClose?.noticeCount)"
+  : hasV54
   ? "heldClose ? buildHeldStatusLine() : buildFinalStatusLine(streamingToClose.noticeCount)"
   : "heldClose ? buildHeldStatusLine() : buildFinalStatusLine()";
 const methodStart = hasReopen
