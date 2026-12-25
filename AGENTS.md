@@ -183,7 +183,7 @@ python3 tools/pin_release.py --check
   are byte-identical to v5.20 and both `.patch` files keep their 12.19 bytes. The patched
   outputs change because they carry the renamed imports. All 25 supported builds passed
   the local runtime matrix. All six production hosts completed the v5.21 rollout and passed
-  independent remote checks. CI results are recorded in `VERIFICATION.md`.
+  independent remote checks. GitHub Actions passed all 25 matrix jobs for the release.
 - v5.20 adds `2026.12.19` as current and supports 24 builds. Upstream renames the
   monitor `channel` and `monitor` imports and hardens WebSocket ingress lifecycle cleanup,
   reconnect terminators and persistence-failure handling; channel only renames dynamic

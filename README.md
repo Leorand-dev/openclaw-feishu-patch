@@ -144,7 +144,7 @@ Current v5.21 results:
 - deployment: all six production hosts passed remote tests, backup, service, health,
   connection and enabled-account probe checks;
 - client visual acceptance: v5.20 was confirmed on 2026-12-24; v5.21 is not yet recorded;
-- CI: pending for v5.21 (25 matrix jobs).
+- CI: all 25 matrix jobs passed on GitHub Actions, covering patch apply/reverse, installer checks and test suites.
 
 The v5.20 client visual acceptance was confirmed as passed on 2026-12-24 and is not carried forward to v5.21. Local tests and deployment health remain separate evidence; repeat visual confirmation for this release or when the client layout changes.
 

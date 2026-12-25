@@ -1179,6 +1179,10 @@ Local function tests, installer fault injection, service health and connection r
 remain separate from real-client acceptance. The v5.20 visual acceptance was confirmed on
 2026-12-24 and is not carried forward to v5.21.
 
+Publication: GitHub Release `v5.21` was published from tag commit
+`8e80d486868e4cea53f50ea5e5d2b43511b1d2ab`; GitHub Actions passed all 25 matrix jobs for
+the release. The tag is immutable.
+
 ## v5.20 — re-anchored onto 2026.12.19
 
 The supported set grows to **24 builds**, with `2026.12.19` current. The official
