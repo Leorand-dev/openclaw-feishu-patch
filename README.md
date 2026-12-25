@@ -7,7 +7,7 @@
 [![verify-patch](https://github.com/Leorand-dev/openclaw-feishu-patch/actions/workflows/verify.yml/badge.svg)](https://github.com/Leorand-dev/openclaw-feishu-patch/actions/workflows/verify.yml)
 &nbsp;·&nbsp; **English** · [简体中文](README.zh-CN.md)
 
-Current patch version: **v5.20** · current target: `2026.12.19`
+Current patch version: **v5.21** · current target: `2026.12.20`
 
 Developed by **微智实验室** using **MiniMax M4**.
 
@@ -68,7 +68,7 @@ Requirements: Linux, macOS or WSL; `bash`; `patch`; and the platform integrity u
 | upstream series | supported builds |
 |---|---|
 | 2026.11 | `2026.11.1`, `2026.11.2`, `2026.11.3`, `2026.11.5`, `2026.11.6`, `2026.11.7`, `2026.11.9`, `2026.11.10`, `2026.11.12`, `2026.11.13` |
-| 2026.12 | `2026.12.1`, `2026.12.3`, `2026.12.4`, `2026.12.5`, `2026.12.6`, `2026.12.7`, `2026.12.10`, `2026.12.12`, `2026.12.13`, `2026.12.15`, `2026.12.16`, `2026.12.17`, `2026.12.18`, `2026.12.19` |
+| 2026.12 | `2026.12.1`, `2026.12.3`, `2026.12.4`, `2026.12.5`, `2026.12.6`, `2026.12.7`, `2026.12.10`, `2026.12.12`, `2026.12.13`, `2026.12.15`, `2026.12.16`, `2026.12.17`, `2026.12.18`, `2026.12.19`, `2026.12.20` |
 
 `2026.11.8` and `2026.10.10` are not supported by this release.
 
@@ -104,11 +104,11 @@ The card is designed to avoid:
 - a late final payload replacing text the user already read;
 - an empty process panel on a plain question-and-answer turn.
 
-## What changed in v5.20
+## What changed in v5.21
 
-- **Upstream `2026.12.19` support.** The monitor and channel patches were re-anchored onto the official 12.19 bundles.
-- **WebSocket lifecycle preserved.** Upstream's ingress cleanup, reconnect and persistence-failure handling remains intact; the patch does not modify those paths.
-- **v5.19 fixes retained.** Paging/final-close coordination, revised-answer handling, notice routing, explicit `never` media routing, import-based channel selection, two-file recovery and backup rotation all remain in place.
+- **Upstream `2026.12.20` support.** The monitor and channel patches were re-anchored onto the official 12.20 bundles.
+- **Build-only repack.** 12.20 only renames chunk imports in both bundles; no runtime code changed.
+- **Same change set.** Both `.patch` files and all hunk bodies are byte-identical to v5.20; the patched outputs carry the renamed imports.
 
 ## Installation safety
 
@@ -136,17 +136,17 @@ python3 tools/verify_patch.py --all=patches
 python3 tools/pin_release.py --check
 ```
 
-Current v5.20 results:
+Current v5.21 results:
 
 - current build: 11/11 suites passed, 0 failed, 485 assertions executed;
-- all 24 supported builds: runtime matrix passed;
-- installer self-test: 46 cases passed, 0 failed;
+- all 25 supported builds: runtime matrix passed;
+- installer self-test: 47 cases passed, 0 failed;
 - deployment: all six production hosts passed remote tests, backup, service, health,
   connection and enabled-account probe checks;
-- client visual acceptance: passed (confirmed 2026-12-24);
-- CI: all 24 matrix jobs passed on GitHub Actions, covering patch apply/reverse, installer checks and test suites.
+- client visual acceptance: v5.20 was confirmed on 2026-12-24; v5.21 is not yet recorded;
+- CI: pending for v5.21 (25 matrix jobs).
 
-The v5.20 client visual acceptance was confirmed as passed on 2026-12-24. Local tests and deployment health remain separate evidence; repeat visual confirmation for future releases or when the client layout changes.
+The v5.20 client visual acceptance was confirmed as passed on 2026-12-24 and is not carried forward to v5.21. Local tests and deployment health remain separate evidence; repeat visual confirmation for this release or when the client layout changes.
 
 ## Installer reference
 

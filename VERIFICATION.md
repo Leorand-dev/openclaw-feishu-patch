@@ -1,6 +1,7 @@
-# Verification — openclaw-feishu-patch 2026.11.1 / 2026.11.2 / 2026.11.3 / 2026.11.5 / 2026.11.6 / 2026.11.7 / 2026.11.9 / 2026.11.10 / 2026.11.12 / 2026.11.13 / 2026.12.1 / 2026.12.3 / 2026.12.4 / 2026.12.5 / 2026.12.6 / 2026.12.7 / 2026.12.10 / 2026.12.12 / 2026.12.13 / 2026.12.15 / 2026.12.16 / 2026.12.17 / 2026.12.18 / 2026.12.19
+# Verification — openclaw-feishu-patch 2026.11.1 / 2026.11.2 / 2026.11.3 / 2026.11.5 / 2026.11.6 / 2026.11.7 / 2026.11.9 / 2026.11.10 / 2026.11.12 / 2026.11.13 / 2026.12.1 / 2026.12.3 / 2026.12.4 / 2026.12.5 / 2026.12.6 / 2026.12.7 / 2026.12.10 / 2026.12.12 / 2026.12.13 / 2026.12.15 / 2026.12.16 / 2026.12.17 / 2026.12.18 / 2026.12.19 / 2026.12.20
 
-Current supported builds: **`@openclaw/feishu@2026.12.19`** (current),
+Current supported builds: **`@openclaw/feishu@2026.12.20`** (current),
+**`@openclaw/feishu@2026.12.19`**,
 **`@openclaw/feishu@2026.12.18`**,
 **`@openclaw/feishu@2026.12.17`**,
 **`@openclaw/feishu@2026.12.16`**,
@@ -63,6 +64,13 @@ hunks, so all 43 monitor and 8 channel hunk bodies re-anchor byte-exactly and bo
 keep their 12.18 bytes. The 12.19 patched outputs change because they carry the upstream code;
 see `## v5.20 — re-anchored onto 2026.12.19`.
 
+2026.12.20 is a build-only re-chunk of 12.19: the monitor bundle renames its `channel-*` and
+`monitor-*` imports, and the channel bundle renames its two dynamic imports. No runtime code
+changed and every upstream edit is outside the reviewed hunks, so all 43 monitor and 8 channel
+hunk bodies re-anchor byte-exactly and both patch files keep their 12.19 bytes. The 12.20
+patched outputs change because they carry the renamed imports; see
+`## v5.21 — re-anchored onto 2026.12.20`.
+
 2026.11.3 is a mirrored build: its `monitor.account-*.mjs` is byte-identical
 to the 2026.11.2 pristine bundle, so the release adds it without new patch
 bytes (see "Why 2026.11.3 is a mirrored build").
@@ -74,11 +82,12 @@ v5.11 adds the paging, notice-close and HTML-escaping fixes. The 2026.10.10
 release is not part of this tree; hosts still on 10.10 must upgrade the plugin
 before installing.
 
-v5.20 keeps **24 supported builds** and current `2026.12.19`. It re-anchors the reviewed
-change set onto the upstream 12.19 bundles without changing patch bytes or hunk contents;
-details are in the v5.20 section below. Current artifact tables describe v5.20. Versioned
+v5.21 keeps **25 supported builds** and current `2026.12.20`. It re-anchors the reviewed
+change set onto the upstream 12.20 bundles without changing patch bytes or hunk contents;
+details are in the v5.21 section below. Current artifact tables describe v5.21. Versioned
 release sections retain the hashes and test facts recorded for those historical releases.
-The v5.20 client visual acceptance was confirmed as passed on 2026-12-24.
+The v5.20 client visual acceptance was confirmed as passed on 2026-12-24; v5.21 visual
+acceptance has not been recorded.
 
 ## Artifacts
 
@@ -196,11 +205,23 @@ The v5.20 client visual acceptance was confirmed as passed on 2026-12-24.
 | patched channel bundle, 2026.12.19 | `0966b433f7b4c14397da2a8763dc91ef25cfc3f8d5efff713cb9bb3bbbad492f` |
 | pristine bundle, 2026.12.19 | `df8cd26dd1c85d3a6ec7edb0cc2412373a4bede965a001a57cbe66e6cd0b38c8` |
 | patched bundle, 2026.12.19 | `7447d295760f3ccbfcaaa6f40b8307a089c350e9bcc51ccb81010511a961d12b` |
+| `patches/2026.12.20/feishu-tool-aggregation.patch` | `12200450c4ec25936ca4e5a2cebbf87c85830bafd9f85d5cfd5972a765841eb3` |
+| `patches/2026.12.20/channel.patch` | `cc6fb6016041616be9635aa6c4addf69898f28d23aa49c825812b18c3ff61ce3` |
+| pristine channel bundle, 2026.12.20 | `68cd8ac9fecfe5608aba2c04f008656c53a11bb090b1dde50f149c559da014aa` |
+| patched channel bundle, 2026.12.20 | `090092a5fe016e92a31fd9ac45164e9cca507d4cab8c2f1c81ae0ec946313fe5` |
+| pristine bundle, 2026.12.20 | `b5b9dfb4aaa932a98dddf94d13e53149ba0f3749ab486f1540a074211d4d2a53` |
+| patched bundle, 2026.12.20 | `ab722d914a4fb81c4ebaae1f522488ad5c04068ae69d77a16b8c010227b2c1d7` |
 
 The bundle files are not redistributed in the public release; hashes are
 reference values for the exact supported builds.
 
 ## Patch shape
+
+| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 | 2026.12.3 / 2026.12.4 | 2026.12.5 | 2026.12.6 | 2026.12.7 | 2026.12.10 | 2026.12.12 | 2026.12.13 | 2026.12.15 | 2026.12.16 | 2026.12.17 | 2026.12.18 | 2026.12.19 | 2026.12.20 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| hunks | 32 | 32 | 31 | 31 | 32 | 32 | 40 | 40 | 44 | 44 | 44 | 44 | 44 | 44 | 44 | 44 | 44 | 43 | 43 | 43 | 43 | 43 | 43 |
+| forward apply | `6dbfa74b…` -> `258a4c48…`, 32/32 anchors unique | `44f6d50f…` -> `3f881e87…`, 32/32 anchors unique | `8d5cfbd6…` -> `cb9c1eed…`, 31/31 anchors unique | `36a2c58e…` -> `8e7f5f5f…`, 31/31 anchors unique | `1bee687d…` -> `c5175b2c…`, 32/32 anchors unique | `359a1e8e…` -> `07b165dd…`, 32/32 anchors unique | `b2920958…` -> `4b2a5a25…`, 40/40 anchors unique | `b2920958…` -> `4b2a5a25…`, 40/40 anchors unique | `fc492c8c…` -> `26510bf2…`, 44/44 anchors unique | `edf7751f…` -> `20dac249…`, 44/44 anchors unique | `40bb788e…` -> `da2fdfdb…`, 44/44 anchors unique | `f7b7a4e0…` -> `b04bb897…`, 44/44 anchors unique | `ef377fc2…` -> `ab38b9a7…`, 44/44 anchors unique | `cf423ac5…` -> `2e2aa146…`, 44/44 anchors unique | `ce27ba40…` -> `12447487…`, 44/44 anchors unique | `88472966…` -> `4af8bad3…`, 44/44 anchors unique | `f4f93356…` -> `bd7e668f…`, 44/44 anchors unique | `b083e4b2…` -> `4829fe77…`, 43/43 anchors unique | `2a90c5e4…` -> `482f3468…`, 43/43 anchors unique | `8fd7ba07…` -> `bf3e9ce2…`, 43/43 anchors unique | `4f88e6c6…` -> `0e288c2b…`, 43/43 anchors unique | `df8cd26d…` -> `7447d295…`, 43/43 anchors unique | `b5b9dfb4…` -> `ab722d91…`, 43/43 anchors unique |
+| reverse apply | `258a4c48…` -> `6dbfa74b…`, byte-exact | `3f881e87…` -> `44f6d50f…`, byte-exact | `cb9c1eed…` -> `8d5cfbd6…`, byte-exact | `8e7f5f5f…` -> `36a2c58e…`, byte-exact | `c5175b2c…` -> `1bee687d…`, byte-exact | `07b165dd…` -> `359a1e8e…`, byte-exact | `4b2a5a25…` -> `b2920958…`, byte-exact | `4b2a5a25…` -> `b2920958…`, byte-exact | `26510bf2…` -> `fc492c8c…`, byte-exact | `20dac249…` -> `edf7751f…`, byte-exact | `da2fdfdb…` -> `40bb788e…`, byte-exact | `b04bb897…` -> `f7b7a4e0…`, byte-exact | `ab38b9a7…` -> `ef377fc2…`, byte-exact | `2e2aa146…` -> `cf423ac5…`, byte-exact | `12447487…` -> `ce27ba40…`, byte-exact | `4af8bad3…` -> `88472966…`, byte-exact | `bd7e668f…` -> `f4f93356…`, byte-exact | `4829fe77…` -> `b083e4b2…`, byte-exact | `482f3468…` -> `2a90c5e4…`, byte-exact | `bf3e9ce2…` -> `8fd7ba07…`, byte-exact | `0e288c2b…` -> `4f88e6c6…`, byte-exact | `7447d295…` -> `df8cd26d…`, byte-exact | `ab722d91…` -> `b5b9dfb4…`, byte-exact |
 
 | item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 | 2026.12.3 / 2026.12.4 | 2026.12.5 | 2026.12.6 | 2026.12.7 | 2026.12.10 | 2026.12.12 | 2026.12.13 | 2026.12.15 | 2026.12.16 | 2026.12.17 | 2026.12.18 | 2026.12.19 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -209,7 +230,7 @@ reference values for the exact supported builds.
 | reverse apply | `258a4c48…` -> `6dbfa74b…`, byte-exact | `3f881e87…` -> `44f6d50f…`, byte-exact | `cb9c1eed…` -> `8d5cfbd6…`, byte-exact | `8e7f5f5f…` -> `36a2c58e…`, byte-exact | `c5175b2c…` -> `1bee687d…`, byte-exact | `07b165dd…` -> `359a1e8e…`, byte-exact | `4b2a5a25…` -> `b2920958…`, byte-exact | `4b2a5a25…` -> `b2920958…`, byte-exact | `26510bf2…` -> `fc492c8c…`, byte-exact | `20dac249…` -> `edf7751f…`, byte-exact | `da2fdfdb…` -> `40bb788e…`, byte-exact | `b04bb897…` -> `f7b7a4e0…`, byte-exact | `ab38b9a7…` -> `ef377fc2…`, byte-exact | `2e2aa146…` -> `cf423ac5…`, byte-exact | `12447487…` -> `ce27ba40…`, byte-exact | `4af8bad3…` -> `88472966…`, byte-exact | `bd7e668f…` -> `f4f93356…`, byte-exact | `4829fe77…` -> `b083e4b2…`, byte-exact | `482f3468…` -> `2a90c5e4…`, byte-exact | `bf3e9ce2…` -> `8fd7ba07…`, byte-exact | `0e288c2b…` -> `4f88e6c6…`, byte-exact | `7447d295…` -> `df8cd26d…`, byte-exact |
 
 - `tools/verify_patch.py --all=patches` -> forward and reverse byte-exact for
-  all 24 supported bundle pairs (`ALL_VERSIONS_APPLY_REVERSE_PASS: True`).
+  all 25 supported bundle pairs (`ALL_VERSIONS_APPLY_REVERSE_PASS: True`).
 - No CRLF, no `\ No newline` markers, no malformed hunks.
 - No legacy status-element symbols: `writeStatusContent`, `deleteStatusElement`,
   `statusElementEnabled`, `updateStatus` are absent from both patched bundles.
@@ -477,16 +498,16 @@ failure marks the session `expired`, every later write returns `false` before
 touching the network, and close deletes the frozen card and reports no visible
 reply.
 
-Current patch version: **v5.20** (target build 2026.12.19).
+Current patch version: **v5.21** (target build 2026.12.20).
 
 ## Test results
 
-The v5.20 suite list still has 11 entries, including `test-v519-runtime.mjs`. The current
+The v5.21 suite list still has 11 entries, including `test-v519-runtime.mjs`. The current
 build passes **11/11 suites, 0 failed, 482 assertions** in the static inventory and
 485 assertions executed. Builds through 2026.11.9 execute 191 assertions with 6 suites
 passed and 5 skipped. Builds 2026.11.10 and 2026.11.12 execute 319 assertions with 8 suites
 passed and 3 skipped. All newer builds execute 485 assertions in 11 passing suites.
-The installer matrix contains 46 cases. A skipped suite does not count as a pass.
+The installer matrix contains 47 cases. A skipped suite does not count as a pass.
 
 | suite | assertions |
 | --- | --- |
@@ -1125,6 +1146,38 @@ and reverse byte-exact, monitor and channel); `node tests/run-all.mjs` -> `9/9 s
 2026.11.1 (skipped suites are reported, never counted as passes);
 `python tools/check_docs.py` -> release checks OK; `sha256sum -c` on both `SHA256SUMS` files;
 `bash tools/selftest_install.sh` -> every supported version passes.
+
+## v5.21 — re-anchored onto 2026.12.20
+
+The supported set grows to **25 builds**, with `2026.12.20` current. The official
+`@openclaw/feishu@2026.12.20` npm tarball supplies the reviewed pristine bundles, whose
+hashes exactly match the active plugin directories on all six production hosts. The
+2026.12.19 upstream code remains unchanged in its own build; 12.20 receives its own
+re-anchored reviewed pair.
+
+12.20 is a build-only re-chunk of 12.19: the monitor bundle renames its `channel-*` and
+`monitor-*` imports and the channel bundle renames its two dynamic imports. No runtime
+code changed. All upstream edits are outside the reviewed hunks, so the anchor adapter
+applied all 43 monitor and 8 channel hunks uniquely; their bodies are byte-identical to
+v5.20 and both regenerated `.patch` files have the same bytes as 12.19. The patched
+monitor and channel outputs change because they carry the renamed imports. Diffing 12.19
+patched against 12.20 patched reproduces exactly the upstream chunk-name delta, with no
+patch-introduced drift.
+
+Local verification: the current 12.20 build passes **11/11 suites, 0 failed, 482 static
+assertions, 485 executed assertions**; all 25 supported builds passed the runtime matrix;
+the 47-case installer self-test passed; forward/reverse patch checks, pins and documentation
+checks passed. The v5.21 monitor and channel bundles were deployed to all six production hosts
+(Linux and macOS). Each host passed the installer check, release checksum verification,
+the current-build 11/11 runtime suites, pristine backup verification, service-state and
+health checks, Feishu connection status and every enabled account probe. The deployed
+monitor and channel entries are marked in `patches/HISTORY.json`. No status issues or
+reconnect attempts were reported.
+
+No real Feishu tool turn or client visual acceptance has been completed for v5.21.
+Local function tests, installer fault injection, service health and connection readiness
+remain separate from real-client acceptance. The v5.20 visual acceptance was confirmed on
+2026-12-24 and is not carried forward to v5.21.
 
 ## v5.20 — re-anchored onto 2026.12.19
 

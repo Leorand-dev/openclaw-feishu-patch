@@ -4,7 +4,7 @@ This repository installs a build-pinned patch for the OpenClaw Feishu channel
 plugin. Use these steps when a user asks you to install, verify or roll back the
 patch.
 
-Current patch version: **v5.20** (target build 2026.12.19).
+Current patch version: **v5.21** (target build 2026.12.20).
 
 ## Preconditions
 
@@ -23,8 +23,9 @@ Current patch version: **v5.20** (target build 2026.12.19).
   **`@openclaw/feishu@2026.12.15`**,
   **`@openclaw/feishu@2026.12.16`**,
   **`@openclaw/feishu@2026.12.17`**,
-  **`@openclaw/feishu@2026.12.18`** or
-  **`@openclaw/feishu@2026.12.19`** (11.12
+  **`@openclaw/feishu@2026.12.18`**,
+  **`@openclaw/feishu@2026.12.19`** or
+  **`@openclaw/feishu@2026.12.20`** (11.12
   ships the byte-identical monitor bundle to 11.10 and reuses its patch bytes; 12.4
   ships the byte-identical monitor and channel bundles to 12.3 and reuses its patch
   bytes; 12.5 moves the bundle upstream without touching a patch anchor; each other
@@ -78,6 +79,7 @@ sha256: 482f3468baa17cc43314f5e8ed7a9ec510b48f3b5412dbe8ce0ba7352d135c3e   # 202
 sha256: bf3e9ce209e3104998c2faa8aff922effa2c6eb2b45421b6e139d658c604f82a   # 2026.12.17
 sha256: 0e288c2bf353d9bc7b362e8b36f7357ac8a1034f30864e672bfdf798cad3e1b7   # 2026.12.18
 sha256: 7447d295760f3ccbfcaaa6f40b8307a089c350e9bcc51ccb81010511a961d12b   # 2026.12.19
+sha256: ab722d914a4fb81c4ebaae1f522488ad5c04068ae69d77a16b8c010227b2c1d7   # 2026.12.20
 ```
 
 `./install.sh --rollback "$TARGET"` restores the newest pristine backup (monitor and
@@ -108,10 +110,10 @@ You can inspect state without changing files:
 ./install.sh --dry-run "$TARGET"
 ```
 
-The v5.20 current build passes `11/11 suites passed, 0 failed`, with 482 assertions
+The v5.21 current build passes `11/11 suites passed, 0 failed`, with 482 assertions
 in the static inventory and 485 assertions executed. Builds through 2026.11.9 execute
 191 assertions in 6 suites and skip 5 suites. Builds 2026.11.10 and 2026.11.12 execute
-319 assertions in 8 suites and skip 3 suites. The installer matrix contains 46 cases.
+319 assertions in 8 suites and skip 3 suites. The installer matrix contains 47 cases.
 On a pristine target of any supported build, `--check` reports
 `status=pristine`; after installation it reports `status=patched`.
 
@@ -174,6 +176,14 @@ python3 tools/pin_release.py --check
   streaming is on, so core never posts its own per-tool progress message (with
   `renderMode=card` each of those became its own bubble); the final reply still uses the
   normal path.
+- v5.21 adds `2026.12.20` as current and supports 25 builds. 12.20 is a build-only
+  re-chunk of 12.19: the monitor bundle renames its `channel-*` and `monitor-*` imports
+  and the channel bundle renames two dynamic imports; no runtime code changed. All
+  upstream edits are outside the reviewed hunks, so 43 monitor and 8 channel hunk bodies
+  are byte-identical to v5.20 and both `.patch` files keep their 12.19 bytes. The patched
+  outputs change because they carry the renamed imports. All 25 supported builds passed
+  the local runtime matrix. All six production hosts completed the v5.21 rollout and passed
+  independent remote checks. CI results are recorded in `VERIFICATION.md`.
 - v5.20 adds `2026.12.19` as current and supports 24 builds. Upstream renames the
   monitor `channel` and `monitor` imports and hardens WebSocket ingress lifecycle cleanup,
   reconnect terminators and persistence-failure handling; channel only renames dynamic
@@ -378,13 +388,13 @@ systemctl --user restart openclaw-gateway.service
 
 ## Current build reference
 
-| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 | 2026.12.3 / 2026.12.4 | 2026.12.5 | 2026.12.6 | 2026.12.7 | 2026.12.10 | 2026.12.12 | 2026.12.13 | 2026.12.15 | 2026.12.16 | 2026.12.17 | 2026.12.18 | 2026.12.19 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| plugin build | `2026.11.1` | `2026.11.2`, `2026.11.3` | `2026.11.5` | `2026.11.6` | `2026.11.7` | `2026.11.9` | `2026.11.10` | `2026.11.12` | `2026.11.13` | `2026.12.1` | `2026.12.3`, `2026.12.4` | `2026.12.5` | `2026.12.6` | `2026.12.7` | `2026.12.10` | `2026.12.12` | `2026.12.13` | `2026.12.15` | `2026.12.16` | `2026.12.17` | `2026.12.18` | `2026.12.19` |
-| pristine SHA-256 | `6dbfa74bcad154b68d206f7d54883b8679a3b308332954a29f2d0f91af7bddb7` | `44f6d50f1fe6dbfa9cfb12aef47e954589391929721d985deb2ecf976de4aab6` | `8d5cfbd6d9baf330da775a20850de522e62802d211d43f8af91f5063266d9e07` | `36a2c58e4e0b8887e372cf881321c4c0c876a35e9039f5b6b72326122d29517c` | `1bee687d4849b1628d536ee8490f66b6ae761d2bfc980fd24ffaa53a4259d74e` | `359a1e8eb4e072a0f6cccd3f0b7cb63a4cec4194d678e87c286737a4bab5b880` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327` | `edf7751f083494d54130cb2f0a8c53859e85bd0e28fa3348841cf599dbca2abf` | `40bb788ef026b58e6f6a9f5e99f31a5a6d0ba3c3df1b5434fd19acac705db6d6` | `f7b7a4e088c0ed9678281655c9ac6939dfa202ccdb4b2f7a82a116687160a972` | `ef377fc23399b307d57e4857a7c7710409a62772ad8886dc45676666bda0671e` | `cf423ac5003f8af67e35dc996b0b32ec6d05e9b1b1a01c87a0841c3c8f5d29b0` | `ce27ba40f42d2e868cd0bdec16ed3940dc3432badfb9700c17cccba3fa900709` | `88472966d80142df786f13d2a0eb076b23169f366f471261d8a6b4dccaf6750a` | `f4f9335649f30377d6a6f45ace85b9703683c0ff6009e197ec8441a8a4797000` | `b083e4b21c5a44e29e71d26a47dd11569162e8487def73b27259a43b1a990a05` | `2a90c5e4286ba98792fcac9b9caa4865df2432fe67d36e95af1308ba8f22f26b` | `8fd7ba0751a00db814cf9c9ebed80a1deff70dcf680da2839f0e484dfa33bd39` | `4f88e6c6307612eb78d46ea24a704be1b8859875bbd8114e8157568444a35f7d` | `df8cd26dd1c85d3a6ec7edb0cc2412373a4bede965a001a57cbe66e6cd0b38c8` |
-| patched SHA-256 | `258a4c484ce018f1bf23330488f103ce059fd01c113b11df90a23169213c17ec` | `3f881e87fd5f763ad9bcf2b599858618eca17f98872aa0deb8bdcfa0480cd38e` | `cb9c1eedd73958b3084c72e5a44aa3df3871cd088c9b87e281c4e97f82f3e7e1` | `8e7f5f5f4ffbea6fa5b2291953cc323c61881981ee1e58b3e238c5bb736587dd` | `c5175b2cbe946cd60c1df09871e0ccdb25e2c99ccb22a1774105df4ab8b35965` | `07b165dd19a4b529571b22646d7f8441fa34b07f41926cf37f1e8e268e091bc7` | `4b2a5a25fbcab1c78d22ce03e931262b88f160c702d7f16aec98928eb8022008` | `4b2a5a25fbcab1c78d22ce03e931262b88f160c702d7f16aec98928eb8022008` | `26510bf2d28d68e626a4ac4750518122643415a4f86d71c5706b1d1858c3a1bc` | `20dac2495f5e3e3a2b4eb1aada58286637e65c2b5ed9d494d30783ddf13f826e` | `da2fdfdb2446c0a062cc140bb8325ba8b4f0fc0b22b7500097ac79f168587622` | `b04bb8970f311a7f9cab606b28d83217488a3290f8d63d36d6cb8b3d9345bc1f` | `ab38b9a766ea2b52c63a52e23775c2903e432819faaa789d545c09dc8035f1d3` | `2e2aa1469554f72c1f43b6ca478646ebe164543042d535164da64d59df37125c` | `12447487d5c3c65d5558b8d6494049b212facb45fefb740ad171e175960a59e6` | `4af8bad374cb8af7a8b2f732ef81b0bac98f2508da73dfa8bfa818833c13e041` | `bd7e668f8134bea237f789ffdc5b0ed8cbd2302120a1d587abcc8ab64a4bb451` | `4829fe77f6e61a2654a3fb048c770240b785472d3cf1788751a2013ec0d33671` | `482f3468baa17cc43314f5e8ed7a9ec510b48f3b5412dbe8ce0ba7352d135c3e` | `bf3e9ce209e3104998c2faa8aff922effa2c6eb2b45421b6e139d658c604f82a` | `0e288c2bf353d9bc7b362e8b36f7357ac8a1034f30864e672bfdf798cad3e1b7` | `7447d295760f3ccbfcaaa6f40b8307a089c350e9bcc51ccb81010511a961d12b` |
-| patch SHA-256 | `96e8d56000099b288abd3f4ad18b5a1c25d48e970178f79a5f568402af7fe78d` | `7c7bd2e92f065e534ea1b5a3af1f68f98718310e33bce8cbc1e4e81ff4a50b35` | `f8854896382e11bfa59b309721fb43fcb5377cee62190e00aee1d94ab6d1769e` | `6cfb4e64dab5822619ce826ae61d57d3ffaa4ceb9fb71896e827c391a1728133` | `60176a5546782dc821a7611015c96d2bb72da4ad0b3762035cbd901fbf9769c5` | `7dc969f49c0da7a7f18569c772ba0a27b93de7b637990d3f5f8af42e03cb42a0` | `51a0fc65db158f4ba2e71b67827758ef3e3fe772fff0ddd77803bfeda8a2538d` | `51a0fc65db158f4ba2e71b67827758ef3e3fe772fff0ddd77803bfeda8a2538d` | `6c5caadbe3d4b5b67a98a90bf226cbda6187d318228662362afdb8c092799e04` | `8661adf4afa31a67bf07dd405d28ca22b652dfa8f3a3df7e37b033848c55398d` | `9ae1ec2ec69954e3168fb02859c14581e59ca8755d227e7a1c34e77b756f7b77` | `9562d4bd87b250bb0a2f6a3d5cf1a28d9a8fa8b054a5cc0ef02969a87bf3cd4d` | `8c9bafb5cf3b6c273874c8dda80fdbc5daed6f3b377455aa0e887548ccc4d446` | `3b5e865002b5398110aeeb83a8e3ae1939c1c76c0b353b251262f05a1859e810` | `76d1c697da02738745d276ec4f11620ebe56e44b3decd30e36b262f867789c7e` | `bc531dd7ae328eff8e6b34ae807c83b2ddf3384aac8cf612e31398855a3fd8b6` | `bc531dd7ae328eff8e6b34ae807c83b2ddf3384aac8cf612e31398855a3fd8b6` | `2bc3e5d5fb42bdb94374fa700f5467b3afab20d1d59685053b6d3d4b0ba33c7b` | `2bc3e5d5fb42bdb94374fa700f5467b3afab20d1d59685053b6d3d4b0ba33c7b` | `2bc3e5d5fb42bdb94374fa700f5467b3afab20d1d59685053b6d3d4b0ba33c7b` | `12200450c4ec25936ca4e5a2cebbf87c85830bafd9f85d5cfd5972a765841eb3` | `12200450c4ec25936ca4e5a2cebbf87c85830bafd9f85d5cfd5972a765841eb3` |
-| patch hunks | 32 | 32 | 31 | 31 | 32 | 32 | 40 | 40 | 44 | 44 | 44 | 44 | 44 | 44 | 44 | 44 | 44 | 43 | 43 | 43 | 43 | 43 |
-| test assertions | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 |
+| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 | 2026.12.3 / 2026.12.4 | 2026.12.5 | 2026.12.6 | 2026.12.7 | 2026.12.10 | 2026.12.12 | 2026.12.13 | 2026.12.15 | 2026.12.16 | 2026.12.17 | 2026.12.18 | 2026.12.19 | 2026.12.20 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| plugin build | `2026.11.1` | `2026.11.2`, `2026.11.3` | `2026.11.5` | `2026.11.6` | `2026.11.7` | `2026.11.9` | `2026.11.10` | `2026.11.12` | `2026.11.13` | `2026.12.1` | `2026.12.3`, `2026.12.4` | `2026.12.5` | `2026.12.6` | `2026.12.7` | `2026.12.10` | `2026.12.12` | `2026.12.13` | `2026.12.15` | `2026.12.16` | `2026.12.17` | `2026.12.18` | `2026.12.19` | `2026.12.20` |
+| pristine SHA-256 | `6dbfa74bcad154b68d206f7d54883b8679a3b308332954a29f2d0f91af7bddb7` | `44f6d50f1fe6dbfa9cfb12aef47e954589391929721d985deb2ecf976de4aab6` | `8d5cfbd6d9baf330da775a20850de522e62802d211d43f8af91f5063266d9e07` | `36a2c58e4e0b8887e372cf881321c4c0c876a35e9039f5b6b72326122d29517c` | `1bee687d4849b1628d536ee8490f66b6ae761d2bfc980fd24ffaa53a4259d74e` | `359a1e8eb4e072a0f6cccd3f0b7cb63a4cec4194d678e87c286737a4bab5b880` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `b29209583f72f4469788834539de9a28c7ecef4f2366c82da95b1a7760a75cdc` | `fc492c8c6d931114832958dca857a7c95c2c9ae49384fafb4bf9cf042c67b327` | `edf7751f083494d54130cb2f0a8c53859e85bd0e28fa3348841cf599dbca2abf` | `40bb788ef026b58e6f6a9f5e99f31a5a6d0ba3c3df1b5434fd19acac705db6d6` | `f7b7a4e088c0ed9678281655c9ac6939dfa202ccdb4b2f7a82a116687160a972` | `ef377fc23399b307d57e4857a7c7710409a62772ad8886dc45676666bda0671e` | `cf423ac5003f8af67e35dc996b0b32ec6d05e9b1b1a01c87a0841c3c8f5d29b0` | `ce27ba40f42d2e868cd0bdec16ed3940dc3432badfb9700c17cccba3fa900709` | `88472966d80142df786f13d2a0eb076b23169f366f471261d8a6b4dccaf6750a` | `f4f9335649f30377d6a6f45ace85b9703683c0ff6009e197ec8441a8a4797000` | `b083e4b21c5a44e29e71d26a47dd11569162e8487def73b27259a43b1a990a05` | `2a90c5e4286ba98792fcac9b9caa4865df2432fe67d36e95af1308ba8f22f26b` | `8fd7ba0751a00db814cf9c9ebed80a1deff70dcf680da2839f0e484dfa33bd39` | `4f88e6c6307612eb78d46ea24a704be1b8859875bbd8114e8157568444a35f7d` | `df8cd26dd1c85d3a6ec7edb0cc2412373a4bede965a001a57cbe66e6cd0b38c8` | `b5b9dfb4aaa932a98dddf94d13e53149ba0f3749ab486f1540a074211d4d2a53` |
+| patched SHA-256 | `258a4c484ce018f1bf23330488f103ce059fd01c113b11df90a23169213c17ec` | `3f881e87fd5f763ad9bcf2b599858618eca17f98872aa0deb8bdcfa0480cd38e` | `cb9c1eedd73958b3084c72e5a44aa3df3871cd088c9b87e281c4e97f82f3e7e1` | `8e7f5f5f4ffbea6fa5b2291953cc323c61881981ee1e58b3e238c5bb736587dd` | `c5175b2cbe946cd60c1df09871e0ccdb25e2c99ccb22a1774105df4ab8b35965` | `07b165dd19a4b529571b22646d7f8441fa34b07f41926cf37f1e8e268e091bc7` | `4b2a5a25fbcab1c78d22ce03e931262b88f160c702d7f16aec98928eb8022008` | `4b2a5a25fbcab1c78d22ce03e931262b88f160c702d7f16aec98928eb8022008` | `26510bf2d28d68e626a4ac4750518122643415a4f86d71c5706b1d1858c3a1bc` | `20dac2495f5e3e3a2b4eb1aada58286637e65c2b5ed9d494d30783ddf13f826e` | `da2fdfdb2446c0a062cc140bb8325ba8b4f0fc0b22b7500097ac79f168587622` | `b04bb8970f311a7f9cab606b28d83217488a3290f8d63d36d6cb8b3d9345bc1f` | `ab38b9a766ea2b52c63a52e23775c2903e432819faaa789d545c09dc8035f1d3` | `2e2aa1469554f72c1f43b6ca478646ebe164543042d535164da64d59df37125c` | `12447487d5c3c65d5558b8d6494049b212facb45fefb740ad171e175960a59e6` | `4af8bad374cb8af7a8b2f732ef81b0bac98f2508da73dfa8bfa818833c13e041` | `bd7e668f8134bea237f789ffdc5b0ed8cbd2302120a1d587abcc8ab64a4bb451` | `4829fe77f6e61a2654a3fb048c770240b785472d3cf1788751a2013ec0d33671` | `482f3468baa17cc43314f5e8ed7a9ec510b48f3b5412dbe8ce0ba7352d135c3e` | `bf3e9ce209e3104998c2faa8aff922effa2c6eb2b45421b6e139d658c604f82a` | `0e288c2bf353d9bc7b362e8b36f7357ac8a1034f30864e672bfdf798cad3e1b7` | `7447d295760f3ccbfcaaa6f40b8307a089c350e9bcc51ccb81010511a961d12b` | `ab722d914a4fb81c4ebaae1f522488ad5c04068ae69d77a16b8c010227b2c1d7` |
+| patch SHA-256 | `96e8d56000099b288abd3f4ad18b5a1c25d48e970178f79a5f568402af7fe78d` | `7c7bd2e92f065e534ea1b5a3af1f68f98718310e33bce8cbc1e4e81ff4a50b35` | `f8854896382e11bfa59b309721fb43fcb5377cee62190e00aee1d94ab6d1769e` | `6cfb4e64dab5822619ce826ae61d57d3ffaa4ceb9fb71896e827c391a1728133` | `60176a5546782dc821a7611015c96d2bb72da4ad0b3762035cbd901fbf9769c5` | `7dc969f49c0da7a7f18569c772ba0a27b93de7b637990d3f5f8af42e03cb42a0` | `51a0fc65db158f4ba2e71b67827758ef3e3fe772fff0ddd77803bfeda8a2538d` | `51a0fc65db158f4ba2e71b67827758ef3e3fe772fff0ddd77803bfeda8a2538d` | `6c5caadbe3d4b5b67a98a90bf226cbda6187d318228662362afdb8c092799e04` | `8661adf4afa31a67bf07dd405d28ca22b652dfa8f3a3df7e37b033848c55398d` | `9ae1ec2ec69954e3168fb02859c14581e59ca8755d227e7a1c34e77b756f7b77` | `9562d4bd87b250bb0a2f6a3d5cf1a28d9a8fa8b054a5cc0ef02969a87bf3cd4d` | `8c9bafb5cf3b6c273874c8dda80fdbc5daed6f3b377455aa0e887548ccc4d446` | `3b5e865002b5398110aeeb83a8e3ae1939c1c76c0b353b251262f05a1859e810` | `76d1c697da02738745d276ec4f11620ebe56e44b3decd30e36b262f867789c7e` | `bc531dd7ae328eff8e6b34ae807c83b2ddf3384aac8cf612e31398855a3fd8b6` | `bc531dd7ae328eff8e6b34ae807c83b2ddf3384aac8cf612e31398855a3fd8b6` | `2bc3e5d5fb42bdb94374fa700f5467b3afab20d1d59685053b6d3d4b0ba33c7b` | `2bc3e5d5fb42bdb94374fa700f5467b3afab20d1d59685053b6d3d4b0ba33c7b` | `2bc3e5d5fb42bdb94374fa700f5467b3afab20d1d59685053b6d3d4b0ba33c7b` | `12200450c4ec25936ca4e5a2cebbf87c85830bafd9f85d5cfd5972a765841eb3` | `12200450c4ec25936ca4e5a2cebbf87c85830bafd9f85d5cfd5972a765841eb3` | `12200450c4ec25936ca4e5a2cebbf87c85830bafd9f85d5cfd5972a765841eb3` |
+| patch hunks | 32 | 32 | 31 | 31 | 32 | 32 | 40 | 40 | 44 | 44 | 44 | 44 | 44 | 44 | 44 | 44 | 44 | 43 | 43 | 43 | 43 | 43 | 43 |
+| test assertions | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 | 482 |
 
 See `README.md` for behavior and limitations.

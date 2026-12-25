@@ -505,6 +505,11 @@
       "version": "2026.12.19",
       "sha256": "7447d295760f3ccbfcaaa6f40b8307a089c350e9bcc51ccb81010511a961d12b",
       "deployed": true
+    },
+    {
+      "version": "2026.12.20",
+      "sha256": "ab722d914a4fb81c4ebaae1f522488ad5c04068ae69d77a16b8c010227b2c1d7",
+      "deployed": true
     }
   ],
   "channel": [
@@ -671,6 +676,11 @@
     {
       "version": "2026.12.19",
       "sha256": "0966b433f7b4c14397da2a8763dc91ef25cfc3f8d5efff713cb9bb3bbbad492f",
+      "deployed": true
+    },
+    {
+      "version": "2026.12.20",
+      "sha256": "090092a5fe016e92a31fd9ac45164e9cca507d4cab8c2f1c81ae0ec946313fe5",
       "deployed": true
     }
   ]
