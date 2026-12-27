@@ -186,8 +186,8 @@ python3 tools/pin_release.py --check
   channel hunk bodies are byte-identical to v5.21 and both `.patch` files keep their 12.20
   bytes. The patched outputs change because they carry the upstream code. All 26 supported
   builds passed the local runtime matrix. All six production hosts completed the v5.22
-  rollout and passed independent remote checks. CI results are recorded in
-  `VERIFICATION.md`.
+  rollout and passed independent remote checks. GitHub Actions passed all 26 matrix jobs
+  for the release.
 - v5.21 adds `2026.12.20` as current and supports 25 builds. 12.20 is a build-only
   re-chunk of 12.19: the monitor bundle renames its `channel-*` and `monitor-*` imports
   and the channel bundle renames two dynamic imports; no runtime code changed. All
