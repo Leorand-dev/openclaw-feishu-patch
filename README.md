@@ -142,7 +142,7 @@ Current v5.23 results:
 - current build: 11/11 suites passed, 0 failed, 485 assertions executed;
 - all 27 supported builds: runtime matrix passed;
 - installer self-test: 49 cases passed, 0 failed;
-- CI: pending for v5.23 (27 matrix jobs);
+- CI: all 27 matrix jobs passed on GitHub Actions, covering patch apply/reverse, installer checks and test suites;
 - client visual acceptance: not recorded for v5.23.
 
 The v5.20 client visual acceptance was confirmed as passed on 2026-12-24 and is not carried forward to later releases. Local tests and service health remain separate evidence; repeat visual confirmation for this release or when the client layout changes.

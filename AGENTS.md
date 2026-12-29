@@ -188,7 +188,8 @@ python3 tools/pin_release.py --check
   was manually rebased: all 43 monitor hunks re-anchor cleanly, while the channel patch
   grows from 8 to 9 hunks to keep the new media fallback on the never lane. Notice-lane
   gating, card-mode policy and media fallback behavior are preserved. All 27 supported
-  builds passed the local runtime matrix. CI results are recorded in `VERIFICATION.md`.
+  builds passed the local runtime matrix. GitHub Actions passed all 27 matrix jobs for the
+  release.
 - v5.22 adds `2026.12.21` as current and supports 26 builds. 12.21 renames the monitor
   `chat-*`/`channel-*`/`monitor-*` imports and the channel `chat-*` import plus two dynamic
   imports. It also changes two monitor runtime lines: `rawBody` is an empty string when an
