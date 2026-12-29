@@ -7,14 +7,16 @@ bumped patch version, a `v<version>` tag, a GitHub Release, a green CI run, and
 
 ## Versioning
 
-- The current patch release is v5.22, with **26 supported builds** and
-  `2026.12.21` current. 12.21 renames chunk imports in both bundles and changes two
-  monitor runtime lines (audio-transcript `rawBody` and bitable comment-flow session
-  ids). All upstream edits are outside the reviewed hunks, so the 43 + 8 hunk bodies
-  and both patch files remain unchanged; the patched outputs include the upstream code.
+- The current patch release is v5.23, with **27 supported builds** and
+  `2026.12.22` current. 12.22 is a runtime-changing upstream step: the channel moves
+  outbound text and action sends to a context/reply-anchor API, adds topic-aware reply
+  anchoring and payload receipts, and routes the media fallback through the text sender;
+  the monitor derives `topicThreadId`. All 43 monitor hunks re-anchor cleanly; the channel
+  patch is manually rebased from 8 to 9 hunks. The reviewed notice-lane and card-mode
+  behavior is unchanged.
 - `patches/MANIFEST.json` -> `patch_version` is `major.minor` and is the release
   identity. It is independent of the supported upstream builds (`2026.11.1` …
-  `2026.12.21`).
+  `2026.12.22`).
 - Bump `minor` for every release (`5.5` -> `5.6` -> `5.7`). Bump `major` only when
   a previously supported build is dropped or the install path changes
   incompatibly.
@@ -43,7 +45,7 @@ bumped patch version, a `v<version>` tag, a GitHub Release, a green CI run, and
 5. **Gates** (all green before publishing):
    - `python tools/check_docs.py` -> `release checks OK`
    - `python tools/verify_patch.py --all=patches` -> `ALL_VERSIONS_APPLY_REVERSE_PASS: True`
-    - `bash tools/selftest_install.sh` -> `SELFTEST ok=48 failed=0`
+    - `bash tools/selftest_install.sh` -> `SELFTEST ok=49 failed=0`
     - `node tests/run-all.mjs "$PWD/patches/<current>/patched.mjs"` -> `11/11 suites passed`
    - `bash -n install.sh` and `bash install.sh --version` shows the new version
 6. **Publish.** Run the release pipeline (kept outside this repository): it builds the
@@ -59,20 +61,11 @@ bumped patch version, a `v<version>` tag, a GitHub Release, a green CI run, and
 
 ## Release notes
 
-The GitHub Release body must contain:
-
-- what changed upstream (or "no bundle change" for docs/tooling releases) and why
-  the patch re-anchored;
-- a supported-builds table: build, monitor pristine -> patched, monitor patch,
-  channel pristine -> patched, channel patch, hunks;
-- install commands (`--check`, plain install, `--restart`, `--rollback`,
-  `--version`);
-- verification commands and the gate results for this release;
-- deployment status **without host identifiers**: the build, the monitor/channel hashes,
-  the service state and the gate results are fine; host numbers and hostnames, IPs,
-  per-host paths, generation-directory hashes and per-host deploy dates are not.  Per-host
-  detail belongs in the internal deploy record, not in a Release;
-- a Chinese summary (`中文摘要`).
+The GitHub Release body is the update introduction only. Keep it to what changed upstream
+(or "no bundle change" for docs/tooling releases) and why the patch re-anchored. Do not
+include verification or CI results, deployment status, host details, supported-build
+tables, install commands or download information. Those belong in the repository's
+verification docs or the internal deploy record. A short Chinese summary is optional.
 
 ## Tags
 
@@ -104,7 +97,7 @@ The GitHub Release body must contain:
 ## Safety rails
 
 - Fill `482`, `485`, `36`
-  and `48` from the final suite list and gate output before publishing.
+  and `49` from the final suite list and gate output before publishing.
   Synchronize current hash/hunk tables in the detailed release documents from the
   final manifest and reviewed artifacts; do not copy them into either README.
   Preserve versioned historical hashes and test facts, including v5.18's 445 static
@@ -115,7 +108,7 @@ The GitHub Release body must contain:
   failed second replacement. Compensation can fail. Report the actual remaining state
   and retain recovery material. Do not describe the pair as an atomic transaction.
 - Keep local regression results, deployment health and real Feishu acceptance separate.
-  Visual acceptance has not been recorded for v5.21 or v5.22; the v5.20 confirmation on
+  Visual acceptance has not been recorded for v5.23; the v5.20 confirmation on
   2026-12-24 is not carried forward. Do not carry any confirmation forward to future
   releases or changed client layouts.
 - Never put the GitHub PAT in command text; read it from the local secret file.

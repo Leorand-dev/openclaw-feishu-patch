@@ -72,7 +72,7 @@ ok("v5.3 the dispatcher registers the card under every outbound target", monitor
 ok("v5.3 long texts are never swallowed into the card", monitor.includes("clean.length > FEISHU_NOTICE_MAX_CHARS"));
 ok("v5.19 answers, captions, tts and comment targets are pinned to the never lane", channel.split('noticeLane: "never"').length - 1 >= 5);
 ok("v5.3 the reply text lane follows the turn hook", channel.includes("noticeLane: resolveFeishuNoticeLane(ctx),"));
-ok("v5.3 the gate is skipped for an explicit reply anchor", channel.includes('if (noticeLane !== "never" && !replyToMessageId && !replyInThread)'));
+ok("v5.3 the gate is skipped for an explicit reply anchor", channel.includes('if (noticeLane !== "never" && !replyToMessageId && !replyInThread)') || channel.includes('if (noticeLane !== "never" && !params.replyToId && !ctx.threadId)'));
 ok("v5.3 a v5.2 channel is never folded by the v2 bus", monitor.includes('if (lane !== "progress" && lane !== "notice") return null;'));
 
 // behavioral: the lane resolver is pure, so it can be evaluated directly

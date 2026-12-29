@@ -7,7 +7,7 @@
 [![verify-patch](https://github.com/Leorand-dev/openclaw-feishu-patch/actions/workflows/verify.yml/badge.svg)](https://github.com/Leorand-dev/openclaw-feishu-patch/actions/workflows/verify.yml)
 &nbsp;·&nbsp; **English** · [简体中文](README.zh-CN.md)
 
-Current patch version: **v5.22** · current target: `2026.12.21`
+Current patch version: **v5.23** · current target: `2026.12.22`
 
 Developed by **微智实验室** using **MiniMax M4**.
 
@@ -68,7 +68,7 @@ Requirements: Linux, macOS or WSL; `bash`; `patch`; and the platform integrity u
 | upstream series | supported builds |
 |---|---|
 | 2026.11 | `2026.11.1`, `2026.11.2`, `2026.11.3`, `2026.11.5`, `2026.11.6`, `2026.11.7`, `2026.11.9`, `2026.11.10`, `2026.11.12`, `2026.11.13` |
-| 2026.12 | `2026.12.1`, `2026.12.3`, `2026.12.4`, `2026.12.5`, `2026.12.6`, `2026.12.7`, `2026.12.10`, `2026.12.12`, `2026.12.13`, `2026.12.15`, `2026.12.16`, `2026.12.17`, `2026.12.18`, `2026.12.19`, `2026.12.20`, `2026.12.21` |
+| 2026.12 | `2026.12.1`, `2026.12.3`, `2026.12.4`, `2026.12.5`, `2026.12.6`, `2026.12.7`, `2026.12.10`, `2026.12.12`, `2026.12.13`, `2026.12.15`, `2026.12.16`, `2026.12.17`, `2026.12.18`, `2026.12.19`, `2026.12.20`, `2026.12.21`, `2026.12.22` |
 
 `2026.11.8` and `2026.10.10` are not supported by this release.
 
@@ -104,11 +104,12 @@ The card is designed to avoid:
 - a late final payload replacing text the user already read;
 - an empty process panel on a plain question-and-answer turn.
 
-## What changed in v5.22
+## What changed in v5.23
 
-- **Upstream `2026.12.21` support.** The monitor and channel patches were re-anchored onto the official 12.21 bundles.
-- **Small upstream runtime step.** 12.21 renames chunks and changes the monitor's `rawBody` handling for audio transcripts and the bitable comment-flow session id; these edits stay outside the patch hunks.
-- **Same change set.** Both `.patch` files and all hunk bodies are byte-identical to v5.21; the patched outputs include the new upstream code.
+- **Upstream `2026.12.22` support.** Added reviewed patches for the official 12.22 Feishu bundles.
+- **Outbound and action sends refactored upstream.** 12.22 moves channel text, media and action replies to a context-based reply-anchor API, including topic-aware anchors and delivery receipts; the reviewed notice-lane and card-mode behavior is rebased onto it.
+- **Topic routing.** The monitor now derives `topicThreadId` from the topic root or a native reply target and carries it through ingress, route and reply contexts.
+- **Patch shape.** All 43 monitor hunks re-anchor cleanly. The channel patch is manually rebased from 8 to 9 hunks to cover the new upstream media fallback call.
 
 ## Installation safety
 
@@ -136,17 +137,15 @@ python3 tools/verify_patch.py --all=patches
 python3 tools/pin_release.py --check
 ```
 
-Current v5.22 results:
+Current v5.23 results:
 
 - current build: 11/11 suites passed, 0 failed, 485 assertions executed;
-- all 26 supported builds: runtime matrix passed;
-- installer self-test: 48 cases passed, 0 failed;
-- deployment: all six production hosts passed remote tests, backup, service, health,
-  connection and enabled-account probe checks;
-- client visual acceptance: not recorded for v5.21 or v5.22;
-- CI: all 26 matrix jobs passed on GitHub Actions, covering patch apply/reverse, installer checks and test suites.
+- all 27 supported builds: runtime matrix passed;
+- installer self-test: 49 cases passed, 0 failed;
+- CI: pending for v5.23 (27 matrix jobs);
+- client visual acceptance: not recorded for v5.23.
 
-The v5.20 client visual acceptance was confirmed as passed on 2026-12-24 and is not carried forward to later releases. Local tests and deployment health remain separate evidence; repeat visual confirmation for this release or when the client layout changes.
+The v5.20 client visual acceptance was confirmed as passed on 2026-12-24 and is not carried forward to later releases. Local tests and service health remain separate evidence; repeat visual confirmation for this release or when the client layout changes.
 
 ## Installer reference
 

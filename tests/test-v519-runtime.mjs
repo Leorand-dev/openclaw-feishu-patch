@@ -324,8 +324,21 @@ if (notices) {
     sendMessageFeishu: async ({text}) => { sends.push(text); return { messageId: text, chatId: ctx.to }; },
     sendMedia: async ({mediaUrl}) => { sends.push(mediaUrl); return { messageId: mediaUrl }; }
   };
+  // 12.22 moved the outbound adapter to the anchored context API and put the
+  // reply helpers before toFeishuOutboundResult. Keep the old boundary for
+  // earlier supported builds and include the two new helpers for 12.22+.
+  const anchoredReplyMode = channel.includes("async function resolveFeishuPartReply(");
+  const outboundHelpers = anchoredReplyMode ? [
+    between(channel, "function resolveFeishuReplyMode(params) {", "async function resolveFeishuReplyAnchorMessageId("),
+    between(channel, "async function resolveFeishuPartReply(ctx, replyToId) {", "function anchored(send) {"),
+    'const topicAnchor = Symbol("feishuTopicAnchor");'
+  ].join("\n") : "";
+  const outboundSegment = between(channel,
+    "function toFeishuOutboundResult(",
+    anchoredReplyMode ? "const feishuOutbound = withFeishuOutboundSendAnchor({" : "function withFeishuOutboundSendContext(");
   const api = new Function(...Object.keys(env), [
-    between(channel, "function toFeishuOutboundResult(", "function withFeishuOutboundSendContext("),
+    outboundHelpers,
+    outboundSegment,
     "const feishuOutbound = {sendMedia,",
     between(channel, "\n\t\tsendText: async (ctx) => {", "\n\t\tsendMedia: async (ctx) => {"),
     "}; return { send:feishuOutbound.sendText, resolveFeishuNoticeLane, sendFeishuFallbackPayload, sendFeishuTtsSupplementPayload };"
