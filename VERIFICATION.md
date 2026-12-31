@@ -1,6 +1,7 @@
-# Verification — openclaw-feishu-patch 2026.11.1 / 2026.11.2 / 2026.11.3 / 2026.11.5 / 2026.11.6 / 2026.11.7 / 2026.11.9 / 2026.11.10 / 2026.11.12 / 2026.11.13 / 2026.12.1 / 2026.12.3 / 2026.12.4 / 2026.12.5 / 2026.12.6 / 2026.12.7 / 2026.12.10 / 2026.12.12 / 2026.12.13 / 2026.12.15 / 2026.12.16 / 2026.12.17 / 2026.12.18 / 2026.12.19 / 2026.12.20 / 2026.12.21 / 2026.12.22
+# Verification — openclaw-feishu-patch 2026.11.1 / 2026.11.2 / 2026.11.3 / 2026.11.5 / 2026.11.6 / 2026.11.7 / 2026.11.9 / 2026.11.10 / 2026.11.12 / 2026.11.13 / 2026.12.1 / 2026.12.3 / 2026.12.4 / 2026.12.5 / 2026.12.6 / 2026.12.7 / 2026.12.10 / 2026.12.12 / 2026.12.13 / 2026.12.15 / 2026.12.16 / 2026.12.17 / 2026.12.18 / 2026.12.19 / 2026.12.20 / 2026.12.21 / 2026.12.22 / 2026.12.24
 
-Current supported builds: **`@openclaw/feishu@2026.12.22`** (current),
+Current supported builds: **`@openclaw/feishu@2026.12.24`** (current),
+**`@openclaw/feishu@2026.12.22`**,
 **`@openclaw/feishu@2026.12.21`**,
 **`@openclaw/feishu@2026.12.20`**,
 **`@openclaw/feishu@2026.12.19`**,
@@ -92,6 +93,18 @@ route and reply contexts. The reviewed change set was manually rebased: all 43 m
 hunks re-anchor cleanly, while the channel patch becomes 9 hunks to keep the new media
 fallback on the never lane. See `## v5.23 — re-anchored onto 2026.12.22`.
 
+2026.12.24 is a runtime-changing upstream build centred on tenant-token handling and
+CardKit request reliability. The client chunk adds per-client tenant-token caches
+(`createSdkTokenCache`), replay-authority checks (`captureTenantReplayAuthority`) and
+one-time token-refresh retries for CardKit requests and managed message deletes
+(`createManagedMessageAttempt`). The monitor bundle derives the card-token cache from the
+credential owner (`createCardTokens` / `getCardTokens` / `fetchToken`) and rewrites
+`requestCardKit` as a single replay-checked request path that refreshes the token once on
+code 99991663 and classifies non-zero responses; `discard()` deletes through
+`createManagedMessageAttempt`. The channel bundle only renames chunks/imports, and the
+other supporting chunks only carry renamed import/re-export lines. See
+`## v5.24 — re-anchored onto 2026.12.24`.
+
 2026.11.3 is a mirrored build: its `monitor.account-*.mjs` is byte-identical
 to the 2026.11.2 pristine bundle, so the release adds it without new patch
 bytes (see "Why 2026.11.3 is a mirrored build").
@@ -103,11 +116,13 @@ v5.11 adds the paging, notice-close and HTML-escaping fixes. The 2026.10.10
 release is not part of this tree; hosts still on 10.10 must upgrade the plugin
 before installing.
 
-v5.23 keeps **27 supported builds** and current `2026.12.22`. It manually re-anchors the
-reviewed change set onto the upstream 12.22 bundles; details are in the v5.23 section below.
-Current artifact tables describe v5.23. Versioned release sections retain the hashes and
-test facts recorded for those historical releases. Visual acceptance has not been recorded
-for v5.23.
+v5.24 keeps **28 supported builds** and current `2026.12.24`. It re-anchors the reviewed
+change set onto the upstream 12.24 bundles: 37 monitor hunks re-anchor byte-exactly and six
+hunks around the rewritten token/CardKit layer are merged by hand, so the monitor patch has
+45 hunks; the channel patch is unchanged (9 hunks, same bytes). Details are in the v5.24
+section below. Current artifact tables describe v5.24. Versioned release sections retain
+the hashes and test facts recorded for those historical releases. Visual acceptance has
+not been recorded for v5.24.
 
 ## Artifacts
 
@@ -243,17 +258,23 @@ for v5.23.
 | patched channel bundle, 2026.12.22 | `78cc9afbe022ba97437ae3ecbd60251f154f47a0cffdfecae8a1b3ff88b5c48b` |
 | pristine bundle, 2026.12.22 | `eb0869b7d8bc6172557a177cd77ab56aea81ae9eaae31c65f42905f59051364f` |
 | patched bundle, 2026.12.22 | `c674a5adfa2d9a88d2a06afa890cb5df231ba15432afa2d50714120212fa69ef` |
+| `patches/2026.12.24/feishu-tool-aggregation.patch` | `553109dd692ef948f7507409afc572cc441985ee705986e726899b693f80e851` |
+| `patches/2026.12.24/channel.patch` | `ca8d5fd2843f386b7dfbdde3efe661ee067f8df4205d43e8afefcd10fa41bb32` |
+| pristine channel bundle, 2026.12.24 | `7821e749b71fea4dd2ab24c9673e35d3ac5fe1aeadfb1bea89169a5d346448cf` |
+| patched channel bundle, 2026.12.24 | `49d633146a3ef18b3d5c11803de0d556483e8492d4bd37b7fcbe95495593bfc7` |
+| pristine bundle, 2026.12.24 | `6280379bc98a4cca22dfdb9efe9d7fb51217548f79055652e55b914384d8f59a` |
+| patched bundle, 2026.12.24 | `6dc470541e4d17b5fff306730d1804940e443989bed1dccb2232ba0139e0107c` |
 
 The bundle files are not redistributed in the public release; hashes are
 reference values for the exact supported builds.
 
 ## Patch shape
 
-| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 | 2026.12.3 / 2026.12.4 | 2026.12.5 | 2026.12.6 | 2026.12.7 | 2026.12.10 | 2026.12.12 | 2026.12.13 | 2026.12.15 | 2026.12.16 | 2026.12.17 | 2026.12.18 | 2026.12.19 | 2026.12.20 | 2026.12.21 | 2026.12.22 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| hunks | 32 | 32 | 31 | 31 | 32 | 32 | 40 | 40 | 44 | 44 | 44 | 44 | 44 | 44 | 44 | 44 | 44 | 43 | 43 | 43 | 43 | 43 | 43 | 43 | 43 |
-| forward apply | `6dbfa74b…` -> `258a4c48…`, 32/32 anchors unique | `44f6d50f…` -> `3f881e87…`, 32/32 anchors unique | `8d5cfbd6…` -> `cb9c1eed…`, 31/31 anchors unique | `36a2c58e…` -> `8e7f5f5f…`, 31/31 anchors unique | `1bee687d…` -> `c5175b2c…`, 32/32 anchors unique | `359a1e8e…` -> `07b165dd…`, 32/32 anchors unique | `b2920958…` -> `4b2a5a25…`, 40/40 anchors unique | `b2920958…` -> `4b2a5a25…`, 40/40 anchors unique | `fc492c8c…` -> `26510bf2…`, 44/44 anchors unique | `edf7751f…` -> `20dac249…`, 44/44 anchors unique | `40bb788e…` -> `da2fdfdb…`, 44/44 anchors unique | `f7b7a4e0…` -> `b04bb897…`, 44/44 anchors unique | `ef377fc2…` -> `ab38b9a7…`, 44/44 anchors unique | `cf423ac5…` -> `2e2aa146…`, 44/44 anchors unique | `ce27ba40…` -> `12447487…`, 44/44 anchors unique | `88472966…` -> `4af8bad3…`, 44/44 anchors unique | `f4f93356…` -> `bd7e668f…`, 44/44 anchors unique | `b083e4b2…` -> `4829fe77…`, 43/43 anchors unique | `2a90c5e4…` -> `482f3468…`, 43/43 anchors unique | `8fd7ba07…` -> `bf3e9ce2…`, 43/43 anchors unique | `4f88e6c6…` -> `0e288c2b…`, 43/43 anchors unique | `df8cd26d…` -> `7447d295…`, 43/43 anchors unique | `b5b9dfb4…` -> `ab722d91…`, 43/43 anchors unique | `27c502e2…` -> `593478a4…`, 43/43 anchors unique | `eb0869b7…` -> `c674a5ad…`, 43/43 anchors unique |
-| reverse apply | `258a4c48…` -> `6dbfa74b…`, byte-exact | `3f881e87…` -> `44f6d50f…`, byte-exact | `cb9c1eed…` -> `8d5cfbd6…`, byte-exact | `8e7f5f5f…` -> `36a2c58e…`, byte-exact | `c5175b2c…` -> `1bee687d…`, byte-exact | `07b165dd…` -> `359a1e8e…`, byte-exact | `4b2a5a25…` -> `b2920958…`, byte-exact | `4b2a5a25…` -> `b2920958…`, byte-exact | `26510bf2…` -> `fc492c8c…`, byte-exact | `20dac249…` -> `edf7751f…`, byte-exact | `da2fdfdb…` -> `40bb788e…`, byte-exact | `b04bb897…` -> `f7b7a4e0…`, byte-exact | `ab38b9a7…` -> `ef377fc2…`, byte-exact | `2e2aa146…` -> `cf423ac5…`, byte-exact | `12447487…` -> `ce27ba40…`, byte-exact | `4af8bad3…` -> `88472966…`, byte-exact | `bd7e668f…` -> `f4f93356…`, byte-exact | `4829fe77…` -> `b083e4b2…`, byte-exact | `482f3468…` -> `2a90c5e4…`, byte-exact | `bf3e9ce2…` -> `8fd7ba07…`, byte-exact | `0e288c2b…` -> `4f88e6c6…`, byte-exact | `7447d295…` -> `df8cd26d…`, byte-exact | `ab722d91…` -> `b5b9dfb4…`, byte-exact | `593478a4…` -> `27c502e2…`, byte-exact | `c674a5ad…` -> `eb0869b7…`, byte-exact |
+| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 | 2026.12.3 / 2026.12.4 | 2026.12.5 | 2026.12.6 | 2026.12.7 | 2026.12.10 | 2026.12.12 | 2026.12.13 | 2026.12.15 | 2026.12.16 | 2026.12.17 | 2026.12.18 | 2026.12.19 | 2026.12.20 | 2026.12.21 | 2026.12.22 | 2026.12.24 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| hunks | 32 | 32 | 31 | 31 | 32 | 32 | 40 | 40 | 44 | 44 | 44 | 44 | 44 | 44 | 44 | 44 | 44 | 43 | 43 | 43 | 43 | 43 | 43 | 43 | 43 | 45 |
+| forward apply | `6dbfa74b…` -> `258a4c48…`, 32/32 anchors unique | `44f6d50f…` -> `3f881e87…`, 32/32 anchors unique | `8d5cfbd6…` -> `cb9c1eed…`, 31/31 anchors unique | `36a2c58e…` -> `8e7f5f5f…`, 31/31 anchors unique | `1bee687d…` -> `c5175b2c…`, 32/32 anchors unique | `359a1e8e…` -> `07b165dd…`, 32/32 anchors unique | `b2920958…` -> `4b2a5a25…`, 40/40 anchors unique | `b2920958…` -> `4b2a5a25…`, 40/40 anchors unique | `fc492c8c…` -> `26510bf2…`, 44/44 anchors unique | `edf7751f…` -> `20dac249…`, 44/44 anchors unique | `40bb788e…` -> `da2fdfdb…`, 44/44 anchors unique | `f7b7a4e0…` -> `b04bb897…`, 44/44 anchors unique | `ef377fc2…` -> `ab38b9a7…`, 44/44 anchors unique | `cf423ac5…` -> `2e2aa146…`, 44/44 anchors unique | `ce27ba40…` -> `12447487…`, 44/44 anchors unique | `88472966…` -> `4af8bad3…`, 44/44 anchors unique | `f4f93356…` -> `bd7e668f…`, 44/44 anchors unique | `b083e4b2…` -> `4829fe77…`, 43/43 anchors unique | `2a90c5e4…` -> `482f3468…`, 43/43 anchors unique | `8fd7ba07…` -> `bf3e9ce2…`, 43/43 anchors unique | `4f88e6c6…` -> `0e288c2b…`, 43/43 anchors unique | `df8cd26d…` -> `7447d295…`, 43/43 anchors unique | `b5b9dfb4…` -> `ab722d91…`, 43/43 anchors unique | `27c502e2…` -> `593478a4…`, 43/43 anchors unique | `eb0869b7…` -> `c674a5ad…`, 43/43 anchors unique | `6280379b…` -> `6dc47054…`, 45/45 anchors unique |
+| reverse apply | `258a4c48…` -> `6dbfa74b…`, byte-exact | `3f881e87…` -> `44f6d50f…`, byte-exact | `cb9c1eed…` -> `8d5cfbd6…`, byte-exact | `8e7f5f5f…` -> `36a2c58e…`, byte-exact | `c5175b2c…` -> `1bee687d…`, byte-exact | `07b165dd…` -> `359a1e8e…`, byte-exact | `4b2a5a25…` -> `b2920958…`, byte-exact | `4b2a5a25…` -> `b2920958…`, byte-exact | `26510bf2…` -> `fc492c8c…`, byte-exact | `20dac249…` -> `edf7751f…`, byte-exact | `da2fdfdb…` -> `40bb788e…`, byte-exact | `b04bb897…` -> `f7b7a4e0…`, byte-exact | `ab38b9a7…` -> `ef377fc2…`, byte-exact | `2e2aa146…` -> `cf423ac5…`, byte-exact | `12447487…` -> `ce27ba40…`, byte-exact | `4af8bad3…` -> `88472966…`, byte-exact | `bd7e668f…` -> `f4f93356…`, byte-exact | `4829fe77…` -> `b083e4b2…`, byte-exact | `482f3468…` -> `2a90c5e4…`, byte-exact | `bf3e9ce2…` -> `8fd7ba07…`, byte-exact | `0e288c2b…` -> `4f88e6c6…`, byte-exact | `7447d295…` -> `df8cd26d…`, byte-exact | `ab722d91…` -> `b5b9dfb4…`, byte-exact | `593478a4…` -> `27c502e2…`, byte-exact | `c674a5ad…` -> `eb0869b7…`, byte-exact | `6dc47054…` -> `6280379b…`, byte-exact |
 
 | item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 | 2026.12.3 / 2026.12.4 | 2026.12.5 | 2026.12.6 | 2026.12.7 | 2026.12.10 | 2026.12.12 | 2026.12.13 | 2026.12.15 | 2026.12.16 | 2026.12.17 | 2026.12.18 | 2026.12.19 | 2026.12.20 | 2026.12.21 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -274,7 +295,7 @@ reference values for the exact supported builds.
 | reverse apply | `258a4c48…` -> `6dbfa74b…`, byte-exact | `3f881e87…` -> `44f6d50f…`, byte-exact | `cb9c1eed…` -> `8d5cfbd6…`, byte-exact | `8e7f5f5f…` -> `36a2c58e…`, byte-exact | `c5175b2c…` -> `1bee687d…`, byte-exact | `07b165dd…` -> `359a1e8e…`, byte-exact | `4b2a5a25…` -> `b2920958…`, byte-exact | `4b2a5a25…` -> `b2920958…`, byte-exact | `26510bf2…` -> `fc492c8c…`, byte-exact | `20dac249…` -> `edf7751f…`, byte-exact | `da2fdfdb…` -> `40bb788e…`, byte-exact | `b04bb897…` -> `f7b7a4e0…`, byte-exact | `ab38b9a7…` -> `ef377fc2…`, byte-exact | `2e2aa146…` -> `cf423ac5…`, byte-exact | `12447487…` -> `ce27ba40…`, byte-exact | `4af8bad3…` -> `88472966…`, byte-exact | `bd7e668f…` -> `f4f93356…`, byte-exact | `4829fe77…` -> `b083e4b2…`, byte-exact | `482f3468…` -> `2a90c5e4…`, byte-exact | `bf3e9ce2…` -> `8fd7ba07…`, byte-exact | `0e288c2b…` -> `4f88e6c6…`, byte-exact | `7447d295…` -> `df8cd26d…`, byte-exact |
 
 - `tools/verify_patch.py --all=patches` -> forward and reverse byte-exact for
-  all 27 supported bundle pairs (`ALL_VERSIONS_APPLY_REVERSE_PASS: True`).
+  all 28 supported bundle pairs (`ALL_VERSIONS_APPLY_REVERSE_PASS: True`).
 - No CRLF, no `\ No newline` markers, no malformed hunks.
 - No legacy status-element symbols: `writeStatusContent`, `deleteStatusElement`,
   `statusElementEnabled`, `updateStatus` are absent from both patched bundles.
@@ -542,16 +563,16 @@ failure marks the session `expired`, every later write returns `false` before
 touching the network, and close deletes the frozen card and reports no visible
 reply.
 
-Current patch version: **v5.23** (target build 2026.12.22).
+Current patch version: **v5.24** (target build 2026.12.24).
 
 ## Test results
 
-The v5.23 suite list still has 11 entries, including `test-v519-runtime.mjs`. The current
+The v5.24 suite list still has 11 entries, including `test-v519-runtime.mjs`. The current
 build passes **11/11 suites, 0 failed, 482 assertions** in the static inventory and
 485 assertions executed. Builds through 2026.11.9 execute 191 assertions with 6 suites
 passed and 5 skipped. Builds 2026.11.10 and 2026.11.12 execute 319 assertions with 8 suites
 passed and 3 skipped. All newer builds execute 485 assertions in 11 passing suites.
-The installer matrix contains 49 cases. A skipped suite does not count as a pass.
+The installer matrix contains 50 cases. A skipped suite does not count as a pass.
 
 | suite | assertions |
 | --- | --- |
@@ -1191,6 +1212,41 @@ and reverse byte-exact, monitor and channel); `node tests/run-all.mjs` -> `9/9 s
 `python tools/check_docs.py` -> release checks OK; `sha256sum -c` on both `SHA256SUMS` files;
 `bash tools/selftest_install.sh` -> every supported version passes.
 
+## v5.24 — re-anchored onto 2026.12.24
+
+The supported set grows to **28 builds**, with `2026.12.24` current. The official
+`@openclaw/feishu@2026.12.24` npm tarball supplies the reviewed pristine bundles. The
+2026.12.22 upstream code remains unchanged in its own build; 12.24 receives its own
+reviewed pair.
+
+12.24 is a runtime-changing upstream release centred on tenant-token handling and CardKit
+request reliability. The client chunk adds per-client tenant-token caches, replay-authority
+checks and one-time token-refresh retries for CardKit calls and managed message deletes.
+In the monitor bundle the card-token cache is derived from the credential owner
+(`createCardTokens` / `getCardTokens` / `fetchToken`) and `requestCardKit` becomes a single
+replay-checked request path that refreshes the token once on code 99991663; the streaming
+card's `discard()` deletes through `createManagedMessageAttempt`. The channel bundle only
+renames its chunk imports.
+
+The reviewed change set was merged by hand into the new request layer. All 43 prior monitor
+hunks were checked: 37 re-anchor byte-exactly and six hunks around the token/CardKit layer
+were resolved against upstream. The monitor patch now has 45 hunks: the resolved request
+path keeps the reviewed transient-retry classification, the closed-window reopen in
+`putElement`, the `this.onApiCall?.("card")` counter and the expired-card guards, while
+adopting the upstream token source and replay checks. The channel patch keeps byte-identical
+bytes to v5.23 (9 hunks). Test stubs were updated to accept both the old and the new
+`requestCardKit` call shape so every supported build still runs the same 11 suites.
+
+Local verification: the current 12.24 build passes **11/11 suites, 0 failed, 482 static
+assertions, 485 executed assertions**; all 28 supported builds passed the runtime matrix;
+the 50-case installer self-test passed; forward/reverse patch checks, pins and
+documentation checks passed.
+
+No real Feishu tool turn or client visual acceptance has been completed for v5.24.
+Local function tests and installer fault injection remain separate from real-client
+acceptance. Visual acceptance was not recorded for v5.23; the v5.20 confirmation on
+2026-12-24 is not carried forward.
+
 ## v5.23 — re-anchored onto 2026.12.22
 
 The supported set grows to **27 builds**, with `2026.12.22` current. The official
@@ -1210,7 +1266,7 @@ media fallback behavior remain intact.
 
 Local verification: the current 12.22 build passes **11/11 suites, 0 failed, 482 static
 assertions, 485 executed assertions**; all 27 supported builds passed the runtime matrix;
-the 49-case installer self-test passed; forward/reverse patch checks, pins and
+the 50-case installer self-test passed; forward/reverse patch checks, pins and
 documentation checks passed.
 
 No real Feishu tool turn or client visual acceptance has been completed for v5.23.

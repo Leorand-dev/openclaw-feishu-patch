@@ -1,7 +1,7 @@
 // v5.4 CardKit API contract: a STRICT fake backend (element existence, streaming_mode,
 // 10 req/s per-card budget) that the patch must satisfy.
 // Self-skips on bundles that predate v5.3 (no __feishuNoticeBusV2) or v5.4 (no withWriteDeadline).
-import { loadBundle, makeCounter, extractClass, cardJsonBudget, numericConst } from "./_harness.mjs";
+import { loadBundle, makeCounter, extractClass, cardJsonBudget, numericConst, normalizeCardKitArgs } from "./_harness.mjs";
 
 const src = loadBundle();
 const { ok, finish } = makeCounter();
@@ -62,6 +62,8 @@ const Sandbox = new Function([
   "const createFeishuReplyDeliveryResult = (params) => ({ visibleReplySent: params.visibleReplySent === true, ...(params.content === void 0 ? {} : { content: params.content }), kind: params.kind });",
   "const createFeishuPartialReplyDeliveryError = (cause, result) => { const error = cause instanceof Error ? cause : new Error(String(cause)); error.result = result; error.deliveryResult = result; return error; };",
   "const getToken = async () => 'token';",
+  "const getCardTokens = () => () => Promise.resolve({ token: 'token', expiresAt: 0 });",
+  "const createManagedMessageAttempt = (_client, fn) => async () => fn();",
   "const resolveApiBase = () => '';",
   "const fetchWithSsrFGuard = async () => ({ response: {}, release: async () => {} });",
   "const sliceUtf16Safe = (value, start, end) => value.slice(start, end);",
@@ -125,7 +127,8 @@ function makeBackend({ cardId = "c1", budget = 10, windowMs = 1000, latencyMs = 
     failNextClose: false,
     advance(ms) { env.clock += ms; },
     has: (elementId) => elements.has(elementId),
-    request: async (path, operation, method, body) => {
+    request: async (...kitArgs) => {
+  const [path, operation, method, body] = normalizeCardKitArgs(kitArgs);
       const payload = typeof body === "function" ? body() : body;
       env.clock += latencyMs;
       const op = { path, operation, method, payload, streamingModeAtCall: env.streamingMode, accepted: false, error: null, elementId: null, kind: "other" };
@@ -239,7 +242,8 @@ const creates = (env) => env.ops.filter((op) => op.kind === "create").length;
 {
   const env = makeEnv({ cardId: "cfake", selfTest: true });
   await env.session.start("chat1", "chat_id", {});
-  const reject = async (path, operation, method, body) => {
+  const reject = async (...kitArgs) => {
+  const [path, operation, method, body] = normalizeCardKitArgs(kitArgs);
     try {
       await env.backend.request(path, operation, method, body);
       return null;

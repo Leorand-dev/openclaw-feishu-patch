@@ -1,5 +1,5 @@
 // 2026.11.1 batch6 — CardKit session shape: content + progress + divider + details panel.
-import { loadBundle, makeCounter, extractClass, cardJsonBudget, numericConst } from "./_harness.mjs";
+import { loadBundle, makeCounter, extractClass, cardJsonBudget, numericConst, normalizeCardKitArgs } from "./_harness.mjs";
 
 const src = loadBundle();
 const hasV4 = src.includes("const LAYOUT_V4 = true;");
@@ -47,6 +47,8 @@ const Session = new Function([
   "const createFeishuReplyDeliveryResult = (params) => ({ visibleReplySent: params.visibleReplySent === true, ...(params.content === void 0 ? {} : { content: params.content }) });",
   "const createFeishuPartialReplyDeliveryError = (cause, result) => { const error = cause instanceof Error ? cause : new Error(String(cause)); error.result = result; error.deliveryResult = result; return error; };",
   "const getToken = async () => 'token';",
+  "const getCardTokens = () => () => Promise.resolve({ token: 'token', expiresAt: 0 });",
+  "const createManagedMessageAttempt = (_client, fn) => async () => fn();",
   "const resolveApiBase = () => '';",
   "const fetchWithSsrFGuard = async () => ({ response: {}, release: async () => {} });",
   "const sliceUtf16Safe = (value, start, end) => value.slice(start, end);",
@@ -69,7 +71,8 @@ const client = {
   }
 };
 const session = new StreamingSession(client, { domain: "feishu", appId: "a", appSecret: "s" }, () => {});
-session.requestCardKit = async (path, operation, method, body) => {
+session.requestCardKit = async (...kitArgs) => {
+  const [path, operation, method, body] = normalizeCardKitArgs(kitArgs);
   const payload = typeof body === "function" ? body() : body;
   calls.push({ path, operation, method, payload });
   if (path === "" && method === "POST") return { code: 0, data: { card_id: "c1" } };
@@ -102,7 +105,8 @@ ok("progress can be cleared with a zero-width space", await session.updateProgre
 // thinking blockquote is a shrink, so it goes through the element replace endpoint.
 const liveCalls = [];
 const liveSession = new StreamingSession(client, { domain: "feishu", appId: "a", appSecret: "s" }, () => {});
-liveSession.requestCardKit = async (path, operation, method, body) => {
+liveSession.requestCardKit = async (...kitArgs) => {
+  const [path, operation, method, body] = normalizeCardKitArgs(kitArgs);
   const payload = typeof body === "function" ? body() : body;
   liveCalls.push({ path, operation, method, payload });
   if (path === "" && method === "POST") return { code: 0, data: { card_id: "c5" } };
@@ -138,7 +142,8 @@ ok("close disables streaming mode", settingsCall?.payload?.settings?.includes('"
 // close with an empty details panel removes panel + divider
 calls.length = 0;
 const session2 = new StreamingSession(client, { domain: "feishu", appId: "a", appSecret: "s" }, () => {});
-session2.requestCardKit = async (path, operation, method, body) => {
+session2.requestCardKit = async (...kitArgs) => {
+  const [path, operation, method, body] = normalizeCardKitArgs(kitArgs);
   const payload = typeof body === "function" ? body() : body;
   calls.push({ path, operation, method, payload });
   if (path === "" && method === "POST") return { code: 0, data: { card_id: "c2" } };
@@ -152,7 +157,8 @@ ok("divider is deleted together with the empty panel", calls.some((call) => call
 // close with a column_set details body replaces the nested element
 calls.length = 0;
 const session3 = new StreamingSession(client, { domain: "feishu", appId: "a", appSecret: "s" }, () => {});
-session3.requestCardKit = async (path, operation, method, body) => {
+session3.requestCardKit = async (...kitArgs) => {
+  const [path, operation, method, body] = normalizeCardKitArgs(kitArgs);
   const payload = typeof body === "function" ? body() : body;
   calls.push({ path, operation, method, payload });
   if (path === "" && method === "POST") return { code: 0, data: { card_id: "c3" } };
@@ -171,7 +177,8 @@ ok("punctuation no longer forces a flush", !src.includes("/[\\n。！？!?；;�
 // ---- content write breaker (batch 12, audit F1) ----
 const breakerCalls = [];
 const breakerSession = new StreamingSession(client, { domain: "feishu", appId: "a", appSecret: "s" }, () => {});
-breakerSession.requestCardKit = async (path, operation, method, body) => {
+breakerSession.requestCardKit = async (...kitArgs) => {
+  const [path, operation, method, body] = normalizeCardKitArgs(kitArgs);
   const payload = typeof body === "function" ? body() : body;
   breakerCalls.push({ path, operation, method, payload });
   if (path === "" && method === "POST") return { code: 0, data: { card_id: "c9" } };
@@ -192,7 +199,8 @@ if (hasV53) {
 const probeCalls = [];
 let replaceHealthy = false;
 const probeSession = new StreamingSession(client, { domain: "feishu", appId: "a", appSecret: "s" }, () => {});
-probeSession.requestCardKit = async (path, operation, method, body) => {
+probeSession.requestCardKit = async (...kitArgs) => {
+  const [path, operation, method, body] = normalizeCardKitArgs(kitArgs);
   const payload = typeof body === "function" ? body() : body;
   probeCalls.push({ path, operation, method, payload });
   if (path === "" && method === "POST") return { code: 0, data: { card_id: "c11" } };
@@ -220,7 +228,8 @@ try {
 
 const freezeCalls = [];
 const freezeSession = new StreamingSession(client, { domain: "feishu", appId: "a", appSecret: "s" }, () => {});
-freezeSession.requestCardKit = async (path, operation, method, body) => {
+freezeSession.requestCardKit = async (...kitArgs) => {
+  const [path, operation, method, body] = normalizeCardKitArgs(kitArgs);
   const payload = typeof body === "function" ? body() : body;
   freezeCalls.push({ path, operation, method, payload });
   if (path === "" && method === "POST") return { code: 0, data: { card_id: "c10" } };
@@ -242,7 +251,8 @@ try {
 ok("frozen content reports a failed final write", frozenError?.result?.finalTextAccepted === false);
 
 const raceSession = new StreamingSession(client, { domain: "feishu", appId: "a", appSecret: "s" }, () => {});
-raceSession.requestCardKit = async (path, operation, method, body) => {
+raceSession.requestCardKit = async (...kitArgs) => {
+  const [path, operation, method, body] = normalizeCardKitArgs(kitArgs);
   if (path === "" && method === "POST") return { code: 0, data: { card_id: "c11" } };
   return { code: 0 };
 };
@@ -261,7 +271,7 @@ ok("every content writer honours the expired flag",
 // streaming window (streaming_mode false -> true) and retries once. Older builds
 // keep the terminal-expiry behaviour, so the suite asserts the policy of the
 // bundle under test.
-const hasReopen = src.includes("async putElement(element, operation, action, body, token) {");
+const hasReopen = src.includes("async putElement(element, operation, action, body, token) {") || src.includes("async putElement(element, operation, action, body) {");
 const timedOutError = new Error("Update card element progress failed: ErrMsg: card streaming timeout;  (code=200850)");
 timedOutError.feishuCode = 200850;
 const closedModeError = new Error("Update card element progress failed: ErrMsg: streaming mode is closed;  (code=300309)");
@@ -291,7 +301,8 @@ const reopenClient = {
   }
 };
 const reopenSession = new StreamingSession(reopenClient, { domain: "feishu", appId: "a", appSecret: "s" }, (line) => reopenLogs.push(line));
-reopenSession.requestCardKit = async (path, operation, method, body) => {
+reopenSession.requestCardKit = async (...kitArgs) => {
+  const [path, operation, method, body] = normalizeCardKitArgs(kitArgs);
   const payload = typeof body === "function" ? body() : body;
   calls.push({ path, operation, method, payload });
   if (path === "" && method === "POST") return { code: 0, data: { card_id: "c6" } };
@@ -326,7 +337,8 @@ const expiredClient = {
   }
 };
 const expiredSession = new StreamingSession(expiredClient, { domain: "feishu", appId: "a", appSecret: "s" }, (line) => expiredLogs.push(line));
-expiredSession.requestCardKit = async (path, operation, method) => {
+expiredSession.requestCardKit = async (...kitArgs) => {
+  const [path, operation, method] = normalizeCardKitArgs(kitArgs);
   calls.push({ path, operation, method });
   if (path === "" && method === "POST") return { code: 0, data: { card_id: "c7" } };
   throw timedOutError;
@@ -353,7 +365,8 @@ if (hasV41) {
   let thawed = false;
   const thawCalls = [];
   const thawSession = new StreamingSession(client, { domain: "feishu", appId: "a", appSecret: "s" }, () => {});
-  thawSession.requestCardKit = async (path, operation, method, body) => {
+  thawSession.requestCardKit = async (...kitArgs) => {
+  const [path, operation, method, body] = normalizeCardKitArgs(kitArgs);
     const payload = typeof body === "function" ? body() : body;
     thawCalls.push({ path, operation, method, payload });
     if (path === "" && method === "POST") return { code: 0, data: { card_id: "c12" } };
@@ -381,7 +394,8 @@ if (hasV41) {
 
   const judgeCalls = [];
   const judgeSession = new StreamingSession(client, { domain: "feishu", appId: "a", appSecret: "s" }, () => {});
-  judgeSession.requestCardKit = async (path, operation, method, body) => {
+  judgeSession.requestCardKit = async (...kitArgs) => {
+  const [path, operation, method, body] = normalizeCardKitArgs(kitArgs);
     const payload = typeof body === "function" ? body() : body;
     judgeCalls.push({ path, operation, method, payload });
     if (path === "" && method === "POST") return { code: 0, data: { card_id: "c13" } };
@@ -401,9 +415,10 @@ if (hasV41) {
 
   const seqSession = new StreamingSession(client, { domain: "feishu", appId: "a", appSecret: "s" }, () => {});
   const seqCalls = [];
-  seqSession.requestCardKit = async (path, operation, method, body) => {
+  seqSession.requestCardKit = async (...kitArgs) => {
+  const [path, operation, method, body] = normalizeCardKitArgs(kitArgs);
     await new Promise((resolve) => setTimeout(resolve, 2));
-    const payload = body();
+    const payload = typeof body === "function" ? body() : body;
     seqCalls.push({ path, operation, method, payload });
     if (path === "" && method === "POST") return { code: 0, data: { card_id: "c14" } };
     return { code: 0 };
@@ -421,7 +436,8 @@ if (hasV41) {
   // v4.2: identical in-flight panel lines are not re-sent
   const laneSession = new StreamingSession(client, { domain: "feishu", appId: "a", appSecret: "s" }, () => {});
   const laneCalls = [];
-  laneSession.requestCardKit = async (path, operation, method, body) => {
+  laneSession.requestCardKit = async (...kitArgs) => {
+  const [path, operation, method, body] = normalizeCardKitArgs(kitArgs);
     const payload = typeof body === "function" ? body() : body;
     laneCalls.push({ path, operation, method, payload });
     if (path === "" && method === "POST") return { code: 0, data: { card_id: "c15" } };
@@ -438,7 +454,8 @@ if (hasV41) {
   // v4.2: live panel rows get one attempt even for retryable errors
   const panelCalls = [];
   const panelSession = new StreamingSession(client, { domain: "feishu", appId: "a", appSecret: "s" }, () => {});
-  panelSession.requestCardKit = async (path, operation, method, body) => {
+  panelSession.requestCardKit = async (...kitArgs) => {
+  const [path, operation, method, body] = normalizeCardKitArgs(kitArgs);
     const payload = typeof body === "function" ? body() : body;
     panelCalls.push({ path, operation, method, payload });
     if (path === "" && method === "POST") return { code: 0, data: { card_id: "c16" } };

@@ -1,6 +1,6 @@
 // v5.3 notice lane: dedicated #notice element, lane-aware bus, continue-closed card.
 // Self-skips on bundles that predate v5.3 (no __feishuNoticeBusV2).
-import { loadBundle, makeCounter, extractClass, cardJsonBudget, numericConst } from "./_harness.mjs";
+import { loadBundle, makeCounter, extractClass, cardJsonBudget, numericConst, normalizeCardKitArgs } from "./_harness.mjs";
 
 const src = loadBundle();
 const { ok, finish } = makeCounter();
@@ -54,6 +54,8 @@ const Sandbox = new Function([
   "const createFeishuReplyDeliveryResult = (params) => ({ visibleReplySent: params.visibleReplySent === true, ...(params.content === void 0 ? {} : { content: params.content }), kind: params.kind });",
   "const createFeishuPartialReplyDeliveryError = (cause, result) => { const error = cause instanceof Error ? cause : new Error(String(cause)); error.result = result; error.deliveryResult = result; return error; };",
   "const getToken = async () => 'token';",
+  "const getCardTokens = () => () => Promise.resolve({ token: 'token', expiresAt: 0 });",
+  "const createManagedMessageAttempt = (_client, fn) => async () => fn();",
   "const resolveApiBase = () => '';",
   "const fetchWithSsrFGuard = async () => ({ response: {}, release: async () => {} });",
   "const sliceUtf16Safe = (value, start, end) => value.slice(start, end);",
@@ -71,7 +73,8 @@ function makeSession({ closedCardRejectsWrites = false } = {}) {
   const calls = [];
   let cardClosed = false;
   const session = new StreamingSession(client, { domain: "feishu", appId: "a", appSecret: "s" }, () => {});
-  session.requestCardKit = async (path, operation, method, body) => {
+  session.requestCardKit = async (...kitArgs) => {
+  const [path, operation, method, body] = normalizeCardKitArgs(kitArgs);
     const payload = typeof body === "function" ? body() : body;
     calls.push({ path, operation, method, payload });
     if (path === "" && method === "POST") return { code: 0, data: { card_id: "c1" } };
@@ -341,7 +344,8 @@ const fakeSession = (live = true) => {
 {
   let settingsAttempts = 0;
   const { session } = makeSession();
-  session.requestCardKit = async (path, operation, method, body) => {
+  session.requestCardKit = async (...kitArgs) => {
+  const [path, operation, method, body] = normalizeCardKitArgs(kitArgs);
     const payload = typeof body === "function" ? body() : body;
     if (path === "" && method === "POST") return { code: 0, data: { card_id: "c1" } };
     if (path.endsWith("/settings") && method === "PATCH") {
@@ -393,7 +397,8 @@ const fakeSession = (live = true) => {
 {
   const { session } = makeSession();
   const calls = [];
-  session.requestCardKit = async (path, operation, method, body) => {
+  session.requestCardKit = async (...kitArgs) => {
+  const [path, operation, method, body] = normalizeCardKitArgs(kitArgs);
     const payload = typeof body === "function" ? body() : body;
     calls.push({ path, operation, method, payload });
     if (path === "" && method === "POST") return { code: 0, data: { card_id: "c1" } };

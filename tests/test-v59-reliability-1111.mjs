@@ -3,7 +3,7 @@
 // closed again, an interleaved notice/finalisation, a retried breaker code and a card
 // budget measured on raw text instead of the serialised element.
 // Self-skips on bundles that predate the v5.9 change set.
-import { loadBundle, makeCounter, extractClass, extractArrow, extractAsyncArrow, cardJsonBudget, numericConst } from "./_harness.mjs";
+import { loadBundle, makeCounter, extractClass, extractArrow, extractAsyncArrow, cardJsonBudget, numericConst, normalizeCardKitArgs } from "./_harness.mjs";
 
 const src = loadBundle();
 const { ok, finish } = makeCounter();
@@ -76,6 +76,8 @@ const Sandbox = new Function([
   "const createFeishuReplyDeliveryResult = (params) => ({ visibleReplySent: params.visibleReplySent === true, ...(params.content === void 0 ? {} : { content: params.content }), kind: params.kind });",
   "const createFeishuPartialReplyDeliveryError = (cause, result) => { const error = cause instanceof Error ? cause : new Error(String(cause)); error.result = result; error.deliveryResult = result; return error; };",
   "const getToken = async () => 'token';",
+  "const getCardTokens = () => () => Promise.resolve({ token: 'token', expiresAt: 0 });",
+  "const createManagedMessageAttempt = (_client, fn) => async () => fn();",
   "const resolveApiBase = () => '';",
   "const fetchWithSsrFGuard = async () => ({ response: {}, release: async () => {} });",
   "const sliceUtf16Safe = (value, start, end) => value.slice(start, end);",
@@ -92,7 +94,8 @@ const client = { im: { message: { create: async () => ({ code: 0, data: { messag
 function makeSession() {
   const control = { failClose: false };
   const session = new StreamingSession(client, { domain: "feishu", appId: "a", appSecret: "s" }, () => {});
-  session.requestCardKit = async (path, operation, method, body) => {
+  session.requestCardKit = async (...kitArgs) => {
+  const [path, operation, method, body] = normalizeCardKitArgs(kitArgs);
     const payload = typeof body === "function" ? body() : body;
     if (path === "" && method === "POST") return { code: 0, data: { card_id: "c1" } };
     if (path.endsWith("/settings") && method === "PATCH") {

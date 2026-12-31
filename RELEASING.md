@@ -7,16 +7,19 @@ bumped patch version, a `v<version>` tag, a GitHub Release, a green CI run, and
 
 ## Versioning
 
-- The current patch release is v5.23, with **27 supported builds** and
-  `2026.12.22` current. 12.22 is a runtime-changing upstream step: the channel moves
-  outbound text and action sends to a context/reply-anchor API, adds topic-aware reply
-  anchoring and payload receipts, and routes the media fallback through the text sender;
-  the monitor derives `topicThreadId`. All 43 monitor hunks re-anchor cleanly; the channel
-  patch is manually rebased from 8 to 9 hunks. The reviewed notice-lane and card-mode
-  behavior is unchanged.
+- The current patch release is v5.24, with **28 supported builds** and
+  `2026.12.24` current. 12.24 is a runtime-changing upstream step centred on tenant-token
+  handling and CardKit request reliability: per-client tenant-token caches, replay-authority
+  checks and one-time token-refresh retries for CardKit calls and message deletes; the
+  monitor's card request layer is rewritten around a shared credential-owner-scoped token
+  source. The channel bundle and supporting chunks only rename imports. 37 of the 43 prior
+  monitor hunks re-anchor byte-exactly and six hunks around the token/CardKit layer are
+  merged by hand, giving the monitor patch 45 hunks; the channel patch keeps its 9 hunks
+  and byte-identical bytes. The reviewed retry policy, closed-window reopen and notice-lane
+  behavior are unchanged.
 - `patches/MANIFEST.json` -> `patch_version` is `major.minor` and is the release
   identity. It is independent of the supported upstream builds (`2026.11.1` …
-  `2026.12.22`).
+  `2026.12.24`).
 - Bump `minor` for every release (`5.5` -> `5.6` -> `5.7`). Bump `major` only when
   a previously supported build is dropped or the install path changes
   incompatibly.
@@ -45,7 +48,7 @@ bumped patch version, a `v<version>` tag, a GitHub Release, a green CI run, and
 5. **Gates** (all green before publishing):
    - `python tools/check_docs.py` -> `release checks OK`
    - `python tools/verify_patch.py --all=patches` -> `ALL_VERSIONS_APPLY_REVERSE_PASS: True`
-    - `bash tools/selftest_install.sh` -> `SELFTEST ok=49 failed=0`
+    - `bash tools/selftest_install.sh` -> `SELFTEST ok=50 failed=0`
     - `node tests/run-all.mjs "$PWD/patches/<current>/patched.mjs"` -> `11/11 suites passed`
    - `bash -n install.sh` and `bash install.sh --version` shows the new version
 6. **Publish.** Run the release pipeline (kept outside this repository): it builds the
@@ -97,7 +100,7 @@ verification docs or the internal deploy record. A short Chinese summary is opti
 ## Safety rails
 
 - Fill `482`, `485`, `36`
-  and `49` from the final suite list and gate output before publishing.
+  and `50` from the final suite list and gate output before publishing.
   Synchronize current hash/hunk tables in the detailed release documents from the
   final manifest and reviewed artifacts; do not copy them into either README.
   Preserve versioned historical hashes and test facts, including v5.18's 445 static
@@ -108,7 +111,7 @@ verification docs or the internal deploy record. A short Chinese summary is opti
   failed second replacement. Compensation can fail. Report the actual remaining state
   and retain recovery material. Do not describe the pair as an atomic transaction.
 - Keep local regression results, deployment health and real Feishu acceptance separate.
-  Visual acceptance has not been recorded for v5.23; the v5.20 confirmation on
+  Visual acceptance has not been recorded for v5.24; the v5.20 confirmation on
   2026-12-24 is not carried forward. Do not carry any confirmation forward to future
   releases or changed client layouts.
 - Never put the GitHub PAT in command text; read it from the local secret file.
@@ -128,6 +131,6 @@ verification docs or the internal deploy record. A short Chinese summary is opti
 - 只改文档/工具时补丁字节与上一版相同，Release 里写明“字节未变”，不要静默改 `main`。
 - 视觉验收确认晚于 tag 时，只在 `main` 的验证文档和 GitHub Release 正文中补记，绝不移动 tag。
 - tag 一旦发布不再移动；发现问题就涨版本重发。
-- Release 说明必须含：变更说明、各 build 哈希表、安装命令、验证命令与结果、部署结论（不含主机标识）、
-  中文摘要。
+- Release 说明只写更新介绍：上游改了什么、补丁为何重锚（或说明无 bundle 变化），可附简短中文摘要；
+  不写验证或 CI 结果、部署状态、主机信息、支持的 build 表、安装命令或下载信息。
 - 部署只打网关实际加载的那个 generation 目录；有回合在进行时不要重启；每台都要留 pristine 备份。

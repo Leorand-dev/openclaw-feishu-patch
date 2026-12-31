@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "patch_version": "5.23",
+  "patch_version": "5.24",
   "builds": {
     "2026.11.1": {
       "original_sha256": "6dbfa74bcad154b68d206f7d54883b8679a3b308332954a29f2d0f91af7bddb7",
@@ -270,6 +270,18 @@
         "patched_sha256": "78cc9afbe022ba97437ae3ecbd60251f154f47a0cffdfecae8a1b3ff88b5c48b",
         "patch_sha256": "ca8d5fd2843f386b7dfbdde3efe661ee067f8df4205d43e8afefcd10fa41bb32",
         "patch": "2026.12.22/channel.patch"
+      }
+    },
+    "2026.12.24": {
+      "original_sha256": "6280379bc98a4cca22dfdb9efe9d7fb51217548f79055652e55b914384d8f59a",
+      "patched_sha256": "6dc470541e4d17b5fff306730d1804940e443989bed1dccb2232ba0139e0107c",
+      "patch_sha256": "553109dd692ef948f7507409afc572cc441985ee705986e726899b693f80e851",
+      "patch": "2026.12.24/feishu-tool-aggregation.patch",
+      "channel": {
+        "original_sha256": "7821e749b71fea4dd2ab24c9673e35d3ac5fe1aeadfb1bea89169a5d346448cf",
+        "patched_sha256": "49d633146a3ef18b3d5c11803de0d556483e8492d4bd37b7fcbe95495593bfc7",
+        "patch_sha256": "ca8d5fd2843f386b7dfbdde3efe661ee067f8df4205d43e8afefcd10fa41bb32",
+        "patch": "2026.12.24/channel.patch"
       }
     }
   }

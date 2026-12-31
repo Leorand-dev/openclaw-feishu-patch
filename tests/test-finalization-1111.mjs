@@ -1,5 +1,5 @@
 // 2026.11.1 batch6 — final status line, progress element, details finalization, retries.
-import { loadBundle, makeCounter, extractArrow, extractConstLine, v50Prelude } from "./_harness.mjs";
+import { loadBundle, makeCounter, extractArrow, extractConstLine, v50Prelude, normalizeCardKitArgs } from "./_harness.mjs";
 
 const src = loadBundle();
 const hasV4 = src.includes("const LAYOUT_V4 = true;");
@@ -58,7 +58,7 @@ ok("a shrinking content snapshot bypasses the throttle", src.includes("!isStream
 // Card writes differ by build: 11.7 routes them through `putElement()` (reopen on a
 // closed window), older builds write inline and freeze the card on expiry. Evaluate
 // the real card-write methods of the bundle under test.
-const hasReopen = src.includes("async putElement(element, operation, action, body, token) {");
+const hasReopen = src.includes("async putElement(element, operation, action, body, token) {") || src.includes("async putElement(element, operation, action, body) {");
 // v5.4: the completion line reports folded notices; older bundles call it without arguments.
 const hasV519 = src.includes("buildFinalStatusLine(streamingToClose?.noticeCount)");
 const hasV54 = hasV519 || src.includes("buildFinalStatusLine(streamingToClose.noticeCount)");
@@ -68,7 +68,7 @@ const finalStatusCall = hasV519
   ? "heldClose ? buildHeldStatusLine() : buildFinalStatusLine(streamingToClose.noticeCount)"
   : "heldClose ? buildHeldStatusLine() : buildFinalStatusLine()";
 const methodStart = hasReopen
-  ? src.indexOf("\tasync putElement(element, operation, action, body, token) {")
+  ? src.indexOf(src.includes("\tasync putElement(element, operation, action, body, token) {") ? "\tasync putElement(element, operation, action, body, token) {" : "\tasync putElement(element, operation, action, body) {")
   : src.indexOf("\tasync writeCardContent(text, replace, onError) {");
 const methodEnd = src.indexOf("\n\tasync writeElementContent", methodStart);
 if (methodStart < 0 || methodEnd < 0) throw new Error("card write methods missing");
@@ -86,6 +86,8 @@ const buildSession = new Function(`
   const CARD_CONTENT_WRITE_MAX_FAILURES = 3;
   ${cardKitHelpers}
   const delayMs = async () => {};
+  const getCardTokens = () => () => Promise.resolve({ token: 'token', expiresAt: 0 });
+  const createManagedMessageAttempt = (_client, fn) => async () => fn();
   const assertSuccessfulCardKitResponse = async () => {};
   return class {
     constructor(calls, errors, log) {
@@ -101,7 +103,8 @@ const buildSession = new Function(`
       this.log = log;
     }
     markStreamingExpired() { this.expired = true; }
-    async requestCardKit(path, operation, method, body) {
+    async requestCardKit(...kitArgs) {
+      const [path, operation, method, body] = ["POST", "PUT", "PATCH", "DELETE"].includes(kitArgs[2]) ? kitArgs : [kitArgs[0], kitArgs[1], kitArgs[3], kitArgs[4], kitArgs[2]];
       const payload = typeof body === "function" ? body() : body;
       this.calls.push({ path, operation, method, payload });
       const error = this.errors[this.calls.length - 1];

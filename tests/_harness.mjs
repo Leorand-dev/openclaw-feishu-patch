@@ -5,6 +5,18 @@ import { fileURLToPath } from "node:url";
 
 const testsDir = path.dirname(fileURLToPath(import.meta.url));
 
+// 2026.12.24 moved requestCardKit to (path, operation, action, method, payload).
+// Older bundles call (path, operation, method, bodyFn[, readResponse][, token]);
+// the argument count alone cannot tell them apart (2026.11.1 already passes five
+// arguments), so a third argument that is an HTTP method marks the legacy shape.
+const CARDKIT_HTTP_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+export function normalizeCardKitArgs(args) {
+  if (typeof args[2] === "string" && CARDKIT_HTTP_METHODS.has(args[2])) {
+    return [args[0], args[1], args[2], args[3], undefined];
+  }
+  return [args[0], args[1], args[3], args[4], args[2]];
+}
+
 export function loadBundle(argv = process.argv) {
   const file = argv[2] || process.env.BUNDLE || path.join(testsDir, "../patches/2026.11.1/patched.mjs");
   return fs.readFileSync(file, "utf8");
