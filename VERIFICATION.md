@@ -103,19 +103,7 @@ credential owner (`createCardTokens` / `getCardTokens` / `fetchToken`) and rewri
 code 99991663 and classifies non-zero responses; `discard()` deletes through
 `createManagedMessageAttempt`. The channel bundle only renames chunks/imports, and the
 other supporting chunks only carry renamed import/re-export lines. See
-`## v5.25 — CardKit recovery and turn isolation
-
-v5.25 hardens streaming recovery on `2026.12.24` without changing the upstream target.
-Failed late writes attempt to close a reopened card and retain the highest sequence.
-Rate limits no longer trigger a notice replacement. Cosmetic writes cancel on timeout,
-coalesced updates keep the latest value and CardKit counters include token replays.
-Each inbound turn has a private notice bus. Detached sends use normal delivery rather
-than guessing a card. Deduplication only considers the four visible notices.
-
-The new suite uses the production request method with offline transport and fault injection.
-No real Feishu tool turn or visual acceptance is recorded for v5.25.
-
-## v5.24 — re-anchored onto 2026.12.24`.
+the v5.24 section for the original rebase and v5.25 for subsequent fixes.
 
 2026.11.3 is a mirrored build: its `monitor.account-*.mjs` is byte-identical
 to the 2026.11.2 pristine bundle, so the release adds it without new patch
@@ -1236,6 +1224,8 @@ than guessing a card. Deduplication only considers the four visible notices.
 
 The new suite uses the production request method with offline transport and fault injection.
 No real Feishu tool turn or visual acceptance is recorded for v5.25.
+
+Publication: `v5.25` points to `f9c467b50e5a542b398142a1098b3f4c0e69df1f`. All 28 patch matrix jobs and the documentation check passed on the tagged commit.
 
 ## v5.24 — re-anchored onto 2026.12.24
 
