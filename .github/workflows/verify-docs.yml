@@ -1,0 +1,40 @@
+name: verify-docs
+
+on:
+  push:
+    paths:
+      - README.md
+      - README.zh-CN.md
+      - AGENTS.md
+      - VERIFICATION.md
+      - FUNCTION-REFERENCE.md
+      - RELEASING.md
+      - SHA256SUMS
+      - patches/SHA256SUMS
+      - patches/HISTORY.json
+  pull_request:
+    paths:
+      - README.md
+      - README.zh-CN.md
+      - AGENTS.md
+      - VERIFICATION.md
+      - FUNCTION-REFERENCE.md
+      - RELEASING.md
+      - SHA256SUMS
+      - patches/SHA256SUMS
+      - patches/HISTORY.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check release docs and checksum consistency
+        run: python3 tools/check_docs.py
