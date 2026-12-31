@@ -525,6 +525,11 @@
       "version": "2026.12.24",
       "sha256": "6dc470541e4d17b5fff306730d1804940e443989bed1dccb2232ba0139e0107c",
       "deployed": true
+    },
+    {
+      "version": "2026.12.24",
+      "sha256": "f813219378f67409215cfd30d32847277d1dd6b93dddcf4f7bd5b29b5b812fc1",
+      "deployed": false
     }
   ],
   "channel": [

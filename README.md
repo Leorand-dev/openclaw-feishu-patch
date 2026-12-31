@@ -7,7 +7,7 @@
 [![verify-patch](https://github.com/Leorand-dev/openclaw-feishu-patch/actions/workflows/verify.yml/badge.svg)](https://github.com/Leorand-dev/openclaw-feishu-patch/actions/workflows/verify.yml)
 &nbsp;·&nbsp; **English** · [简体中文](README.zh-CN.md)
 
-Current patch version: **v5.24** · current target: `2026.12.24`
+Current patch version: **v5.25** · current target: `2026.12.24`
 
 Developed by **微智实验室** using **MiniMax M4**.
 
@@ -104,18 +104,14 @@ The card is designed to avoid:
 - a late final payload replacing text the user already read;
 - an empty process panel on a plain question-and-answer turn.
 
-## What changed in v5.23
+## What changed in v5.25
 
-- **Upstream `2026.12.22` support.** Added reviewed patches for the official 12.22 Feishu bundles.
-- **Outbound and action sends refactored upstream.** 12.22 moves channel text, media and action replies to a context-based reply-anchor API, including topic-aware anchors and delivery receipts; the reviewed notice-lane and card-mode behavior is rebased onto it.
-- **Topic routing.** The monitor now derives `topicThreadId` from the topic root or a native reply target and carries it through ingress, route and reply contexts.
-- **Patch shape.** All 43 monitor hunks re-anchor cleanly. The channel patch is manually rebased from 8 to 9 hunks to cover the new upstream media fallback call.
-
-## What changed in v5.24
-
-- **Upstream `2026.12.24` support.** Added reviewed patches for the official 12.24 Feishu bundles; the release supports 28 builds.
-- **Tenant tokens and CardKit requests hardened upstream.** 12.24 adds per-client tenant-token caches, replay-authority checks and one-time token-refresh retries for CardKit calls and managed message deletes; the monitor's card request layer is rewritten around a shared, credential-owner-scoped token source.
-- **Patch shape.** The channel bundle only renames chunks/imports, so its patch bytes are unchanged (9 hunks). Six of the 43 prior monitor hunks sit inside the rewritten token/CardKit layer and were merged by hand; the monitor patch now has 45 hunks and keeps the reviewed retry, reopen and expiry rules.
+v5.25 hardens streaming recovery on `2026.12.24` without changing the upstream target.
+Failed late writes attempt to close a reopened card and retain the highest sequence.
+Rate limits no longer trigger a notice replacement. Cosmetic writes cancel on timeout,
+coalesced updates keep the latest value and CardKit counters include token replays.
+Each inbound turn has a private notice bus. Detached sends use normal delivery rather
+than guessing a card. Deduplication only considers the four visible notices.
 
 ## Installation safety
 
@@ -143,13 +139,13 @@ python3 tools/verify_patch.py --all=patches
 python3 tools/pin_release.py --check
 ```
 
-Current v5.24 results:
+Current v5.25 results:
 
-- current build: 11/11 suites passed, 0 failed, 485 assertions executed;
+- current build: 12/12 suites passed, 0 failed, 517 assertions executed;
 - all 28 supported builds: runtime matrix passed;
 - installer self-test: 50 cases passed, 0 failed;
-- CI: all 28 matrix jobs passed on GitHub Actions, covering patch apply/reverse, installer checks and test suites;
-- client visual acceptance: not recorded for v5.24.
+- CI: pending for v5.25 (28 matrix jobs);
+- client visual acceptance: not recorded for v5.25.
 
 The v5.20 client visual acceptance was confirmed as passed on 2026-12-24 and is not carried forward to later releases. Local tests and service health remain separate evidence; repeat visual confirmation for this release or when the client layout changes.
 

@@ -7,16 +7,9 @@ bumped patch version, a `v<version>` tag, a GitHub Release, a green CI run, and
 
 ## Versioning
 
-- The current patch release is v5.24, with **28 supported builds** and
-  `2026.12.24` current. 12.24 is a runtime-changing upstream step centred on tenant-token
-  handling and CardKit request reliability: per-client tenant-token caches, replay-authority
-  checks and one-time token-refresh retries for CardKit calls and message deletes; the
-  monitor's card request layer is rewritten around a shared credential-owner-scoped token
-  source. The channel bundle and supporting chunks only rename imports. 37 of the 43 prior
-  monitor hunks re-anchor byte-exactly and six hunks around the token/CardKit layer are
-  merged by hand, giving the monitor patch 45 hunks; the channel patch keeps its 9 hunks
-  and byte-identical bytes. The reviewed retry policy, closed-window reopen and notice-lane
-  behavior are unchanged.
+- The current patch release is v5.25, with **28 supported builds** and `2026.12.24` current.
+  The monitor has 48 hunks; the channel retains its 9 hunks. Earlier builds are unchanged.
+
 - `patches/MANIFEST.json` -> `patch_version` is `major.minor` and is the release
   identity. It is independent of the supported upstream builds (`2026.11.1` …
   `2026.12.24`).
@@ -49,13 +42,13 @@ bumped patch version, a `v<version>` tag, a GitHub Release, a green CI run, and
    - `python tools/check_docs.py` -> `release checks OK`
    - `python tools/verify_patch.py --all=patches` -> `ALL_VERSIONS_APPLY_REVERSE_PASS: True`
     - `bash tools/selftest_install.sh` -> `SELFTEST ok=50 failed=0`
-    - `node tests/run-all.mjs "$PWD/patches/<current>/patched.mjs"` -> `11/11 suites passed`
+    - `node tests/run-all.mjs "$PWD/patches/<current>/patched.mjs"` -> `12/12 suites passed`
    - `bash -n install.sh` and `bash install.sh --version` shows the new version
 6. **Publish.** Run the release pipeline (kept outside this repository): it builds the
    public tree from this one, validates both sums files and `check_docs.py` against that
    tree, pushes `main` and polls CI until the run finishes.
 7. **Tag and Release.** After CI is green:
-   `gh release create v<version> --target main --title "v<version> — <headline>" --notes-file <notes.md>`
+   `gh release create v<version> --target <verified-commit-sha> --title "v<version> — <headline>" --notes-file <notes.md>`
    The tag is `v<patch_version>` and points at the release commit.
 8. **Deploy.** Patch the generation directory the gateway resolves, restart only
    with no turn in flight, verify, then mark the build deployed in
@@ -78,7 +71,7 @@ verification docs or the internal deploy record. A short Chinese summary is opti
 - Docs-only commits after a tag stay on `main` and are covered by the next
   release; they must not carry a new tag of their own.
 - If client visual acceptance is confirmed after the release, record it in the
-  main-branch verification docs and update the GitHub Release body in place; never
+  main-branch verification docs only; never
   move the tag. This is a docs-only follow-up, not a new patch release.
 - **Single exception — desensitisation.** If local identifiers ever reach the
   history, the history may be rewritten and the tags recreated *once*, and only
@@ -99,7 +92,7 @@ verification docs or the internal deploy record. A short Chinese summary is opti
 
 ## Safety rails
 
-- Fill `482`, `485`, `36`
+- Fill `514`, `517`, `36`
   and `50` from the final suite list and gate output before publishing.
   Synchronize current hash/hunk tables in the detailed release documents from the
   final manifest and reviewed artifacts; do not copy them into either README.
@@ -111,7 +104,7 @@ verification docs or the internal deploy record. A short Chinese summary is opti
   failed second replacement. Compensation can fail. Report the actual remaining state
   and retain recovery material. Do not describe the pair as an atomic transaction.
 - Keep local regression results, deployment health and real Feishu acceptance separate.
-  Visual acceptance has not been recorded for v5.24; the v5.20 confirmation on
+  Visual acceptance has not been recorded for v5.25; the v5.20 confirmation on
   2026-12-24 is not carried forward. Do not carry any confirmation forward to future
   releases or changed client layouts.
 - Never put the GitHub PAT in command text; read it from the local secret file.

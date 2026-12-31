@@ -1,12 +1,12 @@
-# OpenClaw 飞书补丁 · 功能备查（v5.24）
+# OpenClaw 飞书补丁 · 功能备查（v5.25）
 
 > 面向运维/排障的速查文档。权威数据以 `patches/MANIFEST.json`、`patches/SHA256SUMS`、`SHA256SUMS` 为准；本文记录**当前行为**与**常用操作**。
-> 最近更新为 v5.24，在官方 12.24 上游 bundle 上重新锚定；12.24 重构租户令牌与 CardKit 请求层（按 client 的令牌缓存、重放权限校验、99991663 一次性刷新重试），保留 v5.23 全部行为。
-> v5.20 客户端视觉验收已于 2026-12-24 确认通过；v5.21 / v5.22 / v5.23 / v5.24 尚未记录新的视觉验收。
+> v5.25 继续支持 `2026.12.24`。迟到的写入失败时，尝试重新关闭卡片并保留最新序号。通知限流后不再整元素重发；进度写入超时会取消请求，并发更新保留最新状态。CardKit 计数包含令牌刷新后的重发。通知按回合隔离，无法确认归属时正常单独发送；仅对当前可见的四条通知去重。
+> v5.20 客户端视觉验收已于 2026-12-24 确认通过；v5.21 / v5.22 / v5.23 / v5.24 / v5.25 尚未记录新的视觉验收。
 > 支持 **28 个 build**，当前为 **2026.12.24**。最终补丁哈希与 hunk 数以发布清单为准。
 > 发布流程见 `RELEASING.md`。
 >
-> Current patch version: **v5.24** (target build 2026.12.24).
+> Current patch version: **v5.25** (target build 2026.12.24).
 
 ---
 
@@ -53,7 +53,7 @@
     12.22 是运行时改动：channel 将文本、媒体与动作回复迁移到基于上下文的回复锚点接口（含主题锚点、发送上下文和 payload 回执），并新增媒体回退的直接发送调用；monitor 推导并传递 `topicThreadId`；
     monitor 的 43 个 hunk 全部重新锚定，channel 改动集手工 rebase 后为 9 个 hunk；现有通知折叠、卡片模式与媒体回退行为保留；
     12.24 是运行时改动：client 增加按账号的租户令牌缓存、重放权限校验（`captureTenantReplayAuthority`）以及 CardKit 与消息删除在 99991663 时的一次性刷新重试（`createManagedMessageAttempt`）；monitor 的卡片令牌改由 `createCardTokens` / `getCardTokens` / `fetchToken` 按凭据所有者管理，`requestCardKit` 重写为单一重放校验请求路径；channel 与其他 chunk 仅重命名 import；
-    43 个旧 monitor hunk 中 37 个原样重新锚定，令牌/CardKit 请求层相关的 6 个 hunk 手工合入，monitor 补丁现为 45 hunks；channel 补丁字节不变（9 hunks）；
+    43 个旧 monitor hunk 中 37 个原样重新锚定，令牌/CardKit 请求层相关的 6 个 hunk 手工合入，v5.24 monitor 补丁为 45 hunks；channel 补丁字节不变（9 hunks）；
     12.10 有一处上游改动落在第 16 个 hunk 的锚点内，改动集按“精确计数”手工 rebase（见 README 的 v5.10 一节）；
     12.12 的上游改动都在锚点之外，按“精确计数”把 13 处 monitor + 4 处 channel 改动搬到 12.10 patched bundle；
     12.13 只是重新打包：import 头重排、chunk 文件名重命名、6 处动态 import 更新，运行时逻辑未变，
@@ -65,7 +65,7 @@
   - monitor：`original.mjs`（纯净）、`patched.mjs`（打完后）、`feishu-tool-aggregation.patch`
   - channel（11.13 / 12.1 / 12.3 / 12.5 / 12.6 / 12.7 / 12.10 / 12.12 / 12.13 / 12.15 / 12.16 / 12.17 / 12.18 / 12.19 / 12.20 / 12.21 / 12.22 / 12.24；12.4 镜像自 12.3）：`channel.original.mjs`、
     `channel.patched.mjs`、`channel.patch`
-- 全部 28 个 build 的哈希（v5.24，`2026.12.24` 为当前 build；完整哈希见 `patches/MANIFEST.json`、`SHA256SUMS`）：
+- 全部 28 个 build 的哈希（v5.25，`2026.12.24` 为当前 build；完整哈希见 `patches/MANIFEST.json`、`SHA256SUMS`）：
 
 | 版本 | monitor pristine → patched | monitor patch | channel pristine → patched | channel patch |
 |---|---|---|---|---|
@@ -96,7 +96,7 @@
 | `2026.12.20` | `b5b9dfb4` → `ab722d91` | `12200450`（43 hunks） | `68cd8ac9` → `090092a5` | `cc6fb601`（8 hunks） |
 | `2026.12.21` | `27c502e2` → `593478a4` | `12200450`（43 hunks） | `e83de3c9` → `3e354e39` | `cc6fb601`（8 hunks） |
 | `2026.12.22` | `eb0869b7` → `c674a5ad` | `071e33f3`（43 hunks） | `b0a38b9a` → `78cc9afb` | `ca8d5fd2`（9 hunks） |
-| `2026.12.24` | `6280379b` → `6dc47054` | `553109dd`（45 hunks） | `7821e749` → `49d63314` | `ca8d5fd2`（9 hunks） |
+| `2026.12.24` | `6280379b` → `f8132193` | `60c3d7cb`（48 hunks） | `7821e749` → `49d63314` | `ca8d5fd2`（9 hunks） |
 
 ## 3. 一个回合的生命周期
 
@@ -290,11 +290,12 @@ sha256sum -c SHA256SUMS && (cd patches && sha256sum -c SHA256SUMS)
 | v5.4 CardKit contract | 44 |
 | v5.9 reliability/failure injection | 24 |
 | v5.19 runtime races/notice routing | 36 |
-| **合计（静态）** | **482** |
+| v5.25 CardKit transport and recovery | 32 |
+| **合计（静态）** | **514** |
 
-- v5.24 仍为 11 个套件，当前 build 通过 `11/11`，执行 485 条断言。
-  2026.11.9 及以前执行 191 条，通过 6 个套件并跳过 5 个。
-  2026.11.10 和 2026.11.12 执行 319 条，通过 8 个套件并跳过 3 个。跳过不算通过。
+- v5.25 共 12 个套件，当前 build 通过 `12/12`，执行 517 条断言。
+  2026.11.9 及以前执行 191 条，通过 6 个套件并跳过 6 个。
+  2026.11.10 和 2026.11.12 执行 319 条，通过 8 个套件并跳过 4 个。11.13 至 12.22 通过 11 个，跳过新增的传输测试。跳过不算通过。
 - `tools/selftest_install.sh` 需要公开仓库不携带的纯净 bundle 对，共 50 个用例。
   覆盖 28 个 build 的安装/幂等/回滚，以及 import 选择、双文件替换失败、
   补偿失败、重复备份轮转等回归。服务管理与健康探测均使用桩，覆盖 Darwin 分支，禁止调用真实服务。
@@ -312,14 +313,15 @@ sha256sum -c SHA256SUMS && (cd patches && sha256sum -c SHA256SUMS)
 | 项目 | 值 |
 |---|---|
 | 目标 build | `@openclaw/feishu@2026.12.24` |
-| monitor pristine → patched | `6280379b…` → `6dc47054…` |
+| monitor pristine → patched | `6280379b…` → `f8132193…` |
 | channel pristine → patched | `7821e749…` → `49d63314…` |
-| v5.24 发布门禁 | 28 个 build 矩阵、11/11 当前套件、50 个安装自测与文档/补丁/发布钉全部通过 |
-| v5.24 部署与服务 | 已升级到 `2026.12.24` 的主机均已重新打上 v5.24 并通过独立只读验证；公开记录不包含主机数量、名称或路径，部署明细只保留在内部记录 |
-| 真实飞书回合与视觉验收 | v5.24 尚未记录；v5.20 客户端视觉验收已通过（2026-12-24 确认） |
+| v5.25 发布门禁 | 28 个 build，当前 12/12 套件，50 项安装自测 |
+| v5.25 部署与服务 | 待独立验证 |
+
+| 真实飞书回合与视觉验收 | v5.25 尚未记录；v5.20 客户端视觉验收已通过（2026-12-24 确认） |
 | 回滚材料 | 以公开 pristine 哈希校验；主机上的备份明细只保留在内部记录 |
 
-- 发布门禁、服务健康与连接就绪分别记录。v5.24 尚未记录新的视觉验收（v5.20 已于 2026-12-24 确认通过）；
+- 发布门禁、服务健康与连接就绪分别记录。v5.25 尚未记录新的视觉验收（v5.20 已于 2026-12-24 确认通过）；
   后续发布或客户端布局变化仍须重新确认单卡、分页、预热、灰色进度、可展开过程记录、最终完成与无残留 loading，不得从自动化检查推断已经完成。
 - **部署目标必须是“活的” generation 目录**：同一个插件可能同时存在
   `openclaw-feishu-<hash>`（普通副本）与
@@ -337,9 +339,9 @@ sha256sum -c SHA256SUMS && (cd patches && sha256sum -c SHA256SUMS)
   套件只保证正常路径不会触发该分支。
 - 15 s 写入超时在沙箱里以缩小的时间常量验证行为（另有断言确认 bundle 里是 `15e3`）。
 - `--restart` 的 Linux/macOS 分支在 Windows/MSYS 上无法实跑（部署仍走原有重启路径）。
-- v5.24 自测通过命令桩覆盖 Linux/Darwin 分支，仅验证分支和错误处理，未证明真实服务管理或飞书投递。
+- v5.25 自测通过命令桩覆盖 Linux/Darwin 分支，仅验证分支和错误处理，未证明真实服务管理或飞书投递。
 - `HISTORY.json` 的 `deployed` 标记：v5.23 的 12.22 monitor 与 channel 产物保持已部署；
-  v5.24 的 12.24 monitor 与 channel 当前产物均已标为 `deployed: true`；历史条目保持不变。
+  v5.24 的 12.24 产物保留原有标记；v5.25 新 monitor 待独立验证。复用的 channel 已标为 `deployed: true`；历史条目保持不变。
 - **插件 lifecycle reload 会重写 monitor 产物**：2026.12.3 网关在插件元数据变化时会
   重新生成 `.setup/monitor.account-*.mjs`（并留下 `.monitor.backup-<时间戳>.mjs`），
   那一刻补丁会丢（产物会变成另一份 build）。

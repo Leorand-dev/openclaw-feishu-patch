@@ -7,7 +7,7 @@
 [![verify-patch](https://github.com/Leorand-dev/openclaw-feishu-patch/actions/workflows/verify.yml/badge.svg)](https://github.com/Leorand-dev/openclaw-feishu-patch/actions/workflows/verify.yml)
 &nbsp;·&nbsp; [English](README.md) · **简体中文**
 
-当前补丁版本：**v5.24** · 当前目标：`2026.12.24`
+当前补丁版本：**v5.25** · 当前目标：`2026.12.24`
 
 由 **微智实验室** 使用 **MiniMax M4** 开发。
 
@@ -104,18 +104,9 @@ TARGET=$(find ~/.openclaw/npm/projects/*/node_modules/@openclaw/feishu/dist/.set
 - 迟到的最终内容覆盖用户已经读到的文字；
 - 普通问答留下空的“过程记录”面板。
 
-## v5.23 改了什么
+## v5.25 改了什么
 
-- **支持上游 `2026.12.22`。** 为官方 12.22 飞书 bundle 增加经评审的补丁。
-- **上游重构出站与动作发送。** 12.22 将 channel 的文本、媒体与动作回复迁移到基于上下文的回复锚点接口，包含主题锚点与投递回执；现有通知折叠和卡片模式策略已适配到新接口。
-- **主题路由。** monitor 现在从主题根或原生回复目标推导 `topicThreadId`，并传入入口、路由与回复上下文。
-- **补丁形态。** 43 个 monitor hunk 全部直接重新锚定；channel 补丁经手工 rebase 后为 9 个 hunk，涵盖上游新增的媒体回退调用。
-
-## v5.24 改了什么
-
-- **支持上游 `2026.12.24`。** 为官方 12.24 飞书 bundle 增加经评审的补丁；本版支持 28 个 build。
-- **上游加固租户令牌与 CardKit 请求。** 12.24 新增按 client 隔离的租户令牌缓存、重放权限校验，以及 CardKit 调用与托管消息删除在令牌失效（99991663）时的一次性刷新重试；monitor 的卡片请求层改为共用按凭据所有者隔离的令牌源。
-- **补丁形态。** channel bundle 仅重命名 chunk/import，补丁字节不变（9 hunks）。原 43 个 monitor hunk 中有 6 个位于被重写的令牌/CardKit 层，已手工合入；monitor 补丁现为 45 hunks，保留经评审的重试、重开窗口与过期保护规则。
+v5.25 继续支持 `2026.12.24`。迟到的写入失败时，尝试重新关闭卡片并保留最新序号。通知限流后不再整元素重发；进度写入超时会取消请求，并发更新保留最新状态。CardKit 计数包含令牌刷新后的重发。通知按回合隔离，无法确认归属时正常单独发送；仅对当前可见的四条通知去重。
 
 ## 安装安全
 
@@ -143,13 +134,13 @@ python3 tools/verify_patch.py --all=patches
 python3 tools/pin_release.py --check
 ```
 
-v5.24 当前结果：
+v5.25 当前结果：
 
-- 当前 build：11/11 个套件通过，0 失败，执行 485 条断言；
+- 当前 build：12/12 个套件通过，0 失败，执行 517 条断言；
 - 全部 28 个受支持 build：运行时矩阵通过；
 - 安装器自测：50 个用例通过，0 失败；
-- CI：GitHub Actions 的 28 个矩阵任务全部通过，覆盖补丁正反向、安装器检查与测试套件；
-- 客户端视觉验收：v5.24 尚未记录。
+- CI：v5.25 待运行（28 个矩阵任务）；
+- 客户端视觉验收：v5.25 尚未记录。
 
 v5.20 客户端视觉验收已于 2026-12-24 确认通过，该确认不沿用到后续版本。本地测试与服务健康仍是独立证据；本次发布或客户端布局变化时仍应重新进行视觉确认。
 

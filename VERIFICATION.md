@@ -103,7 +103,19 @@ credential owner (`createCardTokens` / `getCardTokens` / `fetchToken`) and rewri
 code 99991663 and classifies non-zero responses; `discard()` deletes through
 `createManagedMessageAttempt`. The channel bundle only renames chunks/imports, and the
 other supporting chunks only carry renamed import/re-export lines. See
-`## v5.24 — re-anchored onto 2026.12.24`.
+`## v5.25 — CardKit recovery and turn isolation
+
+v5.25 hardens streaming recovery on `2026.12.24` without changing the upstream target.
+Failed late writes attempt to close a reopened card and retain the highest sequence.
+Rate limits no longer trigger a notice replacement. Cosmetic writes cancel on timeout,
+coalesced updates keep the latest value and CardKit counters include token replays.
+Each inbound turn has a private notice bus. Detached sends use normal delivery rather
+than guessing a card. Deduplication only considers the four visible notices.
+
+The new suite uses the production request method with offline transport and fault injection.
+No real Feishu tool turn or visual acceptance is recorded for v5.25.
+
+## v5.24 — re-anchored onto 2026.12.24`.
 
 2026.11.3 is a mirrored build: its `monitor.account-*.mjs` is byte-identical
 to the 2026.11.2 pristine bundle, so the release adds it without new patch
@@ -116,13 +128,13 @@ v5.11 adds the paging, notice-close and HTML-escaping fixes. The 2026.10.10
 release is not part of this tree; hosts still on 10.10 must upgrade the plugin
 before installing.
 
-v5.24 keeps **28 supported builds** and current `2026.12.24`. It re-anchors the reviewed
-change set onto the upstream 12.24 bundles: 37 monitor hunks re-anchor byte-exactly and six
-hunks around the rewritten token/CardKit layer are merged by hand, so the monitor patch has
-45 hunks; the channel patch is unchanged (9 hunks, same bytes). Details are in the v5.24
-section below. Current artifact tables describe v5.24. Versioned release sections retain
-the hashes and test facts recorded for those historical releases. Visual acceptance has
-not been recorded for v5.24.
+v5.25 hardens streaming recovery on `2026.12.24` without changing the upstream target.
+Failed late writes attempt to close a reopened card and retain the highest sequence.
+Rate limits no longer trigger a notice replacement. Cosmetic writes cancel on timeout,
+coalesced updates keep the latest value and CardKit counters include token replays.
+Each inbound turn has a private notice bus. Detached sends use normal delivery rather
+than guessing a card. Deduplication only considers the four visible notices.
+The monitor has 48 hunks; the channel retains its 9 hunks. All 28 builds remain supported.
 
 ## Artifacts
 
@@ -258,12 +270,12 @@ not been recorded for v5.24.
 | patched channel bundle, 2026.12.22 | `78cc9afbe022ba97437ae3ecbd60251f154f47a0cffdfecae8a1b3ff88b5c48b` |
 | pristine bundle, 2026.12.22 | `eb0869b7d8bc6172557a177cd77ab56aea81ae9eaae31c65f42905f59051364f` |
 | patched bundle, 2026.12.22 | `c674a5adfa2d9a88d2a06afa890cb5df231ba15432afa2d50714120212fa69ef` |
-| `patches/2026.12.24/feishu-tool-aggregation.patch` | `553109dd692ef948f7507409afc572cc441985ee705986e726899b693f80e851` |
+| `patches/2026.12.24/feishu-tool-aggregation.patch` | `60c3d7cb5d0410a0e1529d681a1618553fa499a60b23a3deefac02e73b681906` |
 | `patches/2026.12.24/channel.patch` | `ca8d5fd2843f386b7dfbdde3efe661ee067f8df4205d43e8afefcd10fa41bb32` |
 | pristine channel bundle, 2026.12.24 | `7821e749b71fea4dd2ab24c9673e35d3ac5fe1aeadfb1bea89169a5d346448cf` |
 | patched channel bundle, 2026.12.24 | `49d633146a3ef18b3d5c11803de0d556483e8492d4bd37b7fcbe95495593bfc7` |
 | pristine bundle, 2026.12.24 | `6280379bc98a4cca22dfdb9efe9d7fb51217548f79055652e55b914384d8f59a` |
-| patched bundle, 2026.12.24 | `6dc470541e4d17b5fff306730d1804940e443989bed1dccb2232ba0139e0107c` |
+| patched bundle, 2026.12.24 | `f813219378f67409215cfd30d32847277d1dd6b93dddcf4f7bd5b29b5b812fc1` |
 
 The bundle files are not redistributed in the public release; hashes are
 reference values for the exact supported builds.
@@ -272,9 +284,9 @@ reference values for the exact supported builds.
 
 | item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 | 2026.12.3 / 2026.12.4 | 2026.12.5 | 2026.12.6 | 2026.12.7 | 2026.12.10 | 2026.12.12 | 2026.12.13 | 2026.12.15 | 2026.12.16 | 2026.12.17 | 2026.12.18 | 2026.12.19 | 2026.12.20 | 2026.12.21 | 2026.12.22 | 2026.12.24 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| hunks | 32 | 32 | 31 | 31 | 32 | 32 | 40 | 40 | 44 | 44 | 44 | 44 | 44 | 44 | 44 | 44 | 44 | 43 | 43 | 43 | 43 | 43 | 43 | 43 | 43 | 45 |
-| forward apply | `6dbfa74b…` -> `258a4c48…`, 32/32 anchors unique | `44f6d50f…` -> `3f881e87…`, 32/32 anchors unique | `8d5cfbd6…` -> `cb9c1eed…`, 31/31 anchors unique | `36a2c58e…` -> `8e7f5f5f…`, 31/31 anchors unique | `1bee687d…` -> `c5175b2c…`, 32/32 anchors unique | `359a1e8e…` -> `07b165dd…`, 32/32 anchors unique | `b2920958…` -> `4b2a5a25…`, 40/40 anchors unique | `b2920958…` -> `4b2a5a25…`, 40/40 anchors unique | `fc492c8c…` -> `26510bf2…`, 44/44 anchors unique | `edf7751f…` -> `20dac249…`, 44/44 anchors unique | `40bb788e…` -> `da2fdfdb…`, 44/44 anchors unique | `f7b7a4e0…` -> `b04bb897…`, 44/44 anchors unique | `ef377fc2…` -> `ab38b9a7…`, 44/44 anchors unique | `cf423ac5…` -> `2e2aa146…`, 44/44 anchors unique | `ce27ba40…` -> `12447487…`, 44/44 anchors unique | `88472966…` -> `4af8bad3…`, 44/44 anchors unique | `f4f93356…` -> `bd7e668f…`, 44/44 anchors unique | `b083e4b2…` -> `4829fe77…`, 43/43 anchors unique | `2a90c5e4…` -> `482f3468…`, 43/43 anchors unique | `8fd7ba07…` -> `bf3e9ce2…`, 43/43 anchors unique | `4f88e6c6…` -> `0e288c2b…`, 43/43 anchors unique | `df8cd26d…` -> `7447d295…`, 43/43 anchors unique | `b5b9dfb4…` -> `ab722d91…`, 43/43 anchors unique | `27c502e2…` -> `593478a4…`, 43/43 anchors unique | `eb0869b7…` -> `c674a5ad…`, 43/43 anchors unique | `6280379b…` -> `6dc47054…`, 45/45 anchors unique |
-| reverse apply | `258a4c48…` -> `6dbfa74b…`, byte-exact | `3f881e87…` -> `44f6d50f…`, byte-exact | `cb9c1eed…` -> `8d5cfbd6…`, byte-exact | `8e7f5f5f…` -> `36a2c58e…`, byte-exact | `c5175b2c…` -> `1bee687d…`, byte-exact | `07b165dd…` -> `359a1e8e…`, byte-exact | `4b2a5a25…` -> `b2920958…`, byte-exact | `4b2a5a25…` -> `b2920958…`, byte-exact | `26510bf2…` -> `fc492c8c…`, byte-exact | `20dac249…` -> `edf7751f…`, byte-exact | `da2fdfdb…` -> `40bb788e…`, byte-exact | `b04bb897…` -> `f7b7a4e0…`, byte-exact | `ab38b9a7…` -> `ef377fc2…`, byte-exact | `2e2aa146…` -> `cf423ac5…`, byte-exact | `12447487…` -> `ce27ba40…`, byte-exact | `4af8bad3…` -> `88472966…`, byte-exact | `bd7e668f…` -> `f4f93356…`, byte-exact | `4829fe77…` -> `b083e4b2…`, byte-exact | `482f3468…` -> `2a90c5e4…`, byte-exact | `bf3e9ce2…` -> `8fd7ba07…`, byte-exact | `0e288c2b…` -> `4f88e6c6…`, byte-exact | `7447d295…` -> `df8cd26d…`, byte-exact | `ab722d91…` -> `b5b9dfb4…`, byte-exact | `593478a4…` -> `27c502e2…`, byte-exact | `c674a5ad…` -> `eb0869b7…`, byte-exact | `6dc47054…` -> `6280379b…`, byte-exact |
+| hunks | 32 | 32 | 31 | 31 | 32 | 32 | 40 | 40 | 44 | 44 | 44 | 44 | 44 | 44 | 44 | 44 | 44 | 43 | 43 | 43 | 43 | 43 | 43 | 43 | 43 | 48 |
+| forward apply | `6dbfa74b…` -> `258a4c48…`, 32/32 anchors unique | `44f6d50f…` -> `3f881e87…`, 32/32 anchors unique | `8d5cfbd6…` -> `cb9c1eed…`, 31/31 anchors unique | `36a2c58e…` -> `8e7f5f5f…`, 31/31 anchors unique | `1bee687d…` -> `c5175b2c…`, 32/32 anchors unique | `359a1e8e…` -> `07b165dd…`, 32/32 anchors unique | `b2920958…` -> `4b2a5a25…`, 40/40 anchors unique | `b2920958…` -> `4b2a5a25…`, 40/40 anchors unique | `fc492c8c…` -> `26510bf2…`, 44/44 anchors unique | `edf7751f…` -> `20dac249…`, 44/44 anchors unique | `40bb788e…` -> `da2fdfdb…`, 44/44 anchors unique | `f7b7a4e0…` -> `b04bb897…`, 44/44 anchors unique | `ef377fc2…` -> `ab38b9a7…`, 44/44 anchors unique | `cf423ac5…` -> `2e2aa146…`, 44/44 anchors unique | `ce27ba40…` -> `12447487…`, 44/44 anchors unique | `88472966…` -> `4af8bad3…`, 44/44 anchors unique | `f4f93356…` -> `bd7e668f…`, 44/44 anchors unique | `b083e4b2…` -> `4829fe77…`, 43/43 anchors unique | `2a90c5e4…` -> `482f3468…`, 43/43 anchors unique | `8fd7ba07…` -> `bf3e9ce2…`, 43/43 anchors unique | `4f88e6c6…` -> `0e288c2b…`, 43/43 anchors unique | `df8cd26d…` -> `7447d295…`, 43/43 anchors unique | `b5b9dfb4…` -> `ab722d91…`, 43/43 anchors unique | `27c502e2…` -> `593478a4…`, 43/43 anchors unique | `eb0869b7…` -> `c674a5ad…`, 43/43 anchors unique | `6280379b…` -> `f8132193…`, 48/48 anchors unique |
+| reverse apply | `258a4c48…` -> `6dbfa74b…`, byte-exact | `3f881e87…` -> `44f6d50f…`, byte-exact | `cb9c1eed…` -> `8d5cfbd6…`, byte-exact | `8e7f5f5f…` -> `36a2c58e…`, byte-exact | `c5175b2c…` -> `1bee687d…`, byte-exact | `07b165dd…` -> `359a1e8e…`, byte-exact | `4b2a5a25…` -> `b2920958…`, byte-exact | `4b2a5a25…` -> `b2920958…`, byte-exact | `26510bf2…` -> `fc492c8c…`, byte-exact | `20dac249…` -> `edf7751f…`, byte-exact | `da2fdfdb…` -> `40bb788e…`, byte-exact | `b04bb897…` -> `f7b7a4e0…`, byte-exact | `ab38b9a7…` -> `ef377fc2…`, byte-exact | `2e2aa146…` -> `cf423ac5…`, byte-exact | `12447487…` -> `ce27ba40…`, byte-exact | `4af8bad3…` -> `88472966…`, byte-exact | `bd7e668f…` -> `f4f93356…`, byte-exact | `4829fe77…` -> `b083e4b2…`, byte-exact | `482f3468…` -> `2a90c5e4…`, byte-exact | `bf3e9ce2…` -> `8fd7ba07…`, byte-exact | `0e288c2b…` -> `4f88e6c6…`, byte-exact | `7447d295…` -> `df8cd26d…`, byte-exact | `ab722d91…` -> `b5b9dfb4…`, byte-exact | `593478a4…` -> `27c502e2…`, byte-exact | `c674a5ad…` -> `eb0869b7…`, byte-exact | `f8132193…` -> `6280379b…`, byte-exact |
 
 | item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 | 2026.12.3 / 2026.12.4 | 2026.12.5 | 2026.12.6 | 2026.12.7 | 2026.12.10 | 2026.12.12 | 2026.12.13 | 2026.12.15 | 2026.12.16 | 2026.12.17 | 2026.12.18 | 2026.12.19 | 2026.12.20 | 2026.12.21 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -563,15 +575,15 @@ failure marks the session `expired`, every later write returns `false` before
 touching the network, and close deletes the frozen card and reports no visible
 reply.
 
-Current patch version: **v5.24** (target build 2026.12.24).
+Current patch version: **v5.25** (target build 2026.12.24).
 
 ## Test results
 
-The v5.24 suite list still has 11 entries, including `test-v519-runtime.mjs`. The current
-build passes **11/11 suites, 0 failed, 482 assertions** in the static inventory and
-485 assertions executed. Builds through 2026.11.9 execute 191 assertions with 6 suites
-passed and 5 skipped. Builds 2026.11.10 and 2026.11.12 execute 319 assertions with 8 suites
-passed and 3 skipped. All newer builds execute 485 assertions in 11 passing suites.
+The current build passes **12/12 suites, 0 failed, 514 assertions** in the static inventory and
+517 assertions executed. Builds through 2026.11.9 execute 191 assertions (6 passed, 6 skipped);
+11.10 and 11.12 execute 319 (8 passed, 4 skipped). From 11.13 through 12.22, 485 assertions
+run in 11 suites, skipping only the new transport suite.
+
 The installer matrix contains 50 cases. A skipped suite does not count as a pass.
 
 | suite | assertions |
@@ -587,7 +599,8 @@ The installer matrix contains 50 cases. A skipped suite does not count as a pass
 | v5.4 CardKit contract | 44 |
 | v5.9 reliability/failure injection | 24 |
 | v5.19 runtime races/notice routing | 36 |
-| **total** | **482** |
+| v5.25 CardKit transport and recovery | 32 |
+| **total** | **514** |
 
 The two version-sensitive suites are branch-aware: `hasReopen` detects the 11.7
 `putElement()` layer, so 11.7 asserts the reopen/retry policy while the older
@@ -1212,6 +1225,18 @@ and reverse byte-exact, monitor and channel); `node tests/run-all.mjs` -> `9/9 s
 `python tools/check_docs.py` -> release checks OK; `sha256sum -c` on both `SHA256SUMS` files;
 `bash tools/selftest_install.sh` -> every supported version passes.
 
+## v5.25 — CardKit recovery and turn isolation
+
+v5.25 hardens streaming recovery on `2026.12.24` without changing the upstream target.
+Failed late writes attempt to close a reopened card and retain the highest sequence.
+Rate limits no longer trigger a notice replacement. Cosmetic writes cancel on timeout,
+coalesced updates keep the latest value and CardKit counters include token replays.
+Each inbound turn has a private notice bus. Detached sends use normal delivery rather
+than guessing a card. Deduplication only considers the four visible notices.
+
+The new suite uses the production request method with offline transport and fault injection.
+No real Feishu tool turn or visual acceptance is recorded for v5.25.
+
 ## v5.24 — re-anchored onto 2026.12.24
 
 The supported set grows to **28 builds**, with `2026.12.24` current. The official
@@ -1270,7 +1295,7 @@ media fallback behavior remain intact.
 
 Local verification: the current 12.22 build passes **11/11 suites, 0 failed, 482 static
 assertions, 485 executed assertions**; all 27 supported builds passed the runtime matrix;
-the 50-case installer self-test passed; forward/reverse patch checks, pins and
+the 49-case installer self-test passed; forward/reverse patch checks, pins and
 documentation checks passed.
 
 No real Feishu tool turn or client visual acceptance has been completed for v5.23.

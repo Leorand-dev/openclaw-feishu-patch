@@ -42,5 +42,9 @@
   {
     "label": "v5.19 runtime races/notice routing",
     "file": "test-v519-runtime.mjs"
+  },
+  {
+    "label": "v5.25 CardKit transport and recovery",
+    "file": "test-v525-cardkit.mjs"
   }
 ]

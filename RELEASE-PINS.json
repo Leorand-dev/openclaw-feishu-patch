@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "patch_version": "5.24",
+  "patch_version": "5.25",
   "builds": {
     "2026.11.1": {
       "original_sha256": "6dbfa74bcad154b68d206f7d54883b8679a3b308332954a29f2d0f91af7bddb7",
@@ -274,8 +274,8 @@
     },
     "2026.12.24": {
       "original_sha256": "6280379bc98a4cca22dfdb9efe9d7fb51217548f79055652e55b914384d8f59a",
-      "patched_sha256": "6dc470541e4d17b5fff306730d1804940e443989bed1dccb2232ba0139e0107c",
-      "patch_sha256": "553109dd692ef948f7507409afc572cc441985ee705986e726899b693f80e851",
+      "patched_sha256": "f813219378f67409215cfd30d32847277d1dd6b93dddcf4f7bd5b29b5b812fc1",
+      "patch_sha256": "60c3d7cb5d0410a0e1529d681a1618553fa499a60b23a3deefac02e73b681906",
       "patch": "2026.12.24/feishu-tool-aggregation.patch",
       "channel": {
         "original_sha256": "7821e749b71fea4dd2ab24c9673e35d3ac5fe1aeadfb1bea89169a5d346448cf",
