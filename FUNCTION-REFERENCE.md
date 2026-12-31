@@ -315,7 +315,7 @@ sha256sum -c SHA256SUMS && (cd patches && sha256sum -c SHA256SUMS)
 | monitor pristine → patched | `6280379b…` → `6dc47054…` |
 | channel pristine → patched | `7821e749…` → `49d63314…` |
 | v5.24 发布门禁 | 28 个 build 矩阵、11/11 当前套件、50 个安装自测与文档/补丁/发布钉全部通过 |
-| v5.24 部署与服务 | 公开记录不包含主机数量、名称或路径等部署信息；部署明细只保留在内部记录 |
+| v5.24 部署与服务 | 已升级到 `2026.12.24` 的主机均已重新打上 v5.24 并通过独立只读验证；公开记录不包含主机数量、名称或路径，部署明细只保留在内部记录 |
 | 真实飞书回合与视觉验收 | v5.24 尚未记录；v5.20 客户端视觉验收已通过（2026-12-24 确认） |
 | 回滚材料 | 以公开 pristine 哈希校验；主机上的备份明细只保留在内部记录 |
 
@@ -339,7 +339,7 @@ sha256sum -c SHA256SUMS && (cd patches && sha256sum -c SHA256SUMS)
 - `--restart` 的 Linux/macOS 分支在 Windows/MSYS 上无法实跑（部署仍走原有重启路径）。
 - v5.24 自测通过命令桩覆盖 Linux/Darwin 分支，仅验证分支和错误处理，未证明真实服务管理或飞书投递。
 - `HISTORY.json` 的 `deployed` 标记：v5.23 的 12.22 monitor 与 channel 产物保持已部署；
-  v5.24 的 12.24 monitor 与 channel 当前产物待部署验证后标记为 `deployed: true`；历史条目保持不变。
+  v5.24 的 12.24 monitor 与 channel 当前产物均已标为 `deployed: true`；历史条目保持不变。
 - **插件 lifecycle reload 会重写 monitor 产物**：2026.12.3 网关在插件元数据变化时会
   重新生成 `.setup/monitor.account-*.mjs`（并留下 `.monitor.backup-<时间戳>.mjs`），
   那一刻补丁会丢（产物会变成另一份 build）。

@@ -1247,6 +1247,10 @@ Local function tests and installer fault injection remain separate from real-cli
 acceptance. Visual acceptance was not recorded for v5.23; the v5.20 confirmation on
 2026-12-24 is not carried forward.
 
+Publication: GitHub Release `v5.24` was published from tag commit
+`e48f846a8dee1dc62f4f7a9531842503bbbe2321`; GitHub Actions passed all 28 matrix jobs for
+the release. The tag is immutable.
+
 ## v5.23 — re-anchored onto 2026.12.22
 
 The supported set grows to **27 builds**, with `2026.12.22` current. The official

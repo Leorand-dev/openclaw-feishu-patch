@@ -194,7 +194,8 @@ python3 tools/pin_release.py --check
   around the token/CardKit layer were merged by hand, so the monitor patch now has 45 hunks.
   The channel patch keeps its 9 hunks and byte-identical bytes. The reviewed transient-retry
   classification, closed-window reopen and never-lane notice gating are preserved. All 28
-  supported builds passed the local runtime matrix. CI results are recorded in `VERIFICATION.md`.
+  supported builds passed the local runtime matrix. GitHub Actions passed all 28 matrix jobs
+  for the release.
 - v5.23 adds `2026.12.22` as current and supports 27 builds. 12.22 is a runtime-changing
   upstream step. The monitor derives `topicThreadId` from the topic root or a native reply
   target and passes it through ingress, route and reply contexts. The channel moves outbound
