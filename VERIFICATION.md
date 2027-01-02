@@ -1234,6 +1234,9 @@ names the last matching row (12.27) for both packages.
 Both builds run all 12 suites (514 static assertions, 517 executed). Real Feishu tool-turn
 and client visual acceptance have not been recorded for v5.26.
 
+Publication: `v5.26` points to `167a2ae968be1e090e98b1cfb71c407efacc15f0`.
+All 29 matrix jobs and the documentation check passed on this commit.
+
 ## v5.25 — CardKit recovery and turn isolation
 
 v5.25 hardens streaming recovery on `2026.12.24` without changing the upstream target.
