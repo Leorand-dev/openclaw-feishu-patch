@@ -7,7 +7,7 @@
 [![verify-patch](https://github.com/Leorand-dev/openclaw-feishu-patch/actions/workflows/verify.yml/badge.svg)](https://github.com/Leorand-dev/openclaw-feishu-patch/actions/workflows/verify.yml)
 &nbsp;·&nbsp; **English** · [简体中文](README.zh-CN.md)
 
-Current patch version: **v5.25** · current target: `2026.12.24`
+Current patch version: **v5.26** · current target: `2026.12.27`
 
 Developed by **微智实验室** using **MiniMax M4**.
 
@@ -68,7 +68,7 @@ Requirements: Linux, macOS or WSL; `bash`; `patch`; and the platform integrity u
 | upstream series | supported builds |
 |---|---|
 | 2026.11 | `2026.11.1`, `2026.11.2`, `2026.11.3`, `2026.11.5`, `2026.11.6`, `2026.11.7`, `2026.11.9`, `2026.11.10`, `2026.11.12`, `2026.11.13` |
-| 2026.12 | `2026.12.1`, `2026.12.3`, `2026.12.4`, `2026.12.5`, `2026.12.6`, `2026.12.7`, `2026.12.10`, `2026.12.12`, `2026.12.13`, `2026.12.15`, `2026.12.16`, `2026.12.17`, `2026.12.18`, `2026.12.19`, `2026.12.20`, `2026.12.21`, `2026.12.22`, `2026.12.24` |
+| 2026.12 | `2026.12.1`, `2026.12.3`, `2026.12.4`, `2026.12.5`, `2026.12.6`, `2026.12.7`, `2026.12.10`, `2026.12.12`, `2026.12.13`, `2026.12.15`, `2026.12.16`, `2026.12.17`, `2026.12.18`, `2026.12.19`, `2026.12.20`, `2026.12.21`, `2026.12.22`, `2026.12.24`, `2026.12.27` |
 
 `2026.11.8` and `2026.10.10` are not supported by this release.
 
@@ -104,14 +104,11 @@ The card is designed to avoid:
 - a late final payload replacing text the user already read;
 - an empty process panel on a plain question-and-answer turn.
 
-## What changed in v5.25
+## What changed in v5.26
 
-v5.25 hardens streaming recovery on `2026.12.24` without changing the upstream target.
-Failed late writes attempt to close a reopened card and retain the highest sequence.
-Rate limits no longer trigger a notice replacement. Cosmetic writes cancel on timeout,
-coalesced updates keep the latest value and CardKit counters include token replays.
-Each inbound turn has a private notice bus. Detached sends use normal delivery rather
-than guessing a card. Deduplication only considers the four visible notices.
+This release adds `@openclaw/feishu@2026.12.27`. Its monitor and channel bundles are byte-identical to 12.24, so both patches retain v5.25's streaming recovery and per-turn notice isolation.
+
+The installer matches files by hash, so `--check` reports `2026.12.27` for the shared files in either package. Check the installed plugin package separately for its version. Reapply the patch if an upgrade restored `pristine` files.
 
 ## Installation safety
 
@@ -139,13 +136,13 @@ python3 tools/verify_patch.py --all=patches
 python3 tools/pin_release.py --check
 ```
 
-Current v5.25 results:
+Current v5.26 results:
 
 - current build: 12/12 suites passed, 0 failed, 517 assertions executed;
-- all 28 supported builds: runtime matrix passed;
-- installer self-test: 50 cases passed, 0 failed;
-- CI: all 28 matrix jobs passed on GitHub Actions, covering patch apply/reverse, installer checks and test suites;
-- client visual acceptance: not recorded for v5.25.
+- all 29 supported builds: runtime matrix passed;
+- installer self-test: 51 cases passed, 0 failed;
+- CI: pending for v5.26 (29 matrix jobs);
+- client visual acceptance: not recorded for v5.26.
 
 The v5.20 client visual acceptance was confirmed as passed on 2026-12-24 and is not carried forward to later releases. Local tests and service health remain separate evidence; repeat visual confirmation for this release or when the client layout changes.
 

@@ -7,12 +7,12 @@ bumped patch version, a `v<version>` tag, a GitHub Release, a green CI run, and
 
 ## Versioning
 
-- The current patch release is v5.25, with **28 supported builds** and `2026.12.24` current.
-  The monitor has 48 hunks; the channel retains its 9 hunks. Earlier builds are unchanged.
+- The current patch release is v5.26, with **29 supported builds** and `2026.12.27` current.
+  Both bundles mirror 12.24. Reuse the v5.25 patches (48 monitor and 9 channel hunks).
 
 - `patches/MANIFEST.json` -> `patch_version` is `major.minor` and is the release
   identity. It is independent of the supported upstream builds (`2026.11.1` …
-  `2026.12.24`).
+  `2026.12.27`).
 - Bump `minor` for every release (`5.5` -> `5.6` -> `5.7`). Bump `major` only when
   a previously supported build is dropped or the install path changes
   incompatibly.
@@ -41,8 +41,8 @@ bumped patch version, a `v<version>` tag, a GitHub Release, a green CI run, and
 5. **Gates** (all green before publishing):
    - `python tools/check_docs.py` -> `release checks OK`
    - `python tools/verify_patch.py --all=patches` -> `ALL_VERSIONS_APPLY_REVERSE_PASS: True`
-    - `bash tools/selftest_install.sh` -> `SELFTEST ok=50 failed=0`
-    - `node tests/run-all.mjs "$PWD/patches/<current>/patched.mjs"` -> `12/12 suites passed`
+    - `bash tools/selftest_install.sh` -> `SELFTEST ok=51 failed=0`
+    - `node tests/run-all.mjs "$PWD/patches/2026.12.24/patched.mjs"` -> `12/12 suites passed` (mirror source for 2026.12.27)
    - `bash -n install.sh` and `bash install.sh --version` shows the new version
 6. **Publish.** Run the release pipeline (kept outside this repository): it builds the
    public tree from this one, validates both sums files and `check_docs.py` against that
@@ -93,7 +93,7 @@ verification docs or the internal deploy record. A short Chinese summary is opti
 ## Safety rails
 
 - Fill `514`, `517`, `36`
-  and `50` from the final suite list and gate output before publishing.
+  and `51` from the final suite list and gate output before publishing.
   Synchronize current hash/hunk tables in the detailed release documents from the
   final manifest and reviewed artifacts; do not copy them into either README.
   Preserve versioned historical hashes and test facts, including v5.18's 445 static
@@ -104,7 +104,7 @@ verification docs or the internal deploy record. A short Chinese summary is opti
   failed second replacement. Compensation can fail. Report the actual remaining state
   and retain recovery material. Do not describe the pair as an atomic transaction.
 - Keep local regression results, deployment health and real Feishu acceptance separate.
-  Visual acceptance has not been recorded for v5.25; the v5.20 confirmation on
+  Visual acceptance has not been recorded for v5.26; the v5.20 confirmation on
   2026-12-24 is not carried forward. Do not carry any confirmation forward to future
   releases or changed client layouts.
 - Never put the GitHub PAT in command text; read it from the local secret file.

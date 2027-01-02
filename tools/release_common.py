@@ -40,6 +40,7 @@ MIRRORED = {
     "2026.11.3": "2026.11.2",
     "2026.11.12": "2026.11.10",
     "2026.12.4": "2026.12.3",
+    "2026.12.27": "2026.12.24",  # identical monitor and channel in the official tarballs
 }
 
 # The build tables in README.md / AGENTS.md / VERIFICATION.md group builds that
@@ -72,7 +73,7 @@ DOC_COLUMNS = [
     ("2026.12.20",),
     ("2026.12.21",),
     ("2026.12.22",),
-    ("2026.12.24",),
+    ("2026.12.24", "2026.12.27"),
 ]
 
 VERSION_RE = re.compile(r"^\d+(?:\.\d+)+$")

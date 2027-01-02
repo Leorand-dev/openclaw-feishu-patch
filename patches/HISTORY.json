@@ -527,7 +527,7 @@
       "deployed": true
     },
     {
-      "version": "2026.12.24",
+      "version": "2026.12.27",
       "sha256": "f813219378f67409215cfd30d32847277d1dd6b93dddcf4f7bd5b29b5b812fc1",
       "deployed": true
     }
@@ -714,7 +714,7 @@
       "deployed": true
     },
     {
-      "version": "2026.12.24",
+      "version": "2026.12.27",
       "sha256": "49d633146a3ef18b3d5c11803de0d556483e8492d4bd37b7fcbe95495593bfc7",
       "deployed": true
     }

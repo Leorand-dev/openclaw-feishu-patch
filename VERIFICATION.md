@@ -1,6 +1,7 @@
-# Verification — openclaw-feishu-patch 2026.11.1 / 2026.11.2 / 2026.11.3 / 2026.11.5 / 2026.11.6 / 2026.11.7 / 2026.11.9 / 2026.11.10 / 2026.11.12 / 2026.11.13 / 2026.12.1 / 2026.12.3 / 2026.12.4 / 2026.12.5 / 2026.12.6 / 2026.12.7 / 2026.12.10 / 2026.12.12 / 2026.12.13 / 2026.12.15 / 2026.12.16 / 2026.12.17 / 2026.12.18 / 2026.12.19 / 2026.12.20 / 2026.12.21 / 2026.12.22 / 2026.12.24
+# Verification — openclaw-feishu-patch 2026.11.1 / 2026.11.2 / 2026.11.3 / 2026.11.5 / 2026.11.6 / 2026.11.7 / 2026.11.9 / 2026.11.10 / 2026.11.12 / 2026.11.13 / 2026.12.1 / 2026.12.3 / 2026.12.4 / 2026.12.5 / 2026.12.6 / 2026.12.7 / 2026.12.10 / 2026.12.12 / 2026.12.13 / 2026.12.15 / 2026.12.16 / 2026.12.17 / 2026.12.18 / 2026.12.19 / 2026.12.20 / 2026.12.21 / 2026.12.22 / 2026.12.24 / 2026.12.27
 
-Current supported builds: **`@openclaw/feishu@2026.12.24`** (current),
+Current supported builds: **`@openclaw/feishu@2026.12.27`** (current),
+**`@openclaw/feishu@2026.12.24`**,
 **`@openclaw/feishu@2026.12.22`**,
 **`@openclaw/feishu@2026.12.21`**,
 **`@openclaw/feishu@2026.12.20`**,
@@ -116,13 +117,15 @@ v5.11 adds the paging, notice-close and HTML-escaping fixes. The 2026.10.10
 release is not part of this tree; hosts still on 10.10 must upgrade the plugin
 before installing.
 
-v5.25 hardens streaming recovery on `2026.12.24` without changing the upstream target.
+v5.26 adds `2026.12.27` as a mirror of `2026.12.24`. The two upstream files match
+byte for byte. The current build therefore retains the following v5.25 behavior:
+
 Failed late writes attempt to close a reopened card and retain the highest sequence.
 Rate limits no longer trigger a notice replacement. Cosmetic writes cancel on timeout,
 coalesced updates keep the latest value and CardKit counters include token replays.
 Each inbound turn has a private notice bus. Detached sends use normal delivery rather
 than guessing a card. Deduplication only considers the four visible notices.
-The monitor has 48 hunks; the channel retains its 9 hunks. All 28 builds remain supported.
+The monitor has 48 hunks; the channel retains its 9 hunks. There are now 29 supported builds.
 
 ## Artifacts
 
@@ -264,13 +267,19 @@ The monitor has 48 hunks; the channel retains its 9 hunks. All 28 builds remain 
 | patched channel bundle, 2026.12.24 | `49d633146a3ef18b3d5c11803de0d556483e8492d4bd37b7fcbe95495593bfc7` |
 | pristine bundle, 2026.12.24 | `6280379bc98a4cca22dfdb9efe9d7fb51217548f79055652e55b914384d8f59a` |
 | patched bundle, 2026.12.24 | `f813219378f67409215cfd30d32847277d1dd6b93dddcf4f7bd5b29b5b812fc1` |
+| `patches/2026.12.27/feishu-tool-aggregation.patch` | `60c3d7cb5d0410a0e1529d681a1618553fa499a60b23a3deefac02e73b681906` |
+| `patches/2026.12.27/channel.patch` | `ca8d5fd2843f386b7dfbdde3efe661ee067f8df4205d43e8afefcd10fa41bb32` |
+| pristine channel bundle, 2026.12.27 | `7821e749b71fea4dd2ab24c9673e35d3ac5fe1aeadfb1bea89169a5d346448cf` |
+| patched channel bundle, 2026.12.27 | `49d633146a3ef18b3d5c11803de0d556483e8492d4bd37b7fcbe95495593bfc7` |
+| pristine bundle, 2026.12.27 | `6280379bc98a4cca22dfdb9efe9d7fb51217548f79055652e55b914384d8f59a` |
+| patched bundle, 2026.12.27 | `f813219378f67409215cfd30d32847277d1dd6b93dddcf4f7bd5b29b5b812fc1` |
 
 The bundle files are not redistributed in the public release; hashes are
 reference values for the exact supported builds.
 
 ## Patch shape
 
-| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 | 2026.12.3 / 2026.12.4 | 2026.12.5 | 2026.12.6 | 2026.12.7 | 2026.12.10 | 2026.12.12 | 2026.12.13 | 2026.12.15 | 2026.12.16 | 2026.12.17 | 2026.12.18 | 2026.12.19 | 2026.12.20 | 2026.12.21 | 2026.12.22 | 2026.12.24 |
+| item | 2026.11.1 | 2026.11.2 / 2026.11.3 | 2026.11.5 | 2026.11.6 | 2026.11.7 | 2026.11.9 | 2026.11.10 | 2026.11.12 | 2026.11.13 | 2026.12.1 | 2026.12.3 / 2026.12.4 | 2026.12.5 | 2026.12.6 | 2026.12.7 | 2026.12.10 | 2026.12.12 | 2026.12.13 | 2026.12.15 | 2026.12.16 | 2026.12.17 | 2026.12.18 | 2026.12.19 | 2026.12.20 | 2026.12.21 | 2026.12.22 | 2026.12.24 / 2026.12.27 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | hunks | 32 | 32 | 31 | 31 | 32 | 32 | 40 | 40 | 44 | 44 | 44 | 44 | 44 | 44 | 44 | 44 | 44 | 43 | 43 | 43 | 43 | 43 | 43 | 43 | 43 | 48 |
 | forward apply | `6dbfa74b…` -> `258a4c48…`, 32/32 anchors unique | `44f6d50f…` -> `3f881e87…`, 32/32 anchors unique | `8d5cfbd6…` -> `cb9c1eed…`, 31/31 anchors unique | `36a2c58e…` -> `8e7f5f5f…`, 31/31 anchors unique | `1bee687d…` -> `c5175b2c…`, 32/32 anchors unique | `359a1e8e…` -> `07b165dd…`, 32/32 anchors unique | `b2920958…` -> `4b2a5a25…`, 40/40 anchors unique | `b2920958…` -> `4b2a5a25…`, 40/40 anchors unique | `fc492c8c…` -> `26510bf2…`, 44/44 anchors unique | `edf7751f…` -> `20dac249…`, 44/44 anchors unique | `40bb788e…` -> `da2fdfdb…`, 44/44 anchors unique | `f7b7a4e0…` -> `b04bb897…`, 44/44 anchors unique | `ef377fc2…` -> `ab38b9a7…`, 44/44 anchors unique | `cf423ac5…` -> `2e2aa146…`, 44/44 anchors unique | `ce27ba40…` -> `12447487…`, 44/44 anchors unique | `88472966…` -> `4af8bad3…`, 44/44 anchors unique | `f4f93356…` -> `bd7e668f…`, 44/44 anchors unique | `b083e4b2…` -> `4829fe77…`, 43/43 anchors unique | `2a90c5e4…` -> `482f3468…`, 43/43 anchors unique | `8fd7ba07…` -> `bf3e9ce2…`, 43/43 anchors unique | `4f88e6c6…` -> `0e288c2b…`, 43/43 anchors unique | `df8cd26d…` -> `7447d295…`, 43/43 anchors unique | `b5b9dfb4…` -> `ab722d91…`, 43/43 anchors unique | `27c502e2…` -> `593478a4…`, 43/43 anchors unique | `eb0869b7…` -> `c674a5ad…`, 43/43 anchors unique | `6280379b…` -> `f8132193…`, 48/48 anchors unique |
@@ -295,7 +304,7 @@ reference values for the exact supported builds.
 | reverse apply | `258a4c48…` -> `6dbfa74b…`, byte-exact | `3f881e87…` -> `44f6d50f…`, byte-exact | `cb9c1eed…` -> `8d5cfbd6…`, byte-exact | `8e7f5f5f…` -> `36a2c58e…`, byte-exact | `c5175b2c…` -> `1bee687d…`, byte-exact | `07b165dd…` -> `359a1e8e…`, byte-exact | `4b2a5a25…` -> `b2920958…`, byte-exact | `4b2a5a25…` -> `b2920958…`, byte-exact | `26510bf2…` -> `fc492c8c…`, byte-exact | `20dac249…` -> `edf7751f…`, byte-exact | `da2fdfdb…` -> `40bb788e…`, byte-exact | `b04bb897…` -> `f7b7a4e0…`, byte-exact | `ab38b9a7…` -> `ef377fc2…`, byte-exact | `2e2aa146…` -> `cf423ac5…`, byte-exact | `12447487…` -> `ce27ba40…`, byte-exact | `4af8bad3…` -> `88472966…`, byte-exact | `bd7e668f…` -> `f4f93356…`, byte-exact | `4829fe77…` -> `b083e4b2…`, byte-exact | `482f3468…` -> `2a90c5e4…`, byte-exact | `bf3e9ce2…` -> `8fd7ba07…`, byte-exact | `0e288c2b…` -> `4f88e6c6…`, byte-exact | `7447d295…` -> `df8cd26d…`, byte-exact |
 
 - `tools/verify_patch.py --all=patches` -> forward and reverse byte-exact for
-  all 28 supported bundle pairs (`ALL_VERSIONS_APPLY_REVERSE_PASS: True`).
+  all 29 supported bundle pairs (`ALL_VERSIONS_APPLY_REVERSE_PASS: True`).
 - No CRLF, no `\ No newline` markers, no malformed hunks.
 - No legacy status-element symbols: `writeStatusContent`, `deleteStatusElement`,
   `statusElementEnabled`, `updateStatus` are absent from both patched bundles.
@@ -563,7 +572,7 @@ failure marks the session `expired`, every later write returns `false` before
 touching the network, and close deletes the frozen card and reports no visible
 reply.
 
-Current patch version: **v5.25** (target build 2026.12.24).
+Current patch version: **v5.26** (target build 2026.12.27).
 
 ## Test results
 
@@ -572,7 +581,7 @@ The current build passes **12/12 suites, 0 failed, 514 assertions** in the stati
 11.10 and 11.12 execute 319 (8 passed, 4 skipped). From 11.13 through 12.22, 485 assertions
 run in 11 suites, skipping only the new transport suite.
 
-The installer matrix contains 50 cases. A skipped suite does not count as a pass.
+The installer matrix contains 51 cases. A skipped suite does not count as a pass.
 
 | suite | assertions |
 | --- | --- |
@@ -1212,6 +1221,18 @@ and reverse byte-exact, monitor and channel); `node tests/run-all.mjs` -> `9/9 s
 2026.11.1 (skipped suites are reported, never counted as passes);
 `python tools/check_docs.py` -> release checks OK; `sha256sum -c` on both `SHA256SUMS` files;
 `bash tools/selftest_install.sh` -> every supported version passes.
+
+## v5.26 — support for 2026.12.27
+
+The official `@openclaw/feishu@2026.12.27` package has the same monitor and channel
+bytes as `2026.12.24`. Both builds use the same reviewed patches (48 monitor hunks
+and 9 channel hunks), including the v5.25 recovery and notice-isolation changes.
+The release publishes both patch files under the new build and reuses the original
+bundle pair internally. No new patched digest is needed. Hash-based installer output
+names the last matching row (12.27) for both packages.
+
+Both builds run all 12 suites (514 static assertions, 517 executed). Real Feishu tool-turn
+and client visual acceptance have not been recorded for v5.26.
 
 ## v5.25 — CardKit recovery and turn isolation
 
